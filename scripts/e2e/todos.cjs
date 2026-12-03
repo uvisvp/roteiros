@@ -8,6 +8,7 @@ const PASSOS=[
  ['data local: data padrão e nomes de arquivo no fuso do aparelho (22h30 em São Paulo)',['data-local.cjs']],
  ['drogaria: respostas no relatório',['drogaria-relatorio.cjs']],
  ['drogaria: Receita, atividades, vacinação/EAC e amostragem de controlados',['drogaria-ajustes.cjs']],
+ ['drogaria: SNGPC com fichas próprias e correção que substitui o registro',['drogaria-sngpc.cjs']],
  ['manipulação: respostas no relatório',['varredura.cjs','Medicamentos','farmacia-manipulacao','Farmácia com manipulação','',"document.querySelector('#cardGrid button, .ui-card-grid button')?.click();;document.querySelector('.man-item-card,[data-man-item]')?.click()"]],
  ['Produtos: um rascunho por trilha (fabricante, atacadista, transportador), migração e nome do Word',['produtos-trilhas.cjs']],
  ['produtos: navegação padrão e relatório',['padrao.cjs','Produtos','produtos-correlatos','Atacadista / distribuidor','atividade=atacadista']],
