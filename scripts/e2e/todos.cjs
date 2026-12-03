@@ -4,6 +4,7 @@ const {execFileSync}=require('node:child_process'),path=require('node:path');
 const D=__dirname,ROOT=path.join(D,'..','..');
 const PASSOS=[
  ['funções comuns (salvas, apagar, retorno)',['funcoes.cjs']],
+ ['casca: busca de roteiros, rascunho no cartão e Nova inspeção, foco e diálogos acessíveis',['campo-uso.cjs']],
  ['uso sem internet: app guardado na instalação, primeira abertura offline e sem novo download',['offline.cjs']],
  ['data local: data padrão e nomes de arquivo no fuso do aparelho (22h30 em São Paulo)',['data-local.cjs']],
  ['drogaria: respostas no relatório',['drogaria-relatorio.cjs']],
