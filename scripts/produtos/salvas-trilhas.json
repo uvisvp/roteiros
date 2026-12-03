@@ -1,0 +1,50 @@
+[
+[
+"nucleo:'Produtos',ls:['uvis-produtos-v2'",
+"nucleo:'Produtos',trilha:true,ls:['uvis-produtos-v2'"
+],
+[
+" };",
+" };\n /* ---------- Produtos: um rascunho por trilha ----------\n    Fabricante, atacadista/distribuidor e transportador não compartilham respostas,\n    identificação nem fotos (auditoria de 03/12/2026, P0-01): as chaves recebem o\n    sufixo \"::trilha\" — o módulo faz o mesmo (script prod-trilha-js). */\n var TRILHA_QS={fabricante:'fabricante',fab_cosm:'fabricante',atacadista:'distribuidor',distribuidor:'distribuidor',distribuidora:'distribuidor',transportadora:'transportador',transportador:'transportador'};\n var TRILHAS=['fabricante','distribuidor','transportador'];\n function trilhaDeQs(qs){var m=/(?:^|[?&])atividade=([^&]+)/.exec(qs||'');return m?TRILHA_QS[decodeURIComponent(m[1]).toLowerCase()]||'':''}\n var trilhaCtx='';\n function ctxDe(app,ab){trilhaCtx=CFG[app]&&CFG[app].trilha?trilhaDeQs(ab&&ab.qs):'';return trilhaCtx}\n function lsDe(app){var c=CFG[app];return c.trilha&&trilhaCtx?c.ls.map(function(k){return k+'::'+trilhaCtx}):c.ls}\n function fotosPre(app){var c=CFG[app];return c.trilha&&trilhaCtx?['uvis-produtos-v2::'+trilhaCtx]:c.fotos}\n /* rascunho e salvas anteriores (sem trilha) vão para a trilha registrada neles (profile.type) */\n function trilhaDoEstado(ls){try{var o=JSON.parse(ls['uvis-produtos-v2']||'null');var t=o&&o.profile&&o.profile.type;return TRILHAS.indexOf(t)>=0?t:''}catch(e){return ''}}\n function paraTrilha(app,r,t){if(!CFG[app].trilha||!t)return r;var ls={},muda=false;Object.keys(r.ls||{}).forEach(function(k){if(CFG[app].ls.indexOf(k)>=0){ls[k+'::'+t]=r.ls[k];muda=true}else ls[k]=r.ls[k]});\n  var fotos=(r.fotos||[]).map(function(x){if(x.scope!=='uvis-produtos-v2')return x;muda=true;var y={};Object.keys(x).forEach(function(k){y[k]=x[k]});y.scope='uvis-produtos-v2::'+t;y.key=y.scope+'|'+x.id;return y});\n  if(!muda)return r;var n={};Object.keys(r).forEach(function(k){n[k]=r[k]});n.ls=ls;n.fotos=fotos;return n}\n function migraProdutos(){var base=CFG['produtos-correlatos'].ls,ls={};base.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)ls[k]=v});\n  if(!Object.keys(ls).length)return Promise.resolve();var t=trilhaDoEstado(ls);if(!t)return Promise.resolve();\n  base.forEach(function(k){if(ls[k]!=null&&localStorage.getItem(k+'::'+t)==null)localStorage.setItem(k+'::'+t,ls[k]);localStorage.removeItem(k)});\n  return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(st){var r=st.getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x.scope!=='uvis-produtos-v2')return;var y={};Object.keys(x).forEach(function(k){y[k]=x[k]});y.scope='uvis-produtos-v2::'+t;y.key=y.scope+'|'+x.id;st.put(y);st.delete(x.key)})};return null}).catch(function(){})}"
+],
+[
+" function fotosDe(app){var p=CFG[app].fotos;if(!p.length)return Promise.resolve([]);return tx(EVI[0],EVI[1],EVI[2],'readonly',function(s){return s.getAll()}).then(function(a){return (a||[]).filter(function(x){return p.some(function(pre){return String(x.scope||'').indexOf(pre)===0})})})}",
+" function fotosDe(app){var p=fotosPre(app);if(!p.length)return Promise.resolve([]);return tx(EVI[0],EVI[1],EVI[2],'readonly',function(s){return s.getAll()}).then(function(a){return (a||[]).filter(function(x){return p.some(function(pre){return String(x.scope||'').indexOf(pre)===0})})})}"
+],
+[
+" function retrato(app,mod){var c=CFG[app],ls={};c.ls.forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;if(mod){var o=lsObj(v),sub={},n=0;Object.keys(o).forEach(function(x){if(daMod(x,mod)){sub[x]=o[x];n++}});if(n)ls[k]=JSON.stringify(sub)}else ls[k]=v});",
+" function retrato(app,mod){var ls={};lsDe(app).forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;if(mod){var o=lsObj(v),sub={},n=0;Object.keys(o).forEach(function(x){if(daMod(x,mod)){sub[x]=o[x];n++}});if(n)ls[k]=JSON.stringify(sub)}else ls[k]=v});"
+],
+[
+" function chaveBranco(app,mod){return 'uvis-branco-'+app+(mod?'|'+mod:'')}",
+" function chaveBranco(app,mod){return 'uvis-branco-'+app+(mod?'|'+mod:'')+(CFG[app]&&CFG[app].trilha&&trilhaCtx?'::'+trilhaCtx:'')}"
+],
+[
+" function limpaAtual(app,mod){if(mod)return limpaMod(app,mod);var c=CFG[app];c.ls.forEach(function(k){localStorage.removeItem(k)});return fotosDe(app).then(function(f){if(!f.length)return;return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){f.forEach(function(x){s.delete(x.key)})})}).then(function(){return limpaFotosDb(app)})}\n function limpaMod(app,mod){CFG[app].ls.forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var o=lsObj(v);Object.keys(o).forEach(function(x){if(daMod(x,mod))delete o[x]});localStorage.setItem(k,JSON.stringify(o))});",
+" function limpaAtual(app,mod){if(mod)return limpaMod(app,mod);lsDe(app).forEach(function(k){localStorage.removeItem(k)});return fotosDe(app).then(function(f){if(!f.length)return;return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){f.forEach(function(x){s.delete(x.key)})})}).then(function(){return limpaFotosDb(app)})}\n function limpaMod(app,mod){lsDe(app).forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var o=lsObj(v);Object.keys(o).forEach(function(x){if(daMod(x,mod))delete o[x]});localStorage.setItem(k,JSON.stringify(o))});"
+],
+[
+"  var voltar=appAberto()===app,ab=atual(app),reabre0=reabre;reabre=function(x){reabre0(x,ab,mod)};",
+"  var voltar=appAberto()===app,ab=atual(app),reabre0=reabre;ctxDe(app,ab);reabre=function(x){reabre0(x,ab,mod)};"
+],
+[
+"  return pegaSalva(id).then(function(s){if(!s)return;var app=s.app,mod=s.mod||'';",
+"  return pegaSalva(id).then(function(s){if(!s)return;var app=s.app,mod=s.mod||'';\n   /* Produtos: a salva volta para a trilha em que foi feita (salvas antigas, sem trilha, pela trilha do estado) */\n   if(CFG[app]&&CFG[app].trilha){var t=ctxDe(app,s.abrir)||trilhaDoEstado(s.ls||{});trilhaCtx=t;s=paraTrilha(app,s,t)}"
+],
+[
+"    if(modoAtual==='guardar'&&temConteudo(atual,app))passo=poeSalva(registro(app,atual,'',s.modNome));",
+"    if(modoAtual==='guardar'&&temConteudo(atual,app)){var reg=registro(app,atual,'',s.modNome);if(CFG[app].trilha&&s.abrir){reg.abrir=s.abrir;reg.trilha=s.abrir.titulo||reg.trilha}passo=poeSalva(reg)}"
+],
+[
+"  var ab=atual(app);return descarrega().then(function(){return limpaAtual(app,mod)}).then(function(){fecha();reabre(app,ab,mod);anotaBranco(app,mod);aviso((mod?'Modalidade':'Roteiro')+' em branco: respostas e fotos apagadas.')}).catch(function(e){aviso('Não foi possível apagar: '+(e&&e.message||e));reabre(app,ab,mod)});",
+"  var ab=atual(app);ctxDe(app,ab);return descarrega().then(function(){return limpaAtual(app,mod)}).then(function(){fecha();reabre(app,ab,mod);anotaBranco(app,mod);aviso((mod?'Modalidade':'Roteiro')+' em branco: respostas e fotos apagadas.')}).catch(function(e){aviso('Não foi possível apagar: '+(e&&e.message||e));reabre(app,ab,mod)});"
+],
+[
+" function novaInspecao(app){if(!CFG[app])return Promise.resolve();CFG[app].ls.forEach(function(k){if(k.indexOf('uvis-previa-')===0)localStorage.removeItem(k)});",
+" function novaInspecao(app){if(!CFG[app])return Promise.resolve();ctxDe(app,atual(app));lsDe(app).forEach(function(k){if(k.indexOf('uvis-previa-')===0)localStorage.removeItem(k)});"
+],
+[
+"  var velhaHome=$('abrir-salvas');if(velhaHome&&!velhaHome.dataset.uvsNucleo)velhaHome.remove()}",
+"  var velhaHome=$('abrir-salvas');if(velhaHome&&!velhaHome.dataset.uvsNucleo)velhaHome.remove()}\n try{migraProdutos()}catch(e){}"
+]
+]

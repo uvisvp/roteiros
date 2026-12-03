@@ -27,10 +27,30 @@
   'farmacia-manipulacao':{nome:'Farmácia com Manipulação',nucleo:'Medicamentos',ls:['uvisvp_manipulacao_v1'],fotos:['manipulacao-']},
   'distribuidoras-transportadoras':{nome:'Distribuidora / transportadora',nucleo:'Medicamentos',ls:['uvis-dist-bpdiat-v2','dist-anexo2-campos-v1','distribuidoras-transportadoras-v2','uvis-previa-distribuidoras-transportadoras'],fotos:['dist-'],barra:'header.top .topin'},
   'servicos-alimentacao-roteiro':{nome:'Inspeção do estabelecimento',nucleo:'Alimentos',ls:['uvis-alimentos-estab-v1','uvis-previa-servicos-alimentacao-roteiro'],fotos:[],barra:'.pu-header .pu-acoes'},
-  'produtos-correlatos':{nome:'Produtos e correlatos',nucleo:'Produtos',ls:['uvis-produtos-v2','uvis-produtos-pop13-v1','uvis-produtos-pop13-capa-v1','uvis-produtos-pop13-report-v1','uvis-previa-produtos-correlatos'],fotos:['uvis-produtos'],barra:'.pu-header .pu-acoes'},
+  'produtos-correlatos':{nome:'Produtos e correlatos',nucleo:'Produtos',trilha:true,ls:['uvis-produtos-v2','uvis-produtos-pop13-v1','uvis-produtos-pop13-capa-v1','uvis-produtos-pop13-report-v1','uvis-previa-produtos-correlatos','uvis-pontos-produtos-correlatos'],fotos:['uvis-produtos'],barra:'.pu-header .pu-acoes'},
   'servicos-assistenciais':{nome:'Serviços assistenciais',nucleo:'Serviços assistenciais',ls:['uvis.servicos-assistenciais.v12','uvis-previa-servicos-assistenciais'],fotos:[],fotosDb:{db:'uvis-assistenciais-fotos-v1',store:'photos',key:'key',indice:'scope'},barra:'.pu-header .pu-acoes,.topbar .top-actions',modalidade:true},
   'odontologia':{nome:'Odontologia',nucleo:'Odontologia',ls:['odonto-rdc1002-v1','uvis-previa-odontologia'],fotos:[],barra:'.pu-header .pu-acoes'}
  };
+ /* ---------- Produtos: um rascunho por trilha ----------
+    Fabricante, atacadista/distribuidor e transportador não compartilham respostas,
+    identificação nem fotos (auditoria de 03/12/2026, P0-01): as chaves recebem o
+    sufixo "::trilha" — o módulo faz o mesmo (script prod-trilha-js). */
+ var TRILHA_QS={fabricante:'fabricante',fab_cosm:'fabricante',atacadista:'distribuidor',distribuidor:'distribuidor',distribuidora:'distribuidor',transportadora:'transportador',transportador:'transportador'};
+ var TRILHAS=['fabricante','distribuidor','transportador'];
+ function trilhaDeQs(qs){var m=/(?:^|[?&])atividade=([^&]+)/.exec(qs||'');return m?TRILHA_QS[decodeURIComponent(m[1]).toLowerCase()]||'':''}
+ var trilhaCtx='';
+ function ctxDe(app,ab){trilhaCtx=CFG[app]&&CFG[app].trilha?trilhaDeQs(ab&&ab.qs):'';return trilhaCtx}
+ function lsDe(app){var c=CFG[app];return c.trilha&&trilhaCtx?c.ls.map(function(k){return k+'::'+trilhaCtx}):c.ls}
+ function fotosPre(app){var c=CFG[app];return c.trilha&&trilhaCtx?['uvis-produtos-v2::'+trilhaCtx]:c.fotos}
+ /* rascunho e salvas anteriores (sem trilha) vão para a trilha registrada neles (profile.type) */
+ function trilhaDoEstado(ls){try{var o=JSON.parse(ls['uvis-produtos-v2']||'null');var t=o&&o.profile&&o.profile.type;return TRILHAS.indexOf(t)>=0?t:''}catch(e){return ''}}
+ function paraTrilha(app,r,t){if(!CFG[app].trilha||!t)return r;var ls={},muda=false;Object.keys(r.ls||{}).forEach(function(k){if(CFG[app].ls.indexOf(k)>=0){ls[k+'::'+t]=r.ls[k];muda=true}else ls[k]=r.ls[k]});
+  var fotos=(r.fotos||[]).map(function(x){if(x.scope!=='uvis-produtos-v2')return x;muda=true;var y={};Object.keys(x).forEach(function(k){y[k]=x[k]});y.scope='uvis-produtos-v2::'+t;y.key=y.scope+'|'+x.id;return y});
+  if(!muda)return r;var n={};Object.keys(r).forEach(function(k){n[k]=r[k]});n.ls=ls;n.fotos=fotos;return n}
+ function migraProdutos(){var base=CFG['produtos-correlatos'].ls,ls={};base.forEach(function(k){var v=localStorage.getItem(k);if(v!=null)ls[k]=v});
+  if(!Object.keys(ls).length)return Promise.resolve();var t=trilhaDoEstado(ls);if(!t)return Promise.resolve();
+  base.forEach(function(k){if(ls[k]!=null&&localStorage.getItem(k+'::'+t)==null)localStorage.setItem(k+'::'+t,ls[k]);localStorage.removeItem(k)});
+  return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(st){var r=st.getAll();r.onsuccess=function(){(r.result||[]).forEach(function(x){if(x.scope!=='uvis-produtos-v2')return;var y={};Object.keys(x).forEach(function(k){y[k]=x[k]});y.scope='uvis-produtos-v2::'+t;y.key=y.scope+'|'+x.id;st.put(y);st.delete(x.key)})};return null}).catch(function(){})}
  function $(id){return document.getElementById(id)}
  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
  function espera(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -43,7 +63,7 @@
  function poeSalva(r){return tx(SAL[0],SAL[1],SAL[2],'readwrite',function(s){return s.put(r)})}
  function tiraSalva(id){return tx(SAL[0],SAL[1],SAL[2],'readwrite',function(s){return s.delete(id)})}
  function pegaSalva(id){return tx(SAL[0],SAL[1],SAL[2],'readonly',function(s){return s.get(id)})}
- function fotosDe(app){var p=CFG[app].fotos;if(!p.length)return Promise.resolve([]);return tx(EVI[0],EVI[1],EVI[2],'readonly',function(s){return s.getAll()}).then(function(a){return (a||[]).filter(function(x){return p.some(function(pre){return String(x.scope||'').indexOf(pre)===0})})})}
+ function fotosDe(app){var p=fotosPre(app);if(!p.length)return Promise.resolve([]);return tx(EVI[0],EVI[1],EVI[2],'readonly',function(s){return s.getAll()}).then(function(a){return (a||[]).filter(function(x){return p.some(function(pre){return String(x.scope||'').indexOf(pre)===0})})})}
 
  /* fotos em banco próprio do roteiro (serviços assistenciais): o store inteiro é da inspeção */
  function fdb(app){return CFG[app].fotosDb}
@@ -52,7 +72,7 @@
  function gravaFotosDb(app,lista){var d=fdb(app);if(!d||!lista||!lista.length)return Promise.resolve();return tx(d.db,d.store,d.key,'readwrite',function(s){lista.forEach(function(x){s.put(x)})},d.indice)}
 
  /* ---------- retrato da inspeção atual ---------- */
- function retrato(app,mod){var c=CFG[app],ls={};c.ls.forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;if(mod){var o=lsObj(v),sub={},n=0;Object.keys(o).forEach(function(x){if(daMod(x,mod)){sub[x]=o[x];n++}});if(n)ls[k]=JSON.stringify(sub)}else ls[k]=v});
+ function retrato(app,mod){var ls={};lsDe(app).forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;if(mod){var o=lsObj(v),sub={},n=0;Object.keys(o).forEach(function(x){if(daMod(x,mod)){sub[x]=o[x];n++}});if(n)ls[k]=JSON.stringify(sub)}else ls[k]=v});
   return Promise.all([fotosDe(app),fotosDbDe(app)]).then(function(v){var fd=v[1];if(mod)fd=fd.filter(function(x){return daMod(String(x.scope||''),mod)});var r={ls:ls,fotos:v[0],fotosDb:fd};if(mod)r.mod=mod;return r})}
  /* ---------- modalidade (serviços assistenciais): chaves "ilpi|…", "demais|…" ---------- */
  function daMod(chave,mod){return chave===mod||chave.indexOf(mod+'|')===0}
@@ -67,13 +87,13 @@
  /* Há conteúdo de inspeção? Fotos, nome do estabelecimento ou alguma resposta marcada. */
  /* “branco” de cada roteiro: estado que o próprio app grava ao abrir vazio (a distribuidora,
     por exemplo, grava marcas internas de migração). Igual ao branco = sem inspeção em andamento. */
- function chaveBranco(app,mod){return 'uvis-branco-'+app+(mod?'|'+mod:'')}
+ function chaveBranco(app,mod){return 'uvis-branco-'+app+(mod?'|'+mod:'')+(CFG[app]&&CFG[app].trilha&&trilhaCtx?'::'+trilhaCtx:'')}
  function anotaBranco(app,mod){setTimeout(function(){retrato(app,mod).then(function(r){if(r.fotos.length||(r.fotosDb&&r.fotosDb.length))return;try{localStorage.setItem(chaveBranco(app,mod),JSON.stringify(r.ls))}catch(e){}}).catch(function(){})},3500)}
  function ehBranco(r,app){if(!app)return false;try{var b=localStorage.getItem(chaveBranco(app,r.mod||''));return b!=null&&b===JSON.stringify(r.ls)}catch(e){return false}}
  function temConteudo(r,app){if(r.fotos.length||(r.fotosDb&&r.fotosDb.length))return true;if(ehBranco(r,app))return false;if(!Object.keys(r.ls).length)return false;if(nomeDe(r))return true;
   return Object.keys(r.ls).some(function(k){return /"(status|resposta|answer|valor)"\s*:\s*"(C|NC|NA|sim|nao|nsa|conforme|[^"]{2,})"/i.test(r.ls[k])||/"(responses|answers|respostas|a)"\s*:\s*\{\s*"/.test(r.ls[k])||/":"(C|NC|NA|yes|no|na)"/.test(r.ls[k])})}
- function limpaAtual(app,mod){if(mod)return limpaMod(app,mod);var c=CFG[app];c.ls.forEach(function(k){localStorage.removeItem(k)});return fotosDe(app).then(function(f){if(!f.length)return;return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){f.forEach(function(x){s.delete(x.key)})})}).then(function(){return limpaFotosDb(app)})}
- function limpaMod(app,mod){CFG[app].ls.forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var o=lsObj(v);Object.keys(o).forEach(function(x){if(daMod(x,mod))delete o[x]});localStorage.setItem(k,JSON.stringify(o))});
+ function limpaAtual(app,mod){if(mod)return limpaMod(app,mod);lsDe(app).forEach(function(k){localStorage.removeItem(k)});return fotosDe(app).then(function(f){if(!f.length)return;return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){f.forEach(function(x){s.delete(x.key)})})}).then(function(){return limpaFotosDb(app)})}
+ function limpaMod(app,mod){lsDe(app).forEach(function(k){var v=localStorage.getItem(k);if(v==null)return;var o=lsObj(v);Object.keys(o).forEach(function(x){if(daMod(x,mod))delete o[x]});localStorage.setItem(k,JSON.stringify(o))});
   var d=fdb(app);if(!d)return Promise.resolve();return fotosDbDe(app).then(function(a){var f=a.filter(function(x){return daMod(String(x.scope||''),mod)});if(!f.length)return;return tx(d.db,d.store,d.key,'readwrite',function(s){f.forEach(function(x){s.delete(x[d.key])})},d.indice)})}
  function gravaAtual(app,r){Object.keys(r.ls).forEach(function(k){if(r.mod){var o=lsObj(localStorage.getItem(k)),n=lsObj(r.ls[k]);Object.keys(n).forEach(function(x){o[x]=n[x]});localStorage.setItem(k,JSON.stringify(o))}else localStorage.setItem(k,r.ls[k])});var p=r.fotos&&r.fotos.length?tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){r.fotos.forEach(function(x){s.put(x)})}):Promise.resolve();return p.then(function(){return gravaFotosDb(app,r.fotosDb)})}
 
@@ -90,7 +110,7 @@
  /* ---------- ações ---------- */
  function salvarENova(app,mod,modNome){
   if(CFG[app].modalidade&&!mod){aviso('Abra a modalidade (ILPI, SAICA…) antes de salvar: cada modalidade é salva separadamente.');return Promise.resolve()}
-  var voltar=appAberto()===app,ab=atual(app),reabre0=reabre;reabre=function(x){reabre0(x,ab,mod)};
+  var voltar=appAberto()===app,ab=atual(app),reabre0=reabre;ctxDe(app,ab);reabre=function(x){reabre0(x,ab,mod)};
   var devolve=function(v){reabre=reabre0;return v};
   return descarrega().then(function(){return Promise.all([retrato(app,mod),salvas()])}).then(function(v){var r=v[0],todas=v[1].filter(function(x){return x.app===app&&(x.mod||'')===(mod||'')});
    if(!temConteudo(r,app)){aviso('Não há dados nesta inspeção para salvar.');if(voltar)reabre(app);return}
@@ -101,10 +121,12 @@
  }
  function retomar(id,modoAtual){
   return pegaSalva(id).then(function(s){if(!s)return;var app=s.app,mod=s.mod||'';
+   /* Produtos: a salva volta para a trilha em que foi feita (salvas antigas, sem trilha, pela trilha do estado) */
+   if(CFG[app]&&CFG[app].trilha){var t=ctxDe(app,s.abrir)||trilhaDoEstado(s.ls||{});trilhaCtx=t;s=paraTrilha(app,s,t)}
    return descarrega().then(function(){return retrato(app,mod)}).then(function(atual){
     if(temConteudo(atual,app)&&!modoAtual){fecha();escolha(s,atual);return}
     var passo=Promise.resolve();
-    if(modoAtual==='guardar'&&temConteudo(atual,app))passo=poeSalva(registro(app,atual,'',s.modNome));
+    if(modoAtual==='guardar'&&temConteudo(atual,app)){var reg=registro(app,atual,'',s.modNome);if(CFG[app].trilha&&s.abrir){reg.abrir=s.abrir;reg.trilha=s.abrir.titulo||reg.trilha}passo=poeSalva(reg)}
     return passo.then(function(){return limpaAtual(app,mod)}).then(function(){return gravaAtual(app,s)}).then(function(){return tiraSalva(id)}).then(function(){fecha();reabre(app,s.abrir,mod);aviso('Inspeção retomada: '+s.nome+'.')});
    })}).catch(function(e){aviso('Não foi possível retomar: '+(e&&e.message||e))});
  }
@@ -113,10 +135,10 @@
  /* apaga a inspeção em andamento (respostas e fotos); as salvas não são tocadas */
  function apagarTudo(app,mod,modNome){
   if(!confirm('Apagar tudo '+(mod?'da modalidade '+(modNome||mod):'deste roteiro')+'? Respostas e fotos da inspeção em andamento serão apagadas deste aparelho. As inspeções salvas não são afetadas. Não há como desfazer.'))return Promise.resolve();
-  var ab=atual(app);return descarrega().then(function(){return limpaAtual(app,mod)}).then(function(){fecha();reabre(app,ab,mod);anotaBranco(app,mod);aviso((mod?'Modalidade':'Roteiro')+' em branco: respostas e fotos apagadas.')}).catch(function(e){aviso('Não foi possível apagar: '+(e&&e.message||e));reabre(app,ab,mod)});
+  var ab=atual(app);ctxDe(app,ab);return descarrega().then(function(){return limpaAtual(app,mod)}).then(function(){fecha();reabre(app,ab,mod);anotaBranco(app,mod);aviso((mod?'Modalidade':'Roteiro')+' em branco: respostas e fotos apagadas.')}).catch(function(e){aviso('Não foi possível apagar: '+(e&&e.message||e));reabre(app,ab,mod)});
  }
  /* chamado de dentro do roteiro pelo botão “Nova inspeção” do próprio app: apaga as fotos e a prévia */
- function novaInspecao(app){if(!CFG[app])return Promise.resolve();CFG[app].ls.forEach(function(k){if(k.indexOf('uvis-previa-')===0)localStorage.removeItem(k)});
+ function novaInspecao(app){if(!CFG[app])return Promise.resolve();ctxDe(app,atual(app));lsDe(app).forEach(function(k){if(k.indexOf('uvis-previa-')===0)localStorage.removeItem(k)});
   return fotosDe(app).then(function(f){if(!f.length)return;return tx(EVI[0],EVI[1],EVI[2],'readwrite',function(s){f.forEach(function(x){s.delete(x.key)})})}).then(function(){return limpaFotosDb(app)}).then(function(){anotaBranco(app,'')})}
 
  /* ---------- exportar / importar (arquivo .json) ---------- */
@@ -191,6 +213,7 @@
   b.addEventListener('click',function(e){e.preventDefault();painel('',n)});c.appendChild(b);contaHome()}
  function inicia(){iniciaQuadro();var lc=$('lista-corpo');if(lc)new MutationObserver(function(){setTimeout(iniciaLista,0)}).observe(lc,{childList:true});iniciaLista();
   var velhaHome=$('abrir-salvas');if(velhaHome&&!velhaHome.dataset.uvsNucleo)velhaHome.remove()}
+ try{migraProdutos()}catch(e){}
  window.UvisSalvas={apagarTudo:apagarTudo,novaInspecao:novaInspecao,painel:painel,exportar:exportar,importar:importar,salvarENova:salvarENova,retomar:retomar,salvas:salvas,conta:contaHome,CFG:CFG,LIMITE:LIMITE};
  var _fecha=fecha;fecha=function(){_fecha();contaHome()};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',inicia):inicia();
