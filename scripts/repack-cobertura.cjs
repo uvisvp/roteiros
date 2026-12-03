@@ -17,8 +17,12 @@ function bloco(id, fn) {
   html = html.replace(re, () => m[1] + enc + m[3]);
 }
 bloco('rec--roteiro-guiado.js', a => {
+  /* redação anterior (até 20261203-1): “N não se aplicam” no relatório contraria a diretriz de 20/10/2026 */
+  const velho = 'verificações aplicáveis avaliadas (${c.answered - c.nc - c.na} conforme${c.answered - c.nc - c.na === 1 ? "" : "s"}, ${c.nc} não conforme${c.nc === 1 ? "" : "s"}, ${c.na} não se aplica${c.na === 1 ? "" : "m"}); ';
+  const novo = 'verificações avaliadas (${c.answered - c.nc - c.na} conforme${c.answered - c.nc - c.na === 1 ? "" : "s"}, ${c.nc} não conforme${c.nc === 1 ? "" : "s"}, ${c.na} não aplicáve${c.na === 1 ? "l" : "is"}); ';
+  if (a.includes(velho)) a = a.split(velho).join(novo);
   const de = '<div class="report-meta">${meta}</div><h3>1 VERIFICAÇÕES REALIZADAS</h3>';
-  const para = '${c.pending ? `<p class="report-minuta"><strong>MINUTA — ${c.pending} ${c.pending === 1 ? "verificação aplicável não foi avaliada" : "verificações aplicáveis não foram avaliadas"}. Este documento não é o relatório final da inspeção.</strong></p>` : ""}<div class="report-meta">${meta}</div><p><strong>Cobertura do roteiro:</strong> ${c.answered} de ${c.total} verificações aplicáveis avaliadas (${c.answered - c.nc - c.na} conforme${c.answered - c.nc - c.na === 1 ? "" : "s"}, ${c.nc} não conforme${c.nc === 1 ? "" : "s"}, ${c.na} não se aplica${c.na === 1 ? "" : "m"}); ${c.pending} não avaliada${c.pending === 1 ? "" : "s"}.</p><h3>1 VERIFICAÇÕES REALIZADAS</h3>';
+  const para = '${c.pending ? `<p class="report-minuta"><strong>MINUTA — ${c.pending} ${c.pending === 1 ? "verificação aplicável não foi avaliada" : "verificações aplicáveis não foram avaliadas"}. Este documento não é o relatório final da inspeção.</strong></p>` : ""}<div class="report-meta">${meta}</div><p><strong>Cobertura do roteiro:</strong> ${c.answered} de ${c.total} verificações avaliadas (${c.answered - c.nc - c.na} conforme${c.answered - c.nc - c.na === 1 ? "" : "s"}, ${c.nc} não conforme${c.nc === 1 ? "" : "s"}, ${c.na} não aplicáve${c.na === 1 ? "l" : "is"}); ${c.pending} não avaliada${c.pending === 1 ? "" : "s"}.</p><h3>1 VERIFICAÇÕES REALIZADAS</h3>';
   if (a.includes(para)) return a;
   if (a.split(de).length !== 2) throw Error('relatório do roteiro-guiado');
   return a.replace(de, () => para);

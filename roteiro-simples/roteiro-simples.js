@@ -481,7 +481,7 @@
   /* cobertura (auditoria de 03/12/2026, P1-03): todo relatório diz quanto do roteiro foi avaliado;
      com verificação pendente, sai como minuta, e não como inspeção encerrada */
   var cob = cobertura();
-  B.push({t: 'kv', k: 'Cobertura do roteiro', v: cob.aval + ' de ' + cob.total + ' verificações aplicáveis avaliadas (' + cob.c + ' conforme' + (cob.c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não se aplica' + (cob.na === 1 ? '' : 'm') + '); ' + cob.pend + ' não avaliada' + (cob.pend === 1 ? '' : 's') + '.'});
+  B.push({t: 'kv', k: 'Cobertura do roteiro', v: cob.aval + ' de ' + cob.total + ' verificações avaliadas (' + cob.c + ' conforme' + (cob.c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não aplicáve' + (cob.na === 1 ? 'l' : 'is') + '); ' + cob.pend + ' não avaliada' + (cob.pend === 1 ? '' : 's') + '.'});
   if(cob.pend) B.splice(2, 0, {t: 'p', x: 'MINUTA — ' + cob.pend + (cob.pend === 1 ? ' verificação aplicável não foi avaliada' : ' verificações aplicáveis não foram avaliadas') + '. Este documento não é o relatório final da inspeção.'});
   B.push({t: 'h1', x: (++sec) + ' VERIFICAÇÕES REALIZADAS'});
   var ns = 0;

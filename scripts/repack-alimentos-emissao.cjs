@@ -33,7 +33,7 @@ const CODIGO = `/*SA-EMISSAO-INI*//* Emissão pelo perfil estrito (auditoria de 
     /* cobertura (auditoria de 03/12/2026, P1-03): quanto do roteiro foi avaliado; com pendência, minuta */
     if (ta) {
       var pend = cob.total - cob.aval, c = cob.aval - cob.nc - cob.na;
-      var linha = 'Cobertura do roteiro: ' + cob.aval + ' de ' + cob.total + ' verificações aplicáveis avaliadas (' + c + ' conforme' + (c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não se aplica' + (cob.na === 1 ? '' : 'm') + '); ' + pend + ' não avaliada' + (pend === 1 ? '' : 's') + '.';
+      var linha = 'Cobertura do roteiro: ' + cob.aval + ' de ' + cob.total + ' verificações avaliadas (' + c + ' conforme' + (c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não aplicáve' + (cob.na === 1 ? 'l' : 'is') + '); ' + pend + ' não avaliada' + (pend === 1 ? '' : 's') + '.';
       ta.value = ta.value.replace(/\\n1 VERIFICAÇÕES REALIZADAS/, function (x) { return '\\n' + linha + '\\n' + x; });
       if (pend) ta.value = ta.value.replace(/^([^\\n]*\\n)/, function (x) { return x + 'MINUTA — ' + pend + (pend === 1 ? ' verificação aplicável não foi avaliada' : ' verificações aplicáveis não foram avaliadas') + '. Este documento não é o relatório final da inspeção.\\n'; });
     }
