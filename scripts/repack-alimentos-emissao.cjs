@@ -44,7 +44,7 @@ const CODIGO = `/*SA-EMISSAO-INI*//* Emissão pelo perfil estrito (auditoria de 
   };
   pintaRelatorio.__saEmissao = true;
   /* leitura do estado para conferência (testes e diagnóstico), como o state global da Odontologia */
-  window.__uvsSaEstado = function () { return { cfg: cfg, st: st, fora: saForaDoPerfil }; };
+  window.__uvsSaEstado = function () { return { cfg: cfg, st: st, fora: saForaDoPerfil, pinta: function (el) { return pintaRelatorio(el); } }; };
 })();/*SA-EMISSAO-FIM*/
 
 ` + ANCORA;
@@ -54,6 +54,9 @@ a = a.replace(/\/\* Emissão pelo perfil estrito \(auditoria de 03\/12\/2026\): 
 a = a.replace(/\/\*SA-EMISSAO-INI\*\/[\s\S]*?\/\*SA-EMISSAO-FIM\*\/\n\n/, '');
 if (a.split(ANCORA).length !== 2) throw Error('âncora saSecoes');
 a = a.replace(ANCORA, () => CODIGO);
+/* fotos no Word: conta todas as fotos de cada item, como o relatório fotográfico em PDF (antes, uma por item) */
+{ const de = 'if(st.fotos&&st.fotos[i.id])nFotos++', para = 'nFotos+=saFotosDe(i.id).length';
+  if (!a.includes(para)) { if (a.split(de).length !== 2) throw Error('contagem de fotos'); a = a.replace(de, () => para); } }
 if (a !== antes) {
   const enc = lz.compressToBase64(a); if (lz.decompressFromBase64(enc) !== a) throw Error('round-trip');
   html = html.replace(re, () => m[1] + enc + m[3]);

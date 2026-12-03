@@ -17,6 +17,8 @@ const PASSOS=[
  ['Odontologia e Alimentos: o que saiu do perfil fica na tela, mas não é emitido',['odonto-emissao.cjs']],
  ['cobertura nos relatórios: minuta com pendência, totais e Atacadista sem avaliação',['cobertura.cjs']],
  ['Alimentos: emissão pelo perfil estrito',['alimentos-emissao.cjs']],
+ ['Odontologia: PDF sem janela extra e opção sem efeito retirada',['odonto-pdf.cjs']],
+ ['Rotulagem de alimento: conclusão exige texto do rótulo e constatações',['ficha-rotulagem.cjs']],
  ['odontologia: navegação padrão e relatório',['padrao.cjs','Odontologia','odontologia','Odontologia']],
  ['serviços assistenciais (ILPI): navegação padrão e relatório',['padrao.cjs','Serviços assistenciais','servicos-assistenciais','ILPI','servico=ilpi']],
  ['academias e piscinas: navegação padrão e relatório',['padrao.cjs','Serviços','academia-piscina','Academias e piscinas']],
