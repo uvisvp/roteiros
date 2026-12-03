@@ -13,6 +13,8 @@ const PASSOS=[
  ['produtos: navegação padrão e relatório',['padrao.cjs','Produtos','produtos-correlatos','Atacadista / distribuidor','atividade=atacadista']],
  ['alimentos: navegação padrão e relatório',['padrao.cjs','Alimentos','servicos-alimentacao-roteiro','Inspeção do estabelecimento']],
  ['alimentos: setores, atalhos, módulos por setor, filtragem, licenciamento e relatório',['alimentos-setores.cjs']],
+ ['Odontologia e Alimentos: o que saiu do perfil fica na tela, mas não é emitido',['odonto-emissao.cjs']],
+ ['Alimentos: emissão pelo perfil estrito',['alimentos-emissao.cjs']],
  ['odontologia: navegação padrão e relatório',['padrao.cjs','Odontologia','odontologia','Odontologia']],
  ['serviços assistenciais (ILPI): navegação padrão e relatório',['padrao.cjs','Serviços assistenciais','servicos-assistenciais','ILPI','servico=ilpi']],
  ['academias e piscinas: navegação padrão e relatório',['padrao.cjs','Serviços','academia-piscina','Academias e piscinas']],
