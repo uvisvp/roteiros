@@ -722,7 +722,7 @@
 
     <footer class="app-footer">
       
-      <span class="build"><span id="casca-versao">v20261125-2 JS desligado</span><button class="vstate" id="versao-estado" type="button">Verificar atualização</button></span>
+      <span class="build"><span id="casca-versao">v20261125-2 JS desligado</span><button class="vstate" id="versao-estado" type="button">Verificar atualização</button><span id="offline-estado" role="status" style="font-size:12px;color:#5b6b78"></span></span>
     </footer>
   </main>
 
@@ -1001,6 +1001,30 @@
 
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       registroSW = navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => null);
+    }
+
+    /* Uso sem internet: o worker guarda o app na instalação. Com conexão, a casca
+       pede que ele confira (e, se faltar, baixe) a cópia local; sem conexão, só pergunta. */
+    function marcaOffline(estado) {
+      const el = document.getElementById('offline-estado');
+      if (!el) return;
+      el.dataset.estado = estado;
+      el.textContent = estado === 'pronto' ? '· Pronto para uso sem internet'
+        : estado === 'preparando' ? '· Preparando uso sem internet…'
+        : '· Abra uma vez com internet para usar sem conexão';
+    }
+    if (registroSW && navigator.serviceWorker && navigator.serviceWorker.ready && navigator.serviceWorker.ready.then) {
+      navigator.serviceWorker.addEventListener('message', e => {
+        const d = e.data || {};
+        if (d.tipo === 'STATUS_OFFLINE') marcaOffline(d.pronto ? 'pronto' : (navigator.onLine === false ? 'pendente' : 'preparando'));
+      });
+      navigator.serviceWorker.ready.then(reg => {
+        const w = navigator.serviceWorker.controller || (reg && reg.active);
+        if (!w) return;
+        const online = navigator.onLine !== false;
+        if (online) marcaOffline('preparando');
+        w.postMessage({ tipo: online ? 'PREPARAR_OFFLINE' : 'STATUS_OFFLINE' });
+      }).catch(() => {});
     }
 
     document.getElementById('versao-estado').onclick = () => checaVersao(true);

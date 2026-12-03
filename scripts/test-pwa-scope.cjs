@@ -28,6 +28,7 @@ for(const[id,source]of base.blocks)if(!allowed.has(id)){
 assert.deepEqual(visaLocal(blocks.get('app--drogaria')),require('./drogaria/visa-local-correcoes.cjs').aplica(visaLocal(base.blocks.get('app--drogaria'))),'Banco normativo/catálogo integrado não devem ser reescritos além das correções declaradas em scripts/drogaria/visa-local-correcoes.cjs');
 const sw=fs.readFileSync('sw.js','utf8'),version=JSON.parse(fs.readFileSync('versao.json','utf8')).versao;
 assert.ok(sw.includes("const VERSAO = '"+version+"'"));assert.ok(html.includes(version));assert.ok(/manifest\.webmanifest/.test(html)&&/serviceWorker\.register/.test(html));
-const events={},deleted=[];const self={addEventListener:(k,f)=>events[k]=f,clients:{claim:async()=>{}},location:{origin:'https://example.test'}};
-vm.runInNewContext(sw,{self,caches:{keys:async()=>['app-antigo','app-'+version,'dados-v1','outro-cache'],delete:async k=>deleted.push(k)}});
-let wait;events.activate({waitUntil:p=>wait=p});wait.then(()=>{assert.deepEqual(deleted,['app-antigo']);console.log('PASS: banco normativo e citações idênticos à main; manifesto e versões PWA; atualização preserva cache de dados e rascunhos.');}).catch(e=>{console.error(e.message);process.exitCode=1;});
+const events={},deleted=[];const self={addEventListener:(k,f)=>events[k]=f,clients:{claim:async()=>{}},location:{origin:'https://example.test',href:'https://example.test/roteiros/sw.js'}};
+vm.runInNewContext(sw,{self,URL,caches:{keys:async()=>['app-20261125-1','roteiros-app-antigo','roteiros-app-'+version,'roteiros-dados-v1','app-manualpraca','outro-cache'],delete:async k=>deleted.push(k)}});
+/* Só caches dos Roteiros (prefixo roteiros-app- ou o nome legado app-AAAAMMDD-N); dados e caches de outras ferramentas do domínio ficam. */
+let wait;events.activate({waitUntil:p=>wait=p});wait.then(()=>{assert.deepEqual(deleted,['app-20261125-1','roteiros-app-antigo']);console.log('PASS: banco normativo e citações idênticos à main; manifesto e versões PWA; atualização preserva cache de dados e rascunhos.');}).catch(e=>{console.error(e.message);process.exitCode=1;});
