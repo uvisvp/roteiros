@@ -34,8 +34,8 @@ const CODIGO = `/*SA-EMISSAO-INI*//* Emissão pelo perfil estrito (auditoria de 
     if (ta) {
       var pend = cob.total - cob.aval, c = cob.aval - cob.nc - cob.na;
       var linha = 'Cobertura do roteiro: ' + cob.aval + ' de ' + cob.total + ' verificações aplicáveis avaliadas (' + c + ' conforme' + (c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não se aplica' + (cob.na === 1 ? '' : 'm') + '); ' + pend + ' não avaliada' + (pend === 1 ? '' : 's') + '.';
-      ta.value = ta.value.replace(/\n1 VERIFICAÇÕES REALIZADAS/, function (x) { return '\n' + linha + '\n' + x; });
-      if (pend) ta.value = ta.value.replace(/^([^\n]*\n)/, function (x) { return x + 'MINUTA — ' + pend + (pend === 1 ? ' verificação aplicável não foi avaliada' : ' verificações aplicáveis não foram avaliadas') + '. Este documento não é o relatório final da inspeção.\n'; });
+      ta.value = ta.value.replace(/\\n1 VERIFICAÇÕES REALIZADAS/, function (x) { return '\\n' + linha + '\\n' + x; });
+      if (pend) ta.value = ta.value.replace(/^([^\\n]*\\n)/, function (x) { return x + 'MINUTA — ' + pend + (pend === 1 ? ' verificação aplicável não foi avaliada' : ' verificações aplicáveis não foram avaliadas') + '. Este documento não é o relatório final da inspeção.\\n'; });
     }
     if (fora && ta) {
       var nota = 'Fora do perfil atual: ' + fora + (fora === 1 ? ' verificação respondida antes da mudança do perfil não entra' : ' verificações respondidas antes da mudança do perfil não entram') + ' neste relatório (' + secs.join('; ') + '). Revise-as no roteiro: se ainda se aplicam, ajuste o perfil; se não, marque “Não se aplica”.';

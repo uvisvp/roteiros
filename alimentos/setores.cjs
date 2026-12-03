@@ -83,7 +83,9 @@ const WHEN = {
     transport: {any: [{flagsAll: ['deliveryTransport']}, {types: ['delivery', 'bufe', 'deposito', 'transporte']}]}
   },
   item: {
-    a1: {regime: ['cmvs', 'cli', 'sem', '', 'outro']},
+    /* a afixação e a correspondência só se verificam na licença apresentada; sem licença nem
+       dispensa, a pergunta é a da apresentação (a9) — auditoria de 03/12/2026 */
+    a1: {regime: ['cmvs', 'cli', '', 'outro']},
     f2: {types: COM_PREPARO},
     f4: {types: COM_PREPARO},
     f7: {types: COM_PREPARO},
@@ -103,7 +105,8 @@ const TEXTO = {
 };
 const NOVOS = {
   opening: [
-    {id: 'a8', text: 'A dispensa de licença sanitária é compatível com as atividades exercidas no local.', legal: 'Portaria SMS nº 266/2025, arts. 4º, § 2º, 5º e 23.', critical: true, when: {regime: ['mei', 'isento']}}
+    {id: 'a8', text: 'A dispensa de licença sanitária é compatível com as atividades exercidas no local.', legal: 'Portaria SMS nº 266/2025, arts. 4º, § 2º, 5º e 23.', critical: true, when: {regime: ['mei', 'isento']}},
+    {id: 'a9', text: 'O estabelecimento apresentou licença sanitária (CMVS), CLI ou comprovação da dispensa de licenciamento.', legal: 'Portaria SMS nº 266/2025, arts. 8º, parágrafo único, e 41; Lei Municipal nº 13.725/2004, art. 90.', critical: true, when: {regime: ['sem']}}
   ],
   storage: [
     {id: 'e8', text: 'As câmaras frias atendem aos requisitos de construção, vedação, segurança e controle de temperatura.', legal: 'Portaria SMS nº 2.619/2011, item 6.23.', when: {types: ['acougue', 'peixaria', 'frios', 'mercearia', 'rotisseria', 'cozinha', 'institucional', 'deposito', 'padaria']}}

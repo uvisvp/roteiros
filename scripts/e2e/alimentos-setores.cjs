@@ -26,6 +26,20 @@ const ids = f => f.evaluate(() => [...document.querySelectorAll('#pu-conteudo [d
     await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^MEI/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
     await vai(f, 'docs', 'opening'); await p.waitForTimeout(300); q = await ids(f);
     ok(q.includes('a8') && !q.includes('a1'), 'MEI: pergunta da dispensa (a8) no lugar da licença');
+    /* sem licença nem dispensa: pergunta da apresentação (a9), sem a da afixação (auditoria de 03/12/2026) */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^Não apresentou/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
+    await vai(f, 'docs', 'opening'); await p.waitForTimeout(300); q = await ids(f);
+    ok(q.includes('a9') && !q.includes('a1') && !q.includes('a8'), 'sem licença nem dispensa: pergunta da apresentação (a9), sem afixação');
+    /* licença com CMVS: a afixação, com frase que separa o objeto da verificação */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^Licença de Funcionamento/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
+    const fr = await f.evaluate(() => { const ch = window.__UVS_PONTOS.chave, o = JSON.parse(localStorage.getItem(ch) || '{}'); o.a1 = {a: 'NC', b: 'C', c: 'C', d: 'C'}; localStorage.setItem(ch, JSON.stringify(o)); return UvsPontos.frase('a1'); });
+    ok(fr === 'Quanto à licença sanitária ou ao CLI apresentado, não se verificou: a afixação em local visível.', 'licença: “' + fr + '”');
+    await f.evaluate(() => { const ch = window.__UVS_PONTOS.chave, o = JSON.parse(localStorage.getItem(ch) || '{}'); delete o.a1; localStorage.setItem(ch, JSON.stringify(o)); });
+    /* volta ao MEI para os passos seguintes */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^MEI/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
     /* CNAE da licença sugere setores */
     await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
     await f.evaluate(() => { const i = document.querySelector('input[data-sa-meta=cnaeLic]'); i.value = '4722-9/01; 5611-2/01'; i.dispatchEvent(new Event('input', {bubbles: true})); });

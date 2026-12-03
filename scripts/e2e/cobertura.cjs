@@ -35,6 +35,11 @@ const cob=t=>{const m=/Cobertura do roteiro:\s*(\d+) de (\d+)/.exec(t);return m?
    const r=await f.evaluate(()=>{const txt=()=>reportBlocks({}).map(b=>b.x||'').join('\n');const t0=txt();allItems().forEach(i=>state.a[i.id]='ok');const tTodos=txt();delete state.a[allItems()[0].id];return {t0,tTodos,tUma:txt()}});
    ok(/MINUTA/.test(r.t0)&&!/MINUTA/.test(r.tTodos)&&/MINUTA — 1 verificação aplicável não foi avaliada/.test(r.tUma),'odontologia: minuta com pendência; sem minuta com todas respondidas');
    await p.close();}
+  /* Alimentos: texto do relatório com cobertura e minuta */
+  {const {p,f,erros}=await T.abre('Alimentos','servicos-alimentacao-roteiro','Inspeção do estabelecimento','',{browser:b});
+   const t=await f.evaluate(()=>window.__uvsRelTexto());const c=cob(t);
+   ok(!erros.length&&c&&c.aval===0&&/^MINUTA — /m.test(t),'alimentos: sem respostas, cobertura 0 de '+(c&&c.total)+' e minuta'+(erros.length?' (erros: '+erros.join(' | ')+')':''));
+   await p.close();}
   /* Atacadista: prévia do Anexo I sem nenhuma resposta */
   {const {p,f}=await T.abre('Medicamentos','distribuidoras-transportadoras','Atacadista de medicamentos','',{browser:b});
    const t=await f.evaluate(async()=>{const a=await ddAnexoI({final:false});return a.nodes.map(ddNodeText).join('\n')});
