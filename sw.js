@@ -1,7 +1,7 @@
 /* Service worker — Inspeção Sanitária / UVIS */
 'use strict';
 
-const VERSAO = '20261125-2';
+const VERSAO = '20261203-1';
 /* Prefixo exclusivo dos Roteiros: o domínio uvisvp.github.io hospeda outras
    ferramentas (ex.: Manual da Praça), e o worker não pode apagar caches delas. */
 const PREFIXO = 'roteiros-';
