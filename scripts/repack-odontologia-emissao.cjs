@@ -15,7 +15,7 @@ const m = html.match(re); if (!m) throw Error(id);
 let a = lz.decompressFromBase64(m[2]);
 const ANCORA = 'const odoFora=(s,i)=>odoMotivo(s.when)||odoMotivo(i.when);';
 const CODIGO = ANCORA + `
-/* Emissão pelo perfil estrito (auditoria de 03/12/2026, P0-02): o já respondido que saiu do
+/*ODO-EMISSAO-INI*//* Emissão pelo perfil estrito (auditoria de 03/12/2026, P0-02): o já respondido que saiu do
    perfil fica na tela para revisão, mas não entra no relatório, nas irregularidades nem nos totais. */
 (function(){
  if(typeof reportBlocks!=='function'||reportBlocks.__odoEmissao)return;
@@ -24,7 +24,9 @@ const CODIGO = ANCORA + `
  ok=function(w){return estrito?okEstrito(w):okTela(w)};
  const rb=reportBlocks;
  reportBlocks=function(o){
-  estrito=true;let B;try{B=rb.apply(this,arguments)}finally{estrito=false}
+  estrito=true;let B,c;try{B=rb.apply(this,arguments);c=counts()}finally{estrito=false}
+  /* cobertura (auditoria de 03/12/2026, P1-03): com verificação pendente, o documento é minuta */
+  if(c&&c.pend)B.splice(2,0,{t:'p',x:'MINUTA — '+c.pend+(c.pend===1?' verificação aplicável não foi avaliada':' verificações aplicáveis não foram avaliadas')+'. Este documento não é o relatório final da inspeção.'});
   const fora=[];DATA.route.forEach(s=>s.items.forEach(i=>{if(state.a[i.id]&&odoFora(s,i))fora.push({s,i})}));
   if(fora.length){
    const etapas=[...new Set(fora.map(x=>x.s.title))].join('; ');
@@ -34,10 +36,14 @@ const CODIGO = ANCORA + `
   return B;
  };
  reportBlocks.__odoEmissao=true;
-})();`;
-if (!a.includes('reportBlocks.__odoEmissao=true;')) {
-  if (a.split(ANCORA).length !== 2) throw Error('âncora odoFora');
-  a = a.replace(ANCORA, () => CODIGO);
+})();/*ODO-EMISSAO-FIM*/`;
+/* versão anterior (sem marcadores) ou atual: retira e insere de novo */
+a = a.replace(/\n\/\* Emissão pelo perfil estrito \(auditoria de 03\/12\/2026, P0-02\)[\s\S]*?reportBlocks\.__odoEmissao=true;\n\}\)\(\);/, '');
+a = a.replace(/\n\/\*ODO-EMISSAO-INI\*\/[\s\S]*?\/\*ODO-EMISSAO-FIM\*\//, '');
+if (a.split(ANCORA).length !== 2) throw Error('âncora odoFora');
+const antes = lz.decompressFromBase64(m[2]);
+a = a.replace(ANCORA, () => CODIGO);
+if (a !== antes) {
   const enc = lz.compressToBase64(a); if (lz.decompressFromBase64(enc) !== a) throw Error('round-trip');
   html = html.replace(re, () => m[1] + enc + m[3]);
   fs.writeFileSync(file, html);

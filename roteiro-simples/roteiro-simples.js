@@ -462,6 +462,10 @@
 
  /* ---------- relatório (blocos → Word / prévia / texto) ---------- */
  function fmtData(v){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : (v || ''); }
+ /* verificações aplicáveis (fora a identificação, seção 0) e o que foi respondido */
+ function cobertura(){ var o = {total: 0, aval: 0, c: 0, nc: 0, na: 0};
+  D.secoes.slice(1).forEach(function(s){ s.itens.forEach(function(it){ if(!itemVisivel(it)) return; perguntasDe(it).forEach(function(q){ o.total++; var r = st.r[q.id]; if(!r) return; o.aval++; if(r === 'c') o.c++; else if(r === 'nc') o.nc++; else if(r === 'na') o.na++; }); }); });
+  o.pend = o.total - o.aval; return o; }
  function blocos(){ var B = [], R = D.relatorio, sec = 0, irr = [];
   B.push({t: 'title', x: R.titulo}, {t: 'sub', x: R.subtitulo});
   B.push({t: 'h1', x: (++sec) + ' IDENTIFICAÇÃO'});
@@ -474,6 +478,11 @@
   if(faz.length) B.push({t: 'kv', k: D.perfilRotulo || 'Atividades e estrutura', v: lista(faz)});
   /* sem a lista de legislação no início (pedido de 17/10/2026): cada irregularidade traz o seu fundamento */
   B.push({t: 'h1', x: (++sec) + ' OBJETIVO'}, {t: 'p', x: R.objetivo});
+  /* cobertura (auditoria de 03/12/2026, P1-03): todo relatório diz quanto do roteiro foi avaliado;
+     com verificação pendente, sai como minuta, e não como inspeção encerrada */
+  var cob = cobertura();
+  B.push({t: 'kv', k: 'Cobertura do roteiro', v: cob.aval + ' de ' + cob.total + ' verificações aplicáveis avaliadas (' + cob.c + ' conforme' + (cob.c === 1 ? '' : 's') + ', ' + cob.nc + ' não conforme' + (cob.nc === 1 ? '' : 's') + ', ' + cob.na + ' não se aplica' + (cob.na === 1 ? '' : 'm') + '); ' + cob.pend + ' não avaliada' + (cob.pend === 1 ? '' : 's') + '.'});
+  if(cob.pend) B.splice(2, 0, {t: 'p', x: 'MINUTA — ' + cob.pend + (cob.pend === 1 ? ' verificação aplicável não foi avaliada' : ' verificações aplicáveis não foram avaliadas') + '. Este documento não é o relatório final da inspeção.'});
   B.push({t: 'h1', x: (++sec) + ' VERIFICAÇÕES REALIZADAS'});
   var ns = 0;
   D.secoes.slice(1).forEach(function(s){ var partes = [];

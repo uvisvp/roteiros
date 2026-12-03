@@ -117,13 +117,16 @@ function ddAnexoIMontar(o,fotos){
  if(soltas.length){p('Não conformidades registradas fora dos itens do roteiro:');soltas.forEach(x=>nodes.push(ddNcPara(x.num,x.n)))}
  ddParas(state.plan.risk).forEach(t=>p(t));
  if(nc.ncs.length)nodes.push({k:'tbl',head:true,cols:[700,4854,2400,1400],rows:[['Nº','Não conformidade','Norma e artigo','Categoria']].concat(nc.ncs.map((n,i)=>{const d=ncData(n);return [String(i+1),String(d.text||'').replace('«evidência»','(ver evidência)'),d.legal||'',d.category||'Não categorizada']}))});
- if(!ddTem(state.plan.risk)&&!nc.ncs.length)p('Não foram constatadas não conformidades.');else if(!ddTem(state.plan.risk))p('Avaliação de risco não informada.');
+ /* sem nenhuma verificação respondida, a prévia não afirma ausência de não conformidade (auditoria de 03/12/2026) */
+ const aval=Object.values(state.answers||{}).filter(x=>x&&x.status).length;
+ if(!ddTem(state.plan.risk)&&!nc.ncs.length)p(aval?'Não foram constatadas não conformidades.':'Nenhuma avaliação registrada.');else if(!ddTem(state.plan.risk))p('Avaliação de risco não informada.');
  /* 14 */
  it(14,'Conclusão');
  const cl=state.plan.classification||'',ativ=state.plan.activities||(m.activities||[]).join(', ');
  /* Formulário XIV.H (distribuidora-xivh.js): conclusão por atividade e classe, cada uma na sua linha */
  const xc=typeof xhConclusao==='function'?xhConclusao():null,marca=t=>xc?xc[t].length>0:cl===t,lista=t=>xc?xc[t].join('; '):(cl===t?ativ:'');
- nodes.push({k:'p',al:'left',t:R.emAtividade==='Não'?'Estabelecimento em atividade: não.':'Estabelecimento em atividade'});
+ /* funcionamento: sim, não ou não informado (sem resposta, não se afirma que está em atividade) */
+ nodes.push({k:'p',al:'left',t:R.emAtividade==='Não'?'Estabelecimento em atividade: não.':R.emAtividade==='Sim'?'Estabelecimento em atividade':'Estabelecimento em atividade: não informado.'});
  nodes.push({k:'tbl',cols:[4677,4677],o:{hf:''},rows:[['14.1','Cumpre as Boas Práticas','14.1.1'],['14.3','Cumpre as Boas Práticas com Ação Corretiva','14.3.1'],['14.4','Não cumpre as Boas Práticas','14.4.1']].map(([n,t,na])=>[{sz:10,runs:[[n+' '+t+' '+(marca(t)?'☒':'☐'),{b:true}]]},{sz:10,runs:[[na+' ATIVIDADES(S): ',{b:true}],[lista(t),{}]]}])});
  if(xc){if(xc.decl344)p(xc.decl344);if(xc.categorias)p(xc.categorias);if(xc.inicial)p(xc.inicial)}
  /* 15 */
@@ -167,7 +170,7 @@ function ddAnexo2Nodes(){
  nodes.push({k:'h1',n:2,t:'Inspeção'},{k:'p',al:'left',runs:[['Período: ',{b:true}],[ddPeriodo(m.start,m.end),{}]]});
  nodes.push({k:'h1',n:3,t:'Equipe inspetora'});(eq.length?eq:[{},{}]).forEach(x=>nodes.push({k:'p',al:'left',after:40,runs:[['Nome do inspetor: ',{b:true}],[(x.name||'')+(x.role==='Observador'?' (observador)':''),{}]]},{k:'p',al:'left',runs:[['Código do inspetor: ',{b:true}],[x.code||'',{}]]}));
  nodes.push({k:'h1',n:4,t:'Não conformidades'});
- if(!ncs.length)nodes.push({k:'p',t:'Não foram constatadas não conformidades.'});
+ if(!ncs.length)nodes.push({k:'p',t:Object.values(state.answers||{}).some(x=>x&&x.status)?'Não foram constatadas não conformidades.':'Nenhuma avaliação registrada.'});
  ncs.forEach((n,i)=>{const d=ncData(n);nodes.push({k:'p',al:'left',after:60,runs:[['Não conformidade nº '+(i+1),{b:true}]]});
   nodes.push({k:'tbl',cols:[2600,6754],o:{hf:''},rows:[[rot('Norma e Artigo Infringido'),val(d.legal||'')],[rot('Requisito regulamentar descumprido com a evidência'),val(ddNcTexto(Object.assign({},d,{legal:''})))]]});
   nodes.push({k:'tbl',cols:[2600,6754],o:{hf:''},rows:[[rot('Situação da NC'),val(['Finalizada','Em andamento'].map(x=>dmBox(d.status===x,x)).join('\n'))]]});
