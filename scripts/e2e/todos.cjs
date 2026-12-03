@@ -57,6 +57,7 @@ const PASSOS=[
  ['Serviços assistenciais: redação direta, licença uma vez, repetições fora da tela e fundamentos revistos',['assistenciais-revisao.cjs']],
  ['Odontologia: perfil pelo tipo de estabelecimento (atalhos, salas, listas recolhíveis), roteiro filtrado e conteúdo íntegro',['odontologia-perfil.cjs']],
  ['Serviços assistenciais: modalidade dos demais acolhimentos e características do serviço filtram o roteiro',['assistenciais-perfil.cjs']],
+ ['Serviços assistenciais: Centro Dia sem termolábeis, SAICA sem total, limpar apaga a anotação e CNAE da RAPS confirmado',['assistenciais-regras.cjs']],
  ['Estética: atividades do estabelecimento, citação por atividade e roteiro pelo perfil',['estetica-perfil.cjs']],
  ['Diagnóstico por imagem: um roteiro para uma ou mais modalidades, conteúdo íntegro',['imagem-servico.cjs']],
  ['Auditoria de 14/11: resposta e itens exigidos coerentes em todas as transições',['auditoria-pontos.cjs']],

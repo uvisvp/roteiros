@@ -97,7 +97,7 @@ async function asInicia(id){
   limpar:async(s,it)=>{
    if(s.id==='ident'){if(!it||it.id==='dados')delete saved[scope()+'|meta'];if((!it||it.id==='servico')&&current.sub){profile().subtype=''}}
    else if(s.id==='calc')delete saved[scope()+'|calc'];
-   else{for(const x of (it?[it]:s.itens)){const p=x.id.indexOf(':'),kind=x.id.slice(0,p),g=asGrupos(kind).find(y=>y.g===x.id.slice(p+1));for(const i of (g?g.idx:[])){delete saved[k(kind,i)];await deletePhoto(photoItem(kind,i))}}}
+   else{for(const x of (it?[it]:s.itens)){const p=x.id.indexOf(':'),kind=x.id.slice(0,p),g=asGrupos(kind).find(y=>y.g===x.id.slice(p+1));for(const i of (g?g.idx:[])){delete saved[k(kind,i)];delete saved[scope()+'|nota|'+kind+'|'+i];await deletePhoto(photoItem(kind,i))}}}
    persist();asRedesenha();
   }
  });

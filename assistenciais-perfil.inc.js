@@ -12,8 +12,10 @@
    aplicada em memória: a original fica em _rep0 e os dados gravados não mudam. */
 const AS_CARAC=[
  ['elevador','Elevador ou plataforma',x=>/elevador|plataforma/i.test(x.ap||'')||/^Elevador ou plataforma/.test(x.g||'')],
- ['medicamentos','Medicamentos guardados ou administrados pelo serviço',x=>/guarda ou administra medicamentos/i.test(x.ap||'')||/^Medicamentos — quando/.test(x.g||'')],
- ['controlados','Medicamentos controlados ou termolábeis',x=>/controlados ou termolábeis/i.test(x.ap||'')],
+ /* geladeira e planilha de temperatura de termolábeis dependem de o serviço guardar medicamentos e de haver
+    termolábeis (auditoria de 03/12/2026: no Centro Dia, continuavam com as duas respostas “Não”) */
+ ['medicamentos','Medicamentos guardados ou administrados pelo serviço',x=>/guarda ou administra medicamentos/i.test(x.ap||'')||/^Medicamentos — quando/.test(x.g||'')||/termolábe|geladeira (exclusiva|de medicamentos)/i.test(x.i||'')],
+ ['controlados','Medicamentos controlados ou termolábeis',x=>/controlados ou termolábeis/i.test(x.ap||'')||/termolábe|geladeira (exclusiva|de medicamentos)/i.test(x.i||'')],
  ['procedimentos','Procedimentos de enfermagem ou de saúde no local',x=>/procedimento no local/i.test(x.ap||'')||/^Cuidados em saúde — quando/.test(x.g||'')],
  ['equipamentos','Equipamentos de saúde (aspirador, oxímetro, cadeira de banho…)',x=>/^Somente para equipamentos/i.test(x.ap||'')||/^Equipamentos — quando/.test(x.g||'')]
 ];
@@ -40,6 +42,9 @@ function asAplicaPerfil(){
    resultado na tela nem no relatório; com todos os campos vazios, a calculadora pede os números. */
 const AS_CALC_DECIMAL=['area'];
 const AS_CALC_COERENCIA={saica:[['esp','n','Os acolhidos com demandas específicas não podem ser mais que o total de acolhidos.']]};
+/* campos sem os quais o cálculo não vale (auditoria de 03/12/2026: no SAICA, só as demandas específicas
+   preenchidas davam “0 educadores”, porque o total vazio era tratado como zero) */
+const AS_CALC_OBRIG={saica:[['n','Crianças e adolescentes acolhidos: informe o total de acolhidos para calcular.']]};
 function asCalcNum(v){const s=String(v??'').trim().replace(',','.');return s===''?null:(/^-?\d+(\.\d+)?$/.test(s)?Number(s):NaN)}
 function asCalcVazia(){const c=current&&current.calc,cs=c?calcState():{};return !c||c.entradas.every(x=>asCalcNum(cs[x.k])===null)}
 function asCalcErros(){
@@ -52,6 +57,7 @@ function asCalcErros(){
   if(AS_CALC_DECIMAL.includes(x.k)){if(v<min)e.push({k:x.k,t:rot+': informe um número igual ou maior que '+min+'.'});return}
   if(!Number.isInteger(v)||v<min||(x.max!=null&&v>x.max))e.push({k:x.k,t:rot+': informe um número inteiro '+(x.max!=null?'de '+min+' a '+x.max:'igual ou maior que '+min)+'.'});
  });
+ (AS_CALC_OBRIG[current.id]||[]).forEach(([a,msg])=>{if(!e.length&&val[a]===null&&!asCalcVazia())e.push({k:a,t:msg})});
  (AS_CALC_COERENCIA[current.id]||[]).forEach(([a,b,msg])=>{if(!e.length&&val[a]!=null&&val[b]!=null&&val[a]>val[b])e.push({k:a,t:msg})});
  return e;
 }
@@ -88,4 +94,18 @@ if(AS_PADRAO){
  const st=document.createElement('style');
  st.textContent='.pu-ativo .as-carac-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}.pu-ativo .as-carac-l .pu-resp{flex:0 0 auto;min-width:200px}';
  document.head.appendChild(st);
+}
+/* parâmetros do cálculo no relatório (auditoria de 03/12/2026): o número sai com os dados que o geraram */
+function asCalcParametros(){const c=current&&current.calc,cs=c?calcState():{};return c?c.entradas.map(x=>{const v=asCalcNum(cs[x.k]??x.pad);return v===null?'':x.r+': '+v}).filter(Boolean).join('; '):''}
+/* CNAE: quando a modalidade admite mais de um código (RAPS), o inspetor confirma o do estabelecimento;
+   sem a confirmação, o relatório não escolhe um código (auditoria de 03/12/2026) */
+function asCnaeCodigos(c){return c&&/·/.test(c.cod||'')?String(c.cod).split('·').map(x=>x.trim()).filter(Boolean):[]}
+function asCnaeTexto(c){if(!c)return '';const L=asCnaeCodigos(c);if(!L.length)return c.cod+' — '+c.desc;
+ const esc1=meta().cnae,linha=(c.compreende||[]).find(t=>esc1&&t.includes(esc1));
+ return L.includes(esc1)?esc1+' — '+String(linha||c.desc).replace(/:\s*\d{4}-\d\/\d\d.*$/,'').trim():'a confirmar ('+L.join(', ')+') — '+c.desc}
+{
+ const cnaeHtmlOriginal=cnaeHtml;
+ cnaeHtml=function(){const c=currentCnae(),L=asCnaeCodigos(c),h=cnaeHtmlOriginal();if(!L.length)return h;
+  return h+'<div class="pu-campos"><label>CNAE do estabelecimento inspecionado<select data-as-cnae><option value="">Confirmar o código</option>'+L.map(x=>{const t=(c.compreende||[]).find(y=>y.includes(x))||x;return '<option value="'+esc(x)+'"'+(meta().cnae===x?' selected':'')+'>'+esc(t)+'</option>'}).join('')+'</select></label></div>'};
+ document.addEventListener('change',e=>{const t=e.target;if(!t||!t.matches||!t.matches('[data-as-cnae]'))return;if(t.value)meta().cnae=t.value;else delete meta().cnae;persist();if(window.UvisPadrao&&UvisPadrao.atualiza)UvisPadrao.atualiza()});
 }

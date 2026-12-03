@@ -16,8 +16,15 @@ const k0 = app.indexOf(INI);
 if (k0 >= 0) { const k1 = app.indexOf(FIM, k0); if (k1 < 0) throw Error('fim do fragmento'); app = app.slice(0, k0) + bloco + app.slice(k1 + FIM.length + 1); }
 else { const ancora = '/*AS-PU-FIM*/\n'; if (app.split(ancora).length !== 2) throw Error('âncora /*AS-PU-FIM*/ não única'); app = app.replace(ancora, () => ancora + bloco); }
 /* relatório: características declaradas no cabeçalho, depois do CNAE */
-{ const de = "kv('CNAE',c?(c.cod+\" — \"+c.desc):'')+'</div>'", para = "kv('CNAE',c?(c.cod+\" — \"+c.desc):'')+(typeof asCaracTexto==='function'&&asCaracTexto()?'<p>'+esc(asCaracTexto())+'</p>':'')+'</div>'";
-  if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('cabeçalho do relatório'); app = app.replace(de, () => para); } }
+{ const de = "kv('CNAE',c?(c.cod+\" — \"+c.desc):'')+'</div>'", velho = "kv('CNAE',c?(c.cod+\" — \"+c.desc):'')+(typeof asCaracTexto==='function'&&asCaracTexto()?'<p>'+esc(asCaracTexto())+'</p>':'')+'</div>'",
+    para = "kv('CNAE',typeof asCnaeTexto==='function'?asCnaeTexto(c):(c?(c.cod+\" — \"+c.desc):''))+(typeof asCaracTexto==='function'&&asCaracTexto()?'<p>'+esc(asCaracTexto())+'</p>':'')+'</div>'";
+  if (!app.includes(para)) { if (app.includes(velho)) app = app.replace(velho, () => para); else { if (app.split(de).length !== 2) throw Error('cabeçalho do relatório'); app = app.replace(de, () => para); } } }
+/* relatório: a calculadora sai com os parâmetros informados (auditoria de 03/12/2026) */
+{ const de = "'<h3>Calculadora</h3><ul>'+calcValues()", para = "'<h3>Calculadora</h3>'+(typeof asCalcParametros==='function'&&asCalcParametros()?'<p>Parâmetros informados: '+esc(asCalcParametros())+'.</p>':'')+'<ul>'+calcValues()";
+  if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('calculadora: parâmetros'); app = app.replace(de, () => para); } }
+/* “Limpar dados desta tela” apaga também a anotação do item (auditoria de 03/12/2026, ILPI: a nota voltava ao relatório) */
+{ const de = "for(const i of (g?g.idx:[])){delete saved[k(kind,i)];await deletePhoto(photoItem(kind,i))}", para = "for(const i of (g?g.idx:[])){delete saved[k(kind,i)];delete saved[scope()+'|nota|'+kind+'|'+i];await deletePhoto(photoItem(kind,i))}";
+  if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('limpar desta tela'); app = app.replace(de, () => para); } }
 /* relatório: a calculadora só sai com números válidos (auditoria de 14/11/2026, E06) */
 { const de = "const calc=current.calc&&Object.keys(calcState()).length?", para = "const calc=current.calc&&Object.keys(calcState()).length&&!(typeof asCalcErros==='function'&&(asCalcErros().length||asCalcVazia()))?";
   if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('calculadora no relatório'); app = app.replace(de, () => para); } }
