@@ -296,7 +296,7 @@
  function emite(k){ var p = P(), pend = k === 'I' ? pendI() : k === 'II' ? pendII() : k === 'plano' ? pendPlano() : [];
   if(k === 'III' && p.par.status === 'Reprovado' && !tem(p.par.coment)){ alert('Comentários são obrigatórios quando a revisão é reprovada.'); return Promise.resolve(); }
   if(pend.length && !confirm('Há pendências:\n\n' + pend.join('\n') + '\n\nBaixar mesmo assim?')) return Promise.resolve();
-  if(k === 'II' && !p.anexo2Em){ p.anexo2Em = new Date().toISOString().slice(0, 10); A.salva(); }
+  if(k === 'II' && !p.anexo2Em){ p.anexo2Em = new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10); A.salva(); }
   if(k === 'I') return baixa(anexoI(), RODAPE.I, true, nomeArq('Relatorio_Anexo_I'));
   if(k === 'II') return baixa(anexoII(), RODAPE.II, false, 'Anexo_II_POP_011_Comunicacao_NC.docx');
   if(k === 'plano') return baixa(plano(), 'Análise do plano de ação', true, nomeArq('Analise_Plano_de_Acao'));

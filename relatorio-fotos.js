@@ -122,7 +122,7 @@
  function app(){return document.documentElement.dataset.uvisApp||''}
  function aviso(t){var a=document.getElementById('uvs-fotos-aviso');if(!a){a=document.createElement('div');a.id='uvs-fotos-aviso';a.setAttribute('role','status');a.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#263d4a;color:#fff;padding:10px 16px;border-radius:10px;z-index:2147483600;font:14px/1.4 system-ui,Arial,sans-serif;max-width:90vw;box-shadow:0 6px 20px #0003';document.body.appendChild(a)}
   a.textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.remove()},5000)}
- function nomeArq(meta){var b=String(meta.estab||'inspecao').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'inspecao';return 'Relatorio_fotografico_'+b+'_'+new Date().toISOString().slice(0,10)+'.pdf'}
+ function nomeArq(meta){var b=String(meta.estab||'inspecao').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'inspecao';return 'Relatorio_fotografico_'+b+'_'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+'.pdf'}
  var ocupado=false;
  function gerar(){var ad=A[app()];if(!ad){aviso('Este roteiro não tem fotos.');return Promise.resolve(null)}if(ocupado)return Promise.resolve(null);ocupado=true;aviso('Montando o relatório fotográfico…');
   return Promise.resolve().then(ad.fotos).then(function(l){l=(l||[]).filter(function(f){return f&&f.src});if(!l.length){aviso('Nenhuma foto registrada nesta inspeção.');return null}

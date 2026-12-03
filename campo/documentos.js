@@ -208,7 +208,7 @@
     {n:'word/document.xml',d:doc},
     {n:'word/_rels/document.xml.rels',d:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels.join('')+'</Relationships>'}
    ].concat(midia))})}
- function nomeArq(base,ext){var e=String(le().estab||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);return base+(e?'_'+e:'')+'_'+new Date().toISOString().slice(0,10)+ext}
+ function nomeArq(base,ext){var e=String(le().estab||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40);return base+(e?'_'+e:'')+'_'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+ext}
  function baixa(blob,nome){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
  window.__uvsDocsDocx=docx;
  function word(){aviso('Gerando o relatório…');docx().then(function(b){baixa(b,nomeArq('Checklist_documentos','.docx'));aviso('Relatório gerado.')}).catch(function(e){aviso('Não foi possível gerar o relatório: '+e.message)})}

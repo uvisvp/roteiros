@@ -211,7 +211,7 @@
     var tipo=(C.fotos[f.k]||{}).tipo;out.push({n:out.length+1,legenda:(tipo==='documental'?'Documental — ':'')+legendaFoto(f),w:r.w,h:r.h,bytes:u})},function(){})})});
    return p.then(function(){if(!out.length)return aviso('Não foi possível ler as fotos.');var m={};try{m=ad.meta()||{}}catch(e){}var iso=/^(\d{4})-(\d{2})-(\d{2})/.exec(m.data||'');if(iso)m.data=iso[3]+'/'+iso[2]+'/'+iso[1];
     var blob=UvsFotosPDF.pdf({titulo:ad.titulo,estab:m.estab,data:m.data},out),a=document.createElement('a'),nome=String(m.estab||'inspecao').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'inspecao';
-    a.href=URL.createObjectURL(blob);a.download='Relatorio_fotografico_'+nome+'_'+new Date().toISOString().slice(0,10)+'.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
+    a.href=URL.createObjectURL(blob);a.download='Relatorio_fotografico_'+nome+'_'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+'.pdf';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);
     aviso('Relatório fotográfico: '+out.length+' foto(s)'+(l.length>out.length?'; '+(l.length-out.length)+' só para consulta ficaram fora':'')+'.')})})}
 
  /* ---------------- pendências (para o resumo e o aviso ao emitir) ---------------- */

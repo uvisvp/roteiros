@@ -5,6 +5,7 @@ const D=__dirname,ROOT=path.join(D,'..','..');
 const PASSOS=[
  ['funções comuns (salvas, apagar, retorno)',['funcoes.cjs']],
  ['uso sem internet: app guardado na instalação, primeira abertura offline e sem novo download',['offline.cjs']],
+ ['data local: data padrão e nomes de arquivo no fuso do aparelho (22h30 em São Paulo)',['data-local.cjs']],
  ['drogaria: respostas no relatório',['drogaria-relatorio.cjs']],
  ['drogaria: Receita, atividades, vacinação/EAC e amostragem de controlados',['drogaria-ajustes.cjs']],
  ['manipulação: respostas no relatório',['varredura.cjs','Medicamentos','farmacia-manipulacao','Farmácia com manipulação','',"document.querySelector('#cardGrid button, .ui-card-grid button')?.click();;document.querySelector('.man-item-card,[data-man-item]')?.click()"]],
