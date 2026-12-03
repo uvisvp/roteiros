@@ -26,6 +26,8 @@ const CODIGO = ANCORA + `
  reportBlocks=function(o){
   estrito=true;let B,c;try{B=rb.apply(this,arguments);c=counts()}finally{estrito=false}
   /* cobertura (auditoria de 03/12/2026, P1-03): com verificação pendente, o documento é minuta */
+  /* sem nenhuma resposta, não é “nenhum resultado do filtro” */
+  if(c&&!c.ans)B.forEach(b=>{if(b.t==='p'&&b.x==='Nenhum item corresponde aos filtros selecionados.')b.x='Nenhuma verificação foi registrada.'});
   if(c&&c.pend)B.splice(2,0,{t:'p',x:'MINUTA — '+c.pend+(c.pend===1?' verificação aplicável não foi avaliada':' verificações aplicáveis não foram avaliadas')+'. Este documento não é o relatório final da inspeção.'});
   const fora=[];DATA.route.forEach(s=>s.items.forEach(i=>{if(state.a[i.id]&&odoFora(s,i))fora.push({s,i})}));
   if(fora.length){

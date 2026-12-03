@@ -33,6 +33,7 @@ const cob=t=>{const m=/Cobertura do roteiro:\s*(\d+) de (\d+)/.exec(t);return m?
    await f.evaluate(()=>{UvisPadrao.vai({aba:'roteiro',secao:'perfil',item:'tipo'})});await p.waitForTimeout(300);
    await f.evaluate(()=>document.querySelector('[data-odo-atalho="isolado"]').click());await p.waitForTimeout(400);
    const r=await f.evaluate(()=>{const txt=()=>reportBlocks({}).map(b=>b.x||'').join('\n');const t0=txt();allItems().forEach(i=>state.a[i.id]='ok');const tTodos=txt();delete state.a[allItems()[0].id];return {t0,tTodos,tUma:txt()}});
+   ok(/Nenhuma verificação foi registrada/.test(r.t0)&&!/Nenhum item corresponde aos filtros/.test(r.t0),'odontologia: sem respostas, “nenhuma verificação registrada”, e não “nenhum resultado do filtro”');
    ok(/MINUTA/.test(r.t0)&&!/MINUTA/.test(r.tTodos)&&/MINUTA — 1 verificação aplicável não foi avaliada/.test(r.tUma),'odontologia: minuta com pendência; sem minuta com todas respondidas');
    await p.close();}
   /* Alimentos: texto do relatório com cobertura e minuta */
