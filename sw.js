@@ -1,13 +1,19 @@
 /* Service worker — Inspeção Sanitária / UVIS */
 'use strict';
 
-const VERSAO = '20261125-2';
-const CACHE_APP = 'app-' + VERSAO;
-const CACHE_DADOS = 'dados-v1';
+const VERSAO = '20261203-1';
+/* Prefixo exclusivo dos Roteiros: o domínio uvisvp.github.io hospeda outras
+   ferramentas (ex.: Manual da Praça), e o worker não pode apagar caches delas. */
+const PREFIXO = 'roteiros-';
+const CACHE_APP = PREFIXO + 'app-' + VERSAO;
+const CACHE_DADOS = PREFIXO + 'dados-v1';
+/* Nomes usados pelos Roteiros até 20261125-2: migrados na ativação, sem varrer o domínio. */
+const LEGADO_APP = /^app-\d{8}-\d+$/;
+const LEGADO_DADOS = 'dados-v1';
+const ESCOPO = new URL('./', self.location.href).href;
+const INDEX = new URL('./index.html', self.location.href).href;
+const CHAVE_CONSULTAS = 'roteiros.consultas.versao';
 
-/* O shell PWA fica pequeno e confiável. O HTML grande é armazenado
-   sob demanda, evitando que a instalação do novo worker falhe por
-   causa de um download de ~5 MB durante o evento install. */
 const ESSENCIAIS = [
   './manifest.webmanifest',
   './icon-192.png',
@@ -18,6 +24,44 @@ const ESSENCIAIS = [
   './central-nomes-medicamentos.js'
 ];
 
+/* Baixa o HTML desta versão e o marca com a versão do worker. O cache das
+   consultas (resultados de busca nas bases da Anvisa) é invalidado uma única
+   vez por versão, e não a cada abertura do app. */
+async function baixaIndex() {
+  const u = new URL('./index.html', self.location.href);
+  u.searchParams.set('__uvis_build', VERSAO);
+  const r = await fetch(u.href, { cache: 'no-store' });
+  if (!r || !r.ok) return null;
+  let texto = await r.text();
+  texto = texto.replace(/const APP_VERSAO\s*=\s*['"][^'"]+['"];/,
+                        "const APP_VERSAO = '" + VERSAO + "';");
+  texto = texto.replace('</head>',
+    '<script>try{if(localStorage.getItem("' + CHAVE_CONSULTAS + '")!=="' + VERSAO + '"){'
+    + 'localStorage.removeItem("visa.consulta.cache.ttl.v1");indexedDB.deleteDatabase("uvis-consultas");'
+    + 'localStorage.setItem("' + CHAVE_CONSULTAS + '","' + VERSAO + '")}}catch(e){}<\/script></head>');
+  return new Response(texto, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
+  });
+}
+
+async function guardaIndex(cache) {
+  try {
+    const nova = await baixaIndex();
+    if (!nova) return null;
+    await cache.put(INDEX, nova.clone());
+    return nova;
+  } catch (_) { return null; }
+}
+
+async function prontoOffline() {
+  const cache = await caches.open(CACHE_APP);
+  return !!(await cache.match(INDEX));
+}
+
+/* Instalação: guarda o shell e o próprio aplicativo. Sem o HTML no cache, a
+   primeira abertura sem rede falhava mesmo com o worker instalado. Uma falha
+   de download não derruba a instalação: a navegação seguinte tenta de novo. */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_APP);
@@ -29,24 +73,51 @@ self.addEventListener('install', event => {
         if (r.ok) await cache.put(new URL(caminho, self.location.href).href, r.clone());
       } catch (_) {}
     }
+    await guardaIndex(cache);
   })());
 });
+
+async function migraDadosLegados() {
+  const nomes = await caches.keys();
+  if (!nomes.includes(LEGADO_DADOS)) return;
+  const antigo = await caches.open(LEGADO_DADOS), novo = await caches.open(CACHE_DADOS);
+  const pedidos = await antigo.keys();
+  for (const req of pedidos) {
+    const url = typeof req === 'string' ? req : req.url;
+    if (!url.startsWith(ESCOPO)) continue;
+    const r = await antigo.match(req);
+    if (r && !(await novo.match(req))) await novo.put(req, r);
+    await antigo.delete(req);
+  }
+  if (!(await antigo.keys()).length) await caches.delete(LEGADO_DADOS);
+}
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const nomes = await caches.keys();
-    await Promise.all(nomes.map(n => n.startsWith('app-') && n !== CACHE_APP ? caches.delete(n) : null));
+    await Promise.all(nomes.map(n =>
+      ((n.startsWith(PREFIXO + 'app-') && n !== CACHE_APP) || LEGADO_APP.test(n)) ? caches.delete(n) : null));
+    try { await migraDadosLegados(); } catch (_) {}
     await self.clients.claim();
   })());
 });
 
 self.addEventListener('message', event => {
   const dado = event.data || {};
+  const responde = msg => { try { event.source && event.source.postMessage(msg); } catch (_) {} };
   if (dado.tipo === 'ATUALIZAR_AGORA') self.skipWaiting();
-  if (dado.tipo === 'VERSAO_SW') {
-    event.source && event.source.postMessage({ tipo: 'VERSAO_SW', versao: VERSAO });
-  }
+  if (dado.tipo === 'VERSAO_SW') responde({ tipo: 'VERSAO_SW', versao: VERSAO });
   if (dado.tipo === 'LIMPAR_DADOS') event.waitUntil(caches.delete(CACHE_DADOS));
+  if (dado.tipo === 'STATUS_OFFLINE' || dado.tipo === 'PREPARAR_OFFLINE') {
+    event.waitUntil((async () => {
+      let pronto = await prontoOffline();
+      if (!pronto && dado.tipo === 'PREPARAR_OFFLINE') {
+        await guardaIndex(await caches.open(CACHE_APP));
+        pronto = await prontoOffline();
+      }
+      responde({ tipo: 'STATUS_OFFLINE', pronto, versao: VERSAO });
+    })());
+  }
 });
 
 function semCache(path) {
@@ -80,33 +151,20 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  /* HTML principal: o cache é da versão do worker (CACHE_APP), então a cópia
+     guardada já é a versão corrente. Só vai à rede se ela ainda não estiver
+     guardada; a troca de versão chega por um worker novo (sw.js com outra
+     VERSAO), que guarda o HTML novo na instalação. */
   if (ehHTMLPrincipal(url, req)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_APP);
-      try {
-        const redeUrl = new URL('./index.html', self.location.href);
-        redeUrl.searchParams.set('__uvis_build', VERSAO);
-        const r = await fetch(redeUrl.href, { cache: 'no-store' });
-        if (r && r.ok) {
-          let texto = await r.text();
-          /* O PWA entrega o build corrente e garante que a navegação atualizada
-             seja recebida como uma nova versão, sem reaproveitar o HTML anterior. */
-          texto = texto.replace(/const APP_VERSAO\s*=\s*['"][^'"]+['"];/,
-                                "const APP_VERSAO = '" + VERSAO + "';");
-          texto = texto.replace('</head>',
-            '<script>try{localStorage.removeItem("visa.consulta.cache.ttl.v1");indexedDB.deleteDatabase("uvis-consultas");}catch(e){}<\/script></head>');
-          const nova = new Response(texto, {
-            status: r.status,
-            statusText: r.statusText,
-            headers: {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
-          });
-          await cache.put(new URL('./index.html', self.location.href).href, nova.clone());
-          return nova;
-        }
-      } catch (_) {}
-      return (await cache.match(new URL('./index.html', self.location.href).href)) ||
-             (await caches.match(new URL('./index.html', self.location.href).href)) ||
-             new Response('Aplicativo indisponível offline nesta primeira abertura.', {status:503});
+      const guardado = await cache.match(INDEX);
+      if (guardado) return guardado;
+      const nova = await guardaIndex(cache);
+      if (nova) return nova;
+      return (await caches.match(INDEX)) ||
+             new Response('Aplicativo indisponível sem internet: abra-o uma vez com conexão para guardá-lo neste aparelho.',
+                          {status:503, headers:{'Content-Type':'text/plain; charset=utf-8'}});
     })());
     return;
   }
@@ -115,12 +173,8 @@ self.addEventListener('fetch', event => {
     const cache = await caches.open(CACHE_APP);
     const guardado = await cache.match(req);
     if (guardado) return guardado;
-    try {
-      const r = await fetch(req);
-      if (r && r.ok && r.type === 'basic') cache.put(req, r.clone());
-      return r;
-    } catch (e) {
-      throw e;
-    }
+    const r = await fetch(req);
+    if (r && r.ok && r.type === 'basic') cache.put(req, r.clone());
+    return r;
   })());
 });

@@ -9,7 +9,13 @@
 (function(){
  if(window.__drgOcrPolitica||!window.OcrPadrao)return;window.__drgOcrPolitica=true;
  var OCR={doc_lfs:1,doc_crt:1,doc_invoice:1};
- var FICHA={doc_pragas:'controle_pragas',doc_therm_cal:'calibracao',doc_cold_cal:'calibracao',doc_sngpc_cert:'sngpc',sngpc_current:'sngpc',doc_bmpo_trim:'mapas'};
+ var FICHA={doc_pragas:'controle_pragas',doc_therm_cal:'calibracao',doc_cold_cal:'calibracao',doc_sngpc_cert:'sngpc_escrituracao',sngpc_current:'sngpc_transmissao',doc_bmpo_trim:'mapas'};
+ /* SNGPC (auditoria de 03/12/2026): escrituração e transmissão saíam com o mesmo rótulo
+    (“SNGPC — certificado”); cada certificado passa a ter ficha e título próprios */
+ if(OcrPadrao.FICHAS){
+  if(!OcrPadrao.FICHAS.sngpc_escrituracao)OcrPadrao.FICHAS.sngpc_escrituracao={titulo:'SNGPC — Certificado de Escrituração Digital',campos:[['certificado','Número ou identificação do certificado'],['data','Data de emissão','date']]};
+  if(!OcrPadrao.FICHAS.sngpc_transmissao)OcrPadrao.FICHAS.sngpc_transmissao={titulo:'SNGPC — Certificado de Transmissão Regular',campos:[['certificado','Número ou identificação do certificado'],['data','Data da última transmissão','date']]};
+ }
  function api(){return window.DrogariaAPI}
  function uid(){return Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9)}
  function box(s,n){var a=(s.meta.drogaria_secoes=s.meta.drogaria_secoes||{});return a[n]=a[n]||{answers:{},fields:{},docs:[],items:[]}}
@@ -20,7 +26,9 @@
    foto:tipo==='calibracao'&&window.DrogariaOcrTools?function(f){return DrogariaOcrTools.fotos.save(escopo(),f,{section:q.pergunta||'',caption:OcrPadrao.FICHAS[tipo].titulo})}:null,
    onApply:function(v,m){var porRotulo={};Object.keys(v).forEach(function(k){if(String(v[k]||'').trim())porRotulo[m.rotulos[k]||k]=/^\d{4}-\d{2}-\d{2}$/.test(v[k])?OcrPadrao.util.isoParaBr(v[k]):v[k]});
     var s=structuredClone(api().getState());s.evidence=s.evidence||{};s.evidence[key]=Object.assign({},s.evidence[key]||{},{campos:porRotulo,texto:m.resumo,includeInReport:true});
-    box(s,'native_'+(q.card||1)).docs.push({id:uid(),kind:tipo,title:m.titulo,fields:porRotulo,includeInReport:true,readAt:new Date().toISOString(),manual:true});
+    /* corrigir a ficha substitui o documento da mesma pergunta, em vez de somar outro (auditoria de 03/12/2026) */
+    var bx=box(s,'native_'+(q.card||1));bx.docs=(bx.docs||[]).filter(function(d){return d.ref!==key});
+    bx.docs.push({id:uid(),ref:key,kind:tipo,title:m.titulo,fields:porRotulo,includeInReport:true,readAt:new Date().toISOString(),manual:true});
     api().setState(s,{render:true})}})}
  /* antes dos demais ouvintes (fase de captura na window) */
  window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-ocr]');if(!b)return;var v=b.dataset.ocr||'',k=chave(v),id=k.split('@')[0];

@@ -1,6 +1,6 @@
 {
-  "versao": "20261125-2",
+  "versao": "20261203-1",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Atacadista de medicamentos, etapa 8: o quadro “Enquadramento da importação” (o que a empresa importa e quais blocos se aplicam) aparece logo abaixo do cabeçalho da etapa, antes da lista de itens, e não se repete no fim de cada item aberto; antes ficava no rodapé da tela, depois de todos os itens. Sem importar, o quadro não aparece; sem a triagem marcada na etapa 1, pede a marcação."
+  "notas": "Correções da auditoria de 03/12/2026. Relatórios: Produtos com um rascunho por trilha (fabricante, atacadista e transportador não compartilham respostas) e Word com atividade, estabelecimento e data no nome; Odontologia e Alimentos não emitem o que saiu do perfil (fica na tela para revisão); todo relatório traz a cobertura do roteiro e sai como MINUTA quando há verificação não avaliada; Atacadista sem respostas não afirma ausência de não conformidade. Uso sem internet: o app fica guardado já na instalação, não baixa tudo de novo a cada abertura e não apaga caches de outras ferramentas; o rodapé mostra se está pronto sem internet. Data no fuso do aparelho em todos os roteiros. Regras: Centro Dia sem termolábeis, SAICA sem total de acolhidos, Limpar dados apaga a anotação, CNAE da RAPS confirmado, SNGPC com fichas próprias, licença e afixação em Alimentos, PDF da Odontologia, fotos no Word de Alimentos, conclusão da rotulagem com sustentação e rotulagem frontal com as referências da RDC 429/2020. Uso em campo: busca de roteiros, rascunho no cartão com Nova inspeção, foco e diálogos acessíveis."
 }

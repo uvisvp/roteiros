@@ -6,7 +6,8 @@
 'use strict';
 const Q = (nc, ...p) => ({nc, p: p.map((x, i) => [String.fromCharCode(97 + i), x])});
 module.exports = {
-  a1: Q('A licença sanitária ou o CLI não atende: {}.', 'afixado em local visível', 'corresponde às atividades exercidas', 'corresponde ao endereço', 'corresponde ao funcionamento observado'),
+  /* objeto (a licença apresentada) separado da verificação (auditoria de 03/12/2026) */
+  a1: Q('Quanto à licença sanitária ou ao CLI apresentado, não se verificou: {}.', 'a afixação em local visível', 'a correspondência com as atividades exercidas', 'a correspondência com o endereço', 'a correspondência com o funcionamento observado'),
   a8: Q('A dispensa de licença não se confirma: {}.', 'atividades fora do Anexo I (Nível de Risco I) ou MEI com CCMEI', 'nenhuma atividade de Nível de Risco III exercida no local'),
   a2: Q('O responsável não identificou: {}.', 'todas as atividades', 'etapas terceirizadas', 'horários', 'volume de produção', 'públicos atendidos'),
   a7: Q('Nas etapas terceirizadas, não estão definidos e disponíveis: {}.', 'contratos', 'licenças', 'responsabilidades'),

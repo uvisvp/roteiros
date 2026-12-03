@@ -26,6 +26,20 @@ const ids = f => f.evaluate(() => [...document.querySelectorAll('#pu-conteudo [d
     await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^MEI/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
     await vai(f, 'docs', 'opening'); await p.waitForTimeout(300); q = await ids(f);
     ok(q.includes('a8') && !q.includes('a1'), 'MEI: pergunta da dispensa (a8) no lugar da licença');
+    /* sem licença nem dispensa: pergunta da apresentação (a9), sem a da afixação (auditoria de 03/12/2026) */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^Não apresentou/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
+    await vai(f, 'docs', 'opening'); await p.waitForTimeout(300); q = await ids(f);
+    ok(q.includes('a9') && !q.includes('a1') && !q.includes('a8'), 'sem licença nem dispensa: pergunta da apresentação (a9), sem afixação');
+    /* licença com CMVS: a afixação, com frase que separa o objeto da verificação */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^Licença de Funcionamento/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
+    const fr = await f.evaluate(() => { const ch = window.__UVS_PONTOS.chave, o = JSON.parse(localStorage.getItem(ch) || '{}'); o.a1 = {a: 'NC', b: 'C', c: 'C', d: 'C'}; localStorage.setItem(ch, JSON.stringify(o)); return UvsPontos.frase('a1'); });
+    ok(fr === 'Quanto à licença sanitária ou ao CLI apresentado, não se verificou: a afixação em local visível.', 'licença: “' + fr + '”');
+    await f.evaluate(() => { const ch = window.__UVS_PONTOS.chave, o = JSON.parse(localStorage.getItem(ch) || '{}'); delete o.a1; localStorage.setItem(ch, JSON.stringify(o)); });
+    /* volta ao MEI para os passos seguintes */
+    await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
+    await f.evaluate(() => { const s = document.querySelector('select[data-sa-meta=regime]'); s.value = [...s.options].find(o => /^MEI/.test(o.textContent)).textContent; s.dispatchEvent(new Event('input', {bubbles: true})); s.dispatchEvent(new Event('change', {bubbles: true})); });
     /* CNAE da licença sugere setores */
     await vai(f, 'perfil', 'ident'); await p.waitForTimeout(300);
     await f.evaluate(() => { const i = document.querySelector('input[data-sa-meta=cnaeLic]'); i.value = '4722-9/01; 5611-2/01'; i.dispatchEvent(new Event('input', {bubbles: true})); });
@@ -46,6 +60,9 @@ const ids = f => f.evaluate(() => [...document.querySelectorAll('#pu-conteudo [d
     await p.mouse.click(bx.x, bx.y); await p.waitForTimeout(400);
     const y2 = await f.evaluate(() => document.querySelector('[data-sa-resp=ac4][data-v=nao]').getBoundingClientRect().y + document.querySelector('[data-sa-resp=ac4][data-v=nao]').getBoundingClientRect().height / 2);
     ok(Math.abs(y2 - bx.y) < 4, 'responder não desloca a tela (' + Math.round(y2 - bx.y) + ' px)');
+    /* com o açougue no perfil: irregularidade com o setor e a Lei 13.725 */
+    const relCom = await f.evaluate(() => window.__uvsRelTexto());
+    ok(/^1\. Açougue: .*carne moída.*Lei Municipal nº 13\.725\/2004, art\./m.test(relCom), 'relatório: irregularidade com o setor e a Lei 13.725');
     /* tirar o açougue: a resposta fica, com aviso */
     await vai(f, 'perfil', 'tipo'); await p.waitForTimeout(300);
     await f.evaluate(() => document.querySelector('[data-sa-tipo=acougue]').click()); await p.waitForTimeout(300);
@@ -58,7 +75,8 @@ const ids = f => f.evaluate(() => [...document.querySelectorAll('#pu-conteudo [d
     const rel = await f.evaluate(() => [...document.querySelectorAll('textarea')].map(x => x.value).find(v => /RELAT/i.test(v)) || '');
     ok(/^Setores: Mercearia/m.test(rel), 'relatório: linha dos setores');
     ok(/Licenciamento sanitário: MEI/.test(rel), 'relatório: licenciamento');
-    ok(/^1\. Açougue: .*carne moída.*Lei Municipal nº 13\.725\/2004, art\./m.test(rel), 'relatório: irregularidade com o setor e a Lei 13.725');
+    /* auditoria de 03/12/2026: o que saiu do perfil fica na tela, mas não é emitido */
+    ok(!/carne moída/.test(rel) && /Fora do perfil atual: 1 verificação/.test(rel), 'relatório: sem o açougue, a irregularidade fora do perfil não é emitida e fica registrada');
     ok(!/peixaria/i.test(rel), 'relatório: nada de setor não marcado');
     ok(!erros.length, 'sem erros de página ' + JSON.stringify(erros.slice(0, 2)));
     await p.close(); }
