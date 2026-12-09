@@ -110,7 +110,7 @@
     documentos_rastreabilidade:['registro_receita','correspondencia_sistema'],
     documentos_remota:['licenca','pop','remota_classes_legal','site_portaria344'],
     documentos_descarte:['pgrss','coleta_servicos'],
-    servicos_farmaceuticos:['licenca','ambiente','lavatório','primeiros_socorros','materiais','perfuro','orientacao','epi','limpeza','rede_publica','declaracao','injecao','vacinacao'],
+    servicos_farmaceuticos:['licenca','ambiente','lavatório','primeiros_socorros','materiais','perfuro','orientacao','epi','limpeza','rede_publica','declaracao','injecao','sobra_multidose','sem_violado','vacinacao'],
     transporte:['licenca_entrega','controle_temperatura','qualificacao']
   };
   var ROT={sim:'Sim',nao:'Não',nsa:'Não se aplica'};

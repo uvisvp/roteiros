@@ -122,6 +122,15 @@ const CORRECOES = [
 ];
 /* Infrações novas no catálogo (mesma autorização): inseridas logo após o item “apos”. */
 const NOVOS = [
+  /* Guarda de medicamentos para administração posterior (pedido de 09/12/2026): RDC 44/2009, art. 76 (AnvisaLegis). */
+  {arquivo: 'roteiros/drogaria-inventario.json', apos: 'sf_injet', motivo: 'RDC 44/2009, art. 76, caput: a sobra de medicamento multidose adquirido no estabelecimento é entregue ao usuário após a administração.', autorizado: '2026-12-09',
+    item: {id: 'sf_sobra', group: 'Serviços farmacêuticos', text: 'Deixar de entregar ao usuário, após a administração, a sobra de medicamento de múltiplas doses adquirido no estabelecimento.',
+      citation: 'Lei Municipal nº 13.725/2004, art. 50; RDC Anvisa nº 44/2009, art. 76, caput.',
+      refs: ['lm50', 'r44_76'], scope: ['services', 'inject'], alert: ''}},
+  {arquivo: 'roteiros/drogaria-inventario.json', apos: 'sf_sobra', motivo: 'RDC 44/2009, art. 76, § 2º: é vedado armazenar medicamento com embalagem primária violada (frasco, ampola ou caneta aberta guardada para o usuário).', autorizado: '2026-12-09',
+    item: {id: 'sf_violado', group: 'Serviços farmacêuticos', text: 'Armazenar medicamento cuja embalagem primária tenha sido violada, como frasco, ampola ou caneta aberta guardada para o usuário.',
+      citation: 'Lei Municipal nº 13.725/2004, art. 46; RDC Anvisa nº 44/2009, art. 76, § 2º.',
+      refs: ['lm46', 'r44_76'], scope: ['services'], alert: ''}},
   {arquivo: 'roteiros/drogaria-inventario.json', apos: 'ctrl_quant', motivo: 'Separação por tipo de receituário (ver ctrl_quant).', autorizado: '2026-12-09',
     item: {id: 'ctrl_quant_b', group: 'Controlados, SNGPC e receituários', text: 'Dispensar medicamento das listas B1 ou B2 em quantidade acima do limite da Notificação de Receita “B” (5 ampolas ou 60 dias de tratamento) sem a justificativa do prescritor com CID ou diagnóstico e posologia, datada e assinada.',
       citation: 'Lei Municipal nº 13.725/2004, art. 50; Portaria SVS/MS nº 344/1998, art. 46, caput e § 1º.',
