@@ -617,6 +617,8 @@
    r.readAsDataURL(f); };
   inp.click(); }
  window.__uvsFotosMeta = function(){ return {estab: st.meta.fantasia || st.meta.razao || '', data: st.meta.data || ''}; };
+ /* aba Infrações → documentos (infracoes-saida.js): as infrações marcadas, com a constatação e os dispositivos do relatório */
+ window.__uvsInfracoes = function(){ return {roteiro: D.titulo, meta: st.meta, itens: D.infracoes.filter(function(i){ return st.inf[i.id] && infVisivel(i); }).map(function(i){ return {grupo: i.grupo, texto: i.texto, constatacao: notaInf(i), fundamento: fundInf(i)}; })}; };
  window.__uvsFotosItens = function(){ var out = []; ORDEM.forEach(function(id){ var o = ONDE[id], L = fotosDe(id); L.forEach(function(k, i){ out.push({src: st.fotos[k], legenda: o.s.titulo + ' — ' + o.it.titulo + ' — ' + numero(id) + ' ' + PERG[id].t + (L.length > 1 ? ' (foto ' + (i + 1) + ')' : '')}); }); });
   Object.keys(CAMPO).forEach(function(id){ if(CAMPO[id].tipo !== 'ambientes') return; ambLista(id).forEach(function(a, i){ var L = fotosDe('amb:' + id + ':' + i); L.forEach(function(k, j){ out.push({src: st.fotos[k], legenda: CAMPO[id].rotulo + ' — ' + ambNome(a, i, CAMPO[id]) + (L.length > 1 ? ' (foto ' + (j + 1) + ')' : '')}); }); }); }); return out; };
  if(window.UvsFotosPDF && window.UvsFotosPDF.adaptadores) window.UvsFotosPDF.adaptadores[D.app] = {titulo: 'Relatório fotográfico — ' + D.titulo, meta: window.__uvsFotosMeta, fotos: function(){ return Promise.resolve(window.__uvsFotosItens()); }};
