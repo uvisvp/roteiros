@@ -1,0 +1,15 @@
+RDC Anvisa nº 768/2022 (rotulagem de medicamentos), texto consolidado do AnvisaLegis, consultado em 09/12/2026:
+https://anvisalegis.datalegis.net/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=8542&cod_modulo=310&link=S&numeroAto=00000768&orgao=RDC%2FDC%2FANVISA%2FMS&seqAto=000&tipo=RDC&valorAno=2022
+Trechos usados nas infrações da Drogaria (destinação):
+
+Art. 2º Para efeito desta Resolução são adotadas as seguintes definições:
+I - destinação: limitação do local para o qual a apresentação do medicamento pode ser usada, vendida ou dispensada;
+II - destinação comercial: medicamentos destinados a farmácias e drogarias;
+III - destinação a estabelecimentos de saúde: medicamentos de venda permitida para hospitais, clínicas, ambulatórios, serviços de atenção domiciliar e outros estabelecimentos de assistência à saúde, exceto farmácias e drogarias;
+IV - destinação governamental: medicamentos destinados para dispensação no Sistema Único de Saúde (SUS), dedicados a ações e/ou programas do Ministério da Saúde e outros adquiridos no âmbito do SUS por estados e municípios, sendo que apenas os primeiros contarão obrigatoriamente com as marcas governamentais próprias do Ministério;
+XXXIII - uso restrito a estabelecimentos de saúde: medicamentos cuja administração é permitida apenas em hospitais, clínicas, ambulatórios, serviços de atenção domiciliar e outros estabelecimentos de assistência à saúde, exceto farmácias e drogarias, sob supervisão de profissional de saúde, desde que exista minimamente suporte adequado no que se refere a equipamentos, infraestrutura, ambiente e produtos necessários para prestar os primeiros socorros e estabilização do paciente em situações de emergência, com capacidade de intervenção, ou pelo menos manter a assistência até que se possa fazer a transferência para serviço que possua suporte mais adequado, independentemente da restrição de destinação, de acordo com o registro do medicamento.
+Art. 44. Os rótulos das embalagens secundárias dos medicamentos com destinação governamental devem conter, na face frontal, a frase "PROIBIDA A VENDA", em caixa alta. (Redação dada pela Resolução da Diretoria Colegiada - RDC nº 981, de 30/06/2025)
+§ 2º. A inclusão da frase a que se refere o caput desse artigo é facultativa nos rótulos das embalagens secundárias dos medicamentos com destinação a estabelecimentos de saúde e nas embalagens primárias dos medicamentos com destinação Governamental ou a Estabelecimentos de Saúde. (Incluído pela Resolução da Diretoria Colegiada - RDC nº 981, de 30/06/2025)
+Art. 46. Os rótulos das embalagens secundárias de todos os medicamentos com uso restrito a estabelecimentos de saúde, conforme o registro do produto, devem possuir a frase em caixa alta, "USO RESTRITO A ESTABELECIMENTOS DE SAÚDE", com tamanho mínimo de 30% (trinta por cento) da altura do maior caractere do nome do medicamento ou, na sua ausência, da nomenclatura DCB.
+Art. 104. Revogam-se:
+III - a Resolução de Diretoria Colegiada - RDC nº 71, de 22 de dezembro de 2009;

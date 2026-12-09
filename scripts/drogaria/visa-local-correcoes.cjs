@@ -118,10 +118,40 @@ const CORRECOES = [
   {arquivo: 'roteiros/drogaria-inventario.json', item: 'super_ctrl', campo: 'citation',
     de: 'Lei Municipal nº 13.725/2004, art. 50; Lei Federal nº 5.991/1973, art. 6, § 4º, incluído pela; Lei Federal nº 15.357/2026.',
     para: 'Lei Municipal nº 13.725/2004, art. 50; Lei Federal nº 5.991/1973, art. 6, § 4º.',
-    motivo: 'Idem.', autorizado: '2026-12-09'}
+    motivo: 'Idem.', autorizado: '2026-12-09'},
+  /* Destinação dos medicamentos e uso leigo dos produtos para saúde (pedido de 09/12/2026). */
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'pergunta',
+    de: 'A comercialização das embalagens dos medicamentos amostrados é permitida à drogaria?',
+    para: 'Os medicamentos e produtos para saúde amostrados têm destinação comercial e uso leigo (sem “PROIBIDA A VENDA”, sem “USO RESTRITO A ESTABELECIMENTOS DE SAÚDE” e sem indicação de uso profissional)?',
+    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'frase_positiva',
+    de: 'A comercialização das embalagens dos medicamentos amostrados é permitida à drogaria.',
+    para: 'Os medicamentos e produtos para saúde amostrados têm destinação comercial e uso leigo.',
+    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'frase_negativa',
+    de: 'Foram encontradas embalagens cuja permissão de comercialização precisa ser conferida.',
+    para: 'Foram encontrados medicamentos com destinação a estabelecimentos de saúde, de uso restrito a estabelecimentos de saúde ou de destinação governamental, ou produtos para saúde de uso profissional.',
+    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'pendencia_validacao',
+    de: 'Conferir categoria, rotulagem aprovada e norma específica; embalagem hospitalar não é enquadramento automático.',
+    para: 'Conferir a destinação e o uso no registro da apresentação (RDC 768/2022, art. 2º, I, III, IV e XXXIII; RDC 16/2014, art. 2º, V). “PROIBIDA A VENDA” é obrigatória na destinação governamental e facultativa na destinação a estabelecimentos de saúde (RDC 768/2022, art. 44, § 2º); rótulos anteriores à adequação ainda podem circular (arts. 94 e 95).',
+    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'}
 ];
 /* Infrações novas no catálogo (mesma autorização): inseridas logo após o item “apos”. */
 const NOVOS = [
+  /* Destinação, uso leigo e comércio atacadista (pedido de 09/12/2026; RDC 768/2022 e RDC 16/2014, AnvisaLegis; trechos em scripts/drogaria/fontes/). */
+  {arquivo: 'roteiros/drogaria-inventario.json', apos: 'prod_irreg', motivo: 'RDC 768/2022, art. 2º: destinação a estabelecimentos de saúde e uso restrito excluem farmácias e drogarias; destinação governamental é do SUS.', autorizado: '2026-12-09',
+    item: {id: 'prod_destinacao', group: 'Produtos, exposição e dispensação', text: 'Manter, expor ou vender medicamento com destinação a estabelecimentos de saúde, de uso restrito a estabelecimentos de saúde ou de destinação governamental.',
+      citation: 'Lei Municipal nº 13.725/2004, art. 50; RDC Anvisa nº 768/2022, art. 2º, I, III, IV e XXXIII.',
+      refs: ['lm50', 'r768_2'], scope: [], alert: 'O enquadramento decorre da destinação definida no registro (RDC nº 768/2022, art. 2º): confira o registro da apresentação. “PROIBIDA A VENDA” é obrigatória na destinação governamental (art. 44) e facultativa na destinação a estabelecimentos de saúde (art. 44, § 2º); “USO RESTRITO A ESTABELECIMENTOS DE SAÚDE” é obrigatória no uso restrito (art. 46). Rótulos anteriores à adequação ainda podem circular (arts. 94 e 95).'}},
+  {arquivo: 'roteiros/drogaria-inventario.json', apos: 'prod_destinacao', motivo: 'RDC 16/2014, art. 2º, V: o comércio varejista de produtos para saúde abrange só os de uso leigo, vendidos diretamente a pessoa física para uso pessoal ou doméstico.', autorizado: '2026-12-09',
+    item: {id: 'prod_saude_prof', group: 'Produtos, exposição e dispensação', text: 'Vender a pessoa física produto para saúde que não é de uso leigo, como material de uso profissional ou hospitalar.',
+      citation: 'Lei Municipal nº 13.725/2004, art. 50; RDC Anvisa nº 16/2014, art. 2º, V.',
+      refs: ['lm50', 'r16_2'], scope: [], alert: 'O comércio varejista de produtos para saúde abrange só os de uso leigo, em quantidade de uso próprio, vendidos diretamente a pessoa física para uso pessoal ou doméstico (RDC nº 16/2014, art. 2º, V). Confira no registro ou na rotulagem se o produto é de uso profissional.'}},
+  {arquivo: 'roteiros/drogaria-inventario.json', apos: 'afe_diverge', motivo: 'RDC 16/2014, art. 2º, VI, e art. 3º: venda a pessoa jurídica ou a profissional para o exercício da atividade é comércio atacadista, que exige AFE de distribuição.', autorizado: '2026-12-09',
+    item: {id: 'atac_sem_afe', group: 'Licenciamento e atividade', text: 'Vender medicamento ou produto para saúde a pessoa jurídica ou a profissional para o exercício de sua atividade (comércio atacadista) sem AFE e licença sanitária para distribuição.',
+      citation: 'Lei Municipal nº 13.725/2004, art. 90, § 1º; RDC Anvisa nº 16/2014, art. 2º, VI, e art. 3º.',
+      refs: ['lm90', 'r16_2', 'r16_3'], scope: [], alert: 'A venda a profissional para uso na atividade (ex.: dentista para o consultório) é comércio atacadista (RDC nº 16/2014, art. 2º, VI; para medicamentos, também RDC nº 430/2020, art. 3º, XII). A AFE de farmácias e drogarias segue a RDC nº 17/2013 (RDC nº 16/2014, art. 6º), não conferida nesta base: confira as atividades autorizadas na AFE e na licença antes de autuar.'}},
   /* Guarda de medicamentos para administração posterior (pedido de 09/12/2026): RDC 44/2009, art. 76 (AnvisaLegis). */
   {arquivo: 'roteiros/drogaria-inventario.json', apos: 'sf_injet', motivo: 'RDC 44/2009, art. 76, caput: a sobra de medicamento multidose adquirido no estabelecimento é entregue ao usuário após a administração.', autorizado: '2026-12-09',
     item: {id: 'sf_sobra', group: 'Serviços farmacêuticos', text: 'Deixar de entregar ao usuário, após a administração, a sobra de medicamento de múltiplas doses adquirido no estabelecimento.',
@@ -214,7 +244,7 @@ const NOVOS = [
 ];
 function aplica(visa) {
   for (const c of CORRECOES) {
-    const it = (visa[c.arquivo] && visa[c.arquivo].itens || []).find(x => x.id === c.item);
+    const it = (visa[c.arquivo] && visa[c.arquivo][c.lista || 'itens'] || []).find(x => x.id === c.item);
     if (!it) throw Error('VISA_LOCAL: item ' + c.item + ' não localizado em ' + c.arquivo);
     const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     if (igual(it[c.campo], c.de)) it[c.campo] = JSON.parse(JSON.stringify(c.para));
