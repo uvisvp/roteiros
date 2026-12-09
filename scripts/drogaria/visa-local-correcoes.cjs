@@ -122,20 +122,25 @@ const CORRECOES = [
   /* Destinação dos medicamentos e uso leigo dos produtos para saúde (pedido de 09/12/2026). */
   {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'pergunta',
     de: 'A comercialização das embalagens dos medicamentos amostrados é permitida à drogaria?',
-    para: 'Os medicamentos e produtos para saúde amostrados têm destinação comercial e uso leigo (sem “PROIBIDA A VENDA”, sem “USO RESTRITO A ESTABELECIMENTOS DE SAÚDE” e sem indicação de uso profissional)?',
+    para: 'Comercializa a leigo medicamentos ou produtos para saúde de uso restrito a estabelecimentos de saúde (ex.: “USO RESTRITO A ESTABELECIMENTOS DE SAÚDE”, “PROIBIDA A VENDA”, uso profissional)?',
     motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
   {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'frase_positiva',
     de: 'A comercialização das embalagens dos medicamentos amostrados é permitida à drogaria.',
-    para: 'Os medicamentos e produtos para saúde amostrados têm destinação comercial e uso leigo.',
+    para: 'Não foram encontrados medicamentos ou produtos para saúde de uso restrito a estabelecimentos de saúde comercializados a leigo.',
     motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
   {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'frase_negativa',
     de: 'Foram encontradas embalagens cuja permissão de comercialização precisa ser conferida.',
-    para: 'Foram encontrados medicamentos com destinação a estabelecimentos de saúde, de uso restrito a estabelecimentos de saúde ou de destinação governamental, ou produtos para saúde de uso profissional.',
+    para: 'Foram encontrados medicamentos ou produtos para saúde de uso restrito a estabelecimentos de saúde comercializados a leigo.',
     motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
   {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'pendencia_validacao',
     de: 'Conferir categoria, rotulagem aprovada e norma específica; embalagem hospitalar não é enquadramento automático.',
     para: 'Conferir a destinação e o uso no registro da apresentação (RDC 768/2022, art. 2º, I, III, IV e XXXIII; RDC 16/2014, art. 2º, V). “PROIBIDA A VENDA” é obrigatória na destinação governamental e facultativa na destinação a estabelecimentos de saúde (RDC 768/2022, art. 44, § 2º); rótulos anteriores à adequação ainda podem circular (arts. 94 e 95).',
-    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'}
+    motivo: 'Pedido de 09/12/2026: “embalagem hospitalar” não existe mais (RDC 71/2009 revogada pela RDC 768/2022, art. 104, III). A pergunta passa a usar a destinação da RDC 768/2022 (art. 2º) e o uso leigo dos produtos para saúde (RDC 16/2014, art. 2º, V). Trechos em scripts/drogaria/fontes/.', autorizado: '2026-12-09'},
+  /* pergunta afirmativa (pedido de 09/12/2026): a resposta esperada é “Não”; o motor (scripts/repack-drogaria-esperada.cjs) trata “Sim” como irregular só nas perguntas com esperada: 'nao' */
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'sem_embalagem_hospitalar', campo: 'esperada',
+    de: undefined,
+    para: 'nao',
+    motivo: 'Pergunta afirmativa sobre a conduta irregular, com resposta esperada “Não” (pedido de 09/12/2026).', autorizado: '2026-12-09'}
 ];
 /* Infrações novas no catálogo (mesma autorização): inseridas logo após o item “apos”. */
 const NOVOS = [
