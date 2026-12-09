@@ -46,6 +46,11 @@ const ok=(c,m)=>{if(c)console.log('ok  '+m);else T.falha(m)};
       return {n:s.length,trilha:s[0]&&s[0].abrir&&s[0].abrir.qs,app:document.getElementById('tela-app').classList.contains('on')&&document.getElementById('tela-app').dataset.uvisApp,l1:(v.answers||{}).l1||''}});
     ok(a.n===1&&/atividade=atacadista/.test(a.trilha||'')&&a.app==='produtos-correlatos'&&!a.l1,'“Nova inspeção”: a atual vai para as Salvas (trilha do atacadista) e o roteiro abre em branco ('+JSON.stringify(a)+')');
     ok(!erros.length,'sem erros na página'+(erros.length?': '+erros.slice(0,2).join(' | '):''));
+    /* celular (09/12/2026): com os exemplos, o cartão crescia além da proporção fixa e o ícone saía cortado */
+    for(const disp of ['iPhone 13','iPhone SE']){const ctx=await b.newContext({...T.pw.devices[disp]});const m=await ctx.newPage();await m.goto(T.INDEX);await m.waitForTimeout(1300);
+     const c=await m.evaluate(()=>{const L=[...document.querySelectorAll('.nucleus-card')].map(c=>({n:c.dataset.nucleo,corte:c.scrollHeight>c.clientHeight+1,top:Math.round(c.getBoundingClientRect().top),h:Math.round(c.getBoundingClientRect().height)}));
+      const linhas={};L.forEach(x=>(linhas[x.top]=linhas[x.top]||[]).push(x.h));return {cortes:L.filter(x=>x.corte).map(x=>x.n),desiguais:Object.values(linhas).filter(h=>new Set(h).size>1).length}});
+     ok(!c.cortes.length&&!c.desiguais,disp+': cartões dos núcleos inteiros e da mesma altura na linha'+(c.cortes.length?' (cortados: '+c.cortes.join(', ')+')':''));await ctx.close();}
   }finally{await b.close();}
   console.log(process.exitCode?'campo-uso: FALHOU':'campo-uso: OK');
 })().catch(e=>{console.error(e);process.exitCode=1;});
