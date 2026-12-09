@@ -137,11 +137,11 @@ const NOVOS = [
   {arquivo: 'roteiros/drogaria-inventario.json', apos: 'ctrl_quant_c1', motivo: 'Pedido de 09/12/2026 (quantidade superior à prescrita). Enquadramento por falta de documento para o excedente, declarado no alerta.', autorizado: '2026-12-09',
     item: {id: 'ctrl_excede_not', group: 'Controlados, SNGPC e receituários', text: 'Dispensar medicamento das listas A1, A2, A3, B1, B2 ou C2 em quantidade superior à prescrita na Notificação de Receita.',
       citation: 'Lei Municipal nº 13.725/2004, art. 50; Portaria SVS/MS nº 344/1998, art. 35, caput; RDC Anvisa nº 44/2009, art. 43.',
-      refs: ['lm50', 'r344_35', 'r44_40_51'], scope: ['controlled'], alert: 'A Portaria nº 344/1998 não tem artigo próprio para a quantidade dispensada maior que a prescrita: o excedente sai sem a Notificação de Receita que autoriza a dispensação (art. 35) e sem receita (RDC nº 44/2009, art. 43). O art. 60 trata da justificativa do prescritor acima dos limites, não da dispensação.'}},
+      refs: ['lm50', 'r344_35', 'r44_40_51'], scope: ['controlled'], alert: 'A Portaria nº 344/1998 não tem artigo próprio para a quantidade dispensada maior que a prescrita: o excedente sai sem a Notificação de Receita que autoriza a dispensação (art. 35) e sem receita (RDC nº 44/2009, art. 43). Os limites da notificação (arts. 43, 46 e 50, § 1º) tratam da quantidade prescrita, não da dispensada além da receita.'}},
   {arquivo: 'roteiros/drogaria-inventario.json', apos: 'ctrl_excede_not', motivo: 'Idem.', autorizado: '2026-12-09',
     item: {id: 'ctrl_excede_rce', group: 'Controlados, SNGPC e receituários', text: 'Dispensar medicamento das listas C1 ou C5 em quantidade superior à prescrita na Receita de Controle Especial.',
       citation: 'Lei Municipal nº 13.725/2004, art. 50; Portaria SVS/MS nº 344/1998, art. 53; RDC Anvisa nº 44/2009, art. 43.',
-      refs: ['lm50', 'r344_53', 'r44_40_51'], scope: ['controlled'], alert: 'A Portaria nº 344/1998 não tem artigo próprio para a quantidade dispensada maior que a prescrita: o excedente sai sem a receita exigida para a dispensação (art. 53; RDC nº 44/2009, art. 43).'}},
+      refs: ['lm50', 'r344_53', 'r44_40_51'], scope: ['controlled'], alert: 'A Portaria nº 344/1998 não tem artigo próprio para a quantidade dispensada maior que a prescrita: o excedente sai sem a receita exigida para a dispensação (art. 53; RDC nº 44/2009, art. 43). O art. 59 limita a quantidade prescrita e o art. 60 exige justificativa acima desse limite: não tratam da dispensação além do prescrito (quantidade acima do limite é a infração dos arts. 57, 59 e 60).'}},
   {arquivo: 'roteiros/drogaria-inventario.json', apos: 'ctrl_valid', motivo: 'Separação por tipo de receituário (ver ctrl_valid).', autorizado: '2026-12-09',
     item: {id: 'ctrl_valid_b', group: 'Controlados, SNGPC e receituários', text: 'Dispensar medicamento das listas B1 ou B2 mediante Notificação de Receita “B” com mais de 30 dias da emissão.',
       citation: 'Lei Municipal nº 13.725/2004, art. 50; Portaria SVS/MS nº 344/1998, art. 45.',
@@ -215,7 +215,8 @@ function aplica(visa) {
     const itens = visa[n.arquivo] && visa[n.arquivo].itens;
     if (!itens) throw Error('VISA_LOCAL: ' + n.arquivo + ' não localizado');
     const ja = itens.find(x => x.id === n.item.id);
-    if (ja) { if (JSON.stringify(ja) !== JSON.stringify(n.item)) throw Error('VISA_LOCAL: ' + n.item.id + ' já existe com outro conteúdo'); continue; }
+    /* item novo já inserido numa versão anterior desta lista: vale o conteúdo declarado aqui */
+    if (ja) { if (JSON.stringify(ja) !== JSON.stringify(n.item)) itens.splice(itens.indexOf(ja), 1, JSON.parse(JSON.stringify(n.item))); continue; }
     const at = itens.findIndex(x => x.id === n.apos);
     if (at < 0) throw Error('VISA_LOCAL: âncora ' + n.apos + ' não localizada para ' + n.item.id);
     itens.splice(at + 1, 0, JSON.parse(JSON.stringify(n.item)));
