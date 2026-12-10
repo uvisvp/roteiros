@@ -5,6 +5,7 @@ const D=__dirname,ROOT=path.join(D,'..','..');
 const PASSOS=[
  ['funções comuns (salvas, apagar, retorno)',['funcoes.cjs']],
  ['casca: busca de roteiros, rascunho no cartão e Nova inspeção, foco e diálogos acessíveis; cartões inteiros no celular',['campo-uso.cjs']],
+ ['Drogaria: guarda de medicamentos (RDC 44/2009, art. 76), destinação (RDC 768/2022) e uso leigo/atacado (RDC 16/2014)',['drogaria-guarda-destinacao.cjs']],
  ['aba Infrações: baixar as selecionadas e rascunho do auto, com dispositivos sem repetir (todos os motores); Drogaria: controlados por tipo de receituário e rastreabilidade',['infracoes-saida.cjs']],
  ['uso sem internet: app guardado na instalação, primeira abertura offline e sem novo download',['offline.cjs']],
  ['data local: data padrão e nomes de arquivo no fuso do aparelho (22h30 em São Paulo)',['data-local.cjs']],
