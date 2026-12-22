@@ -147,8 +147,9 @@
  function leva(el,desde){var y=el.getBoundingClientRect().top+window.pageYOffset;sob=y>window.pageYOffset&&y>altC();document.documentElement.classList.toggle('pu-sobe',sob);var alvo=Math.max(0,y-topo()-8);if(el===F.el.firstElementChild)alvo=0,sob=false,document.documentElement.classList.remove('pu-sobe');
   esc0=alvo;window.scrollTo({top:alvo,behavior:'instant'});esc0=trava=window.pageYOffset;fixo={e:el,t:desde||performance.now(),y:esc0};ancora(el)}
  function leituras(){if(!F||!F.at||!window.innerHeight||!raiz.offsetWidth)return;if(trava!==null&&Math.abs(window.pageYOffset-trava)>120)trava=null;if(trava!==null)return;
-  var lim=topo()+70,n=0,i;for(i=0;i<F.temas.length;i++)if(comeco(i).getBoundingClientRect().top<=lim)n=i;else break;
-  if(window.innerHeight+window.pageYOffset>=document.documentElement.scrollHeight-4&&window.pageYOffset>0)for(i=F.temas.length-1;i>n;i--)if(F.temas[i].el.getBoundingClientRect().top<window.innerHeight*.6){n=i;break}
+  /* na última tela a página acaba antes de os temas curtos chegarem ao topo: a linha de leitura desce junto com a rolagem até o fim */
+  var lim=topo()+70,n=0,i,h=window.innerHeight,mx=document.documentElement.scrollHeight-h,al=Math.min(h-lim,mx),resto=mx-window.pageYOffset;if(al>0&&resto<al)lim+=(h-lim)*(1-Math.max(0,resto)/al);
+  for(i=0;i<F.temas.length;i++)if(comeco(i).getBoundingClientRect().top<=lim)n=i;else break;
   if(F.temas[n]===F.at)return;ativa(F.temas[n]);F.toque=null;barra();avisa();clearTimeout(th);th=setTimeout(function(){if(F)try{history.replaceState(estadoH(),'')}catch(e){}},700)}
  window.addEventListener('scroll',function(){if(!F||rq)return;rq=requestAnimationFrame(function(){rq=0;if(!F)return;if(fixo&&Math.abs(window.pageYOffset-fixo.y)>200)fixo=null;sobe();leituras();ancora()})},{passive:true});
  window.addEventListener('resize',function(){if(F){sobe();ancora()}});

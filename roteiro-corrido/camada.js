@@ -129,8 +129,9 @@ function topo(){return (sob?0:alt())+nav.offsetHeight}
 /* o primeiro tema de uma etapa começa no título da etapa */
 function comeco(i){var t=temas[i],b=i&&temas[i-1].k!==t.k&&inicioDe(t.k);return (b||t.el).getBoundingClientRect().top}
 function marca(forca){if(!temas.length||nav.hidden||!innerHeight||!raiz().offsetWidth)return; /* ao sair do roteiro o quadro perde o tamanho: não é leitura */
- var lim=topo()+70,n=0;for(var i=0;i<temas.length;i++)if(comeco(i)<=lim)n=i;
- if(innerHeight+pageYOffset>=document.documentElement.scrollHeight-4&&pageYOffset>0)for(i=temas.length-1;i>n;i--)if(temas[i].el.getBoundingClientRect().top<innerHeight*.6){n=i;break}
+ /* na última tela os temas curtos não chegam ao topo: a linha de leitura desce com a rolagem até o fim */
+ var lim=topo()+70,n=0,mx=document.documentElement.scrollHeight-innerHeight,al=Math.min(innerHeight-lim,mx),resto=mx-pageYOffset;if(al>0&&resto<al)lim+=(innerHeight-lim)*(1-Math.max(0,resto)/al);
+ for(var i=0;i<temas.length;i++)if(comeco(i)<=lim)n=i;
  var t=temas[n];if(trava!==null&&Math.abs(pageYOffset-trava)>120)trava=null;
  if(n===atual&&!forca&&t.k===vista){if(trava===null)foco(vista);return}
  atual=n;var outra=t.k!==vista;vista=t.k;if(trava===null)foco(vista);if(outra){pintaNav();dock();agenda()}else marcaChip(forca);
