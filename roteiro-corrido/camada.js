@@ -154,14 +154,16 @@ var rq=0,parado=0,dedo=false;addEventListener('scroll',function(){parado=perform
  cab();marca();ancora();agenda()})},{passive:true});addEventListener('resize',function(){cab();marca(true);ancora()});
 addEventListener('touchstart',function(){dedo=true},{passive:true,capture:true});['touchend','touchcancel'].forEach(function(n){addEventListener(n,function(e){dedo=!!(e.touches&&e.touches.length);parado=performance.now()},{passive:true,capture:true})});
 function leva(el,folga,desde){cab();var y=el.getBoundingClientRect().top+pageYOffset,desce=y>pageYOffset;sob=desce&&y>alt();document.body.classList.toggle('p2-sobe',sob);var alvo=Math.max(0,y-topo()-(folga||8));esc0=alvo;window.scrollTo({top:alvo,behavior:'instant'});esc0=pageYOffset;trava=null;marca();fixo={e:el,f:folga,t:desde||performance.now(),y:pageYOffset};ancora(el)}
-function irTema(i){if(temas[i])leva(i&&temas[i-1].k===temas[i].k?temas[i].el:inicioDe(temas[i].k)||temas[i].el)}
+/* um salto solta a posição que campo/ancora.js segura por 1 s depois de uma resposta; sem isso ela devolvia a tela à pergunta */
+function larga(){document.dispatchEvent(new CustomEvent('uvis-padrao:vai'))}
+function irTema(i){larga();if(temas[i])leva(i&&temas[i-1].k===temas[i].k?temas[i].el:inicioDe(temas[i].k)||temas[i].el)}
 function inicioDe(k){return B[k]&&B[k].isConnected?B[k]:null}
 function tq(q){var c=A.titulo(q).cloneNode(true);$$('.q-na-auto,small,button,.req-num',c).forEach(function(x){x.remove()});return limpa(c.textContent)}
 function norm2(s){return limpa(s).toLowerCase()}
 function chega(){var ok=false,b=B[querK]||B[A.atual()];if(b&&(querTema||querQ)){if(querQ){var alvo=/^#/.test(querQ)?$('[data-'+QID+'="'+CSS.escape(querQ.slice(1))+'"]',b)||$('[data-'+QID+'="'+CSS.escape(querQ.slice(1))+'"]'):perguntasEm(b).filter(function(q){return norm2(tq(q))===norm2(querQ)})[0];if(alvo){leva(alvo,14);trava=pageYOffset;foco(+alvo.closest('.p2-bloco').dataset.p2K);alvo.classList.add('p2-alvo');setTimeout(function(){alvo.classList.remove('p2-alvo')},2600);ok=true}}
   if(!ok&&querTema){var i=temas.findIndex(function(t){return t.id===querTema&&(!querK||t.k===querK)});if(i>=0){irTema(i);ok=true}}}querTema='';querQ=null;querK=0;return ok}
-function vai(k,tema,q){fechaP();if(!inicioDe(k)||A.tela()!=='etapa')A.ir(k);querTema=tema||'';querQ=q||null;querK=k;if(!chega())alinha(k)}
-function alinha(k){var b=inicioDe(k);if(!b)return;foco(k);vista=k;if(b===raiz().firstElementChild){sob=false;esc0=0;window.scrollTo({top:0,behavior:'instant'});cab();trava=null;marca(true);fixo={e:b,t:performance.now(),y:pageYOffset};ancora(b)}else leva(b)}
+function vai(k,tema,q){fechaP();larga();if(!inicioDe(k)||A.tela()!=='etapa')A.ir(k);querTema=tema||'';querQ=q||null;querK=k;if(!chega())alinha(k)}
+function alinha(k){var b=inicioDe(k);if(!b)return;larga();foco(k);vista=k;if(b===raiz().firstElementChild){sob=false;esc0=0;window.scrollTo({top:0,behavior:'instant'});cab();trava=null;marca(true);fixo={e:b,t:performance.now(),y:pageYOffset};ancora(b)}else leva(b)}
 
 /* ---------- folha: uma etapa por bloco, na ordem do roteiro ---------- */
 var B={},SG={},vista=0,montando=0,trava=null,CID=D?'content':MA?'cardPanel':'inspectionContent';
