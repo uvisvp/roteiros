@@ -9,6 +9,6 @@ const Motor=(()=>{
   return {n:D.length,busca(q){const r=new Map();for(const w of tok(q)){const p=post.get(w);if(!p)continue;const idf=Math.log(1+(D.length-p.length+.5)/(p.length+.5));for(const [i,n] of p)r.set(i,(r.get(i)||0)+idf*n*2.2/(n+1.2*(.25+.75*L[i]/med)))}return r}}}
  const CORTE=.4;let regras=[];const dicionario=d=>{regras=Object.entries(d).flatMap(([e,v])=>v.map(t=>[' '+tok(t).join(' ')+' ',e,t])).filter(x=>x[0].trim())};
  const expande=q=>{const s=' '+tok(q).join(' ')+' ',v=new Map();for(const [t,e,o] of regras)if(s.includes(t)&&!v.has(e))v.set(e,o);return [...v].map(([tecnico,termo])=>({tecnico,termo}))};
- function busca(ix,q,k){const r=ix.busca(q),ex=expande(q);for(const {tecnico} of ex)for(const [i,v] of ix.busca(tecnico))r.set(i,(r.get(i)||0)+v);const o=[...r].sort((a,b)=>b[1]-a[1]),min=o.length?o[0][1]*CORTE:0;return {ex,lista:o.filter(x=>x[1]>=min).slice(0,k||5).map(([i,v])=>({i,v}))}}
+ function busca(ix,q,k,corte){const r=ix.busca(q),ex=expande(q);for(const {tecnico} of ex)for(const [i,v] of ix.busca(tecnico))r.set(i,(r.get(i)||0)+v);const o=[...r].sort((a,b)=>b[1]-a[1]),min=o.length?o[0][1]*(corte||CORTE):0;return {ex,lista:o.filter(x=>x[1]>=min).slice(0,k||5).map(([i,v])=>({i,v}))}}
  return {tok,lim,indice,dicionario,expande,busca};
 })();

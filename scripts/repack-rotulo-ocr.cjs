@@ -22,7 +22,14 @@ function bloco(id, fn) {
   const enc = lz.compressToBase64(b); if (lz.decompressFromBase64(enc) !== b) throw Error('round-trip ' + id);
   html = html.replace(re, () => m[1] + enc + m[3]);
 }
-const ocr = Buffer.from(fs.readFileSync(path.join(root, 'rotulagem-ocr.html'), 'utf8'), 'utf8').toString('base64');
+/* a avaliação (rotulagem-avaliacao.js) entra na página: o módulo é aberto sem endereço próprio.
+   Comentários de bloco saem só do pacote. */
+const RE_AV = /<!--AVALIACAO-->[\s\S]*?<!--\/AVALIACAO-->/;
+const pagina = fs.readFileSync(path.join(root, 'rotulagem-ocr.html'), 'utf8');
+if (!RE_AV.test(pagina)) throw Error('marcador AVALIACAO não localizado');
+const avaliacao = fs.readFileSync(path.join(root, 'rotulagem-avaliacao.js'), 'utf8').replace(/^\/\*[\s\S]*?\*\/\n/, '');
+if (/<\/script/i.test(avaliacao)) throw Error('rotulagem-avaliacao.js: fecha a marcação de script');
+const ocr = Buffer.from(pagina.replace(RE_AV, () => '<script>\n' + avaliacao + '</script>'), 'utf8').toString('base64');
 bloco('app--alimentos-integrado', s => {
   const re = /var OCR64='[A-Za-z0-9+/=]+'/;
   if (!re.test(s)) throw Error('OCR64 não localizado');

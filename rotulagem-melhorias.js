@@ -25,21 +25,18 @@
   m=uma.match(/\b(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})\b/);if(m&&dig(m[1]).length===14)r.cnpj=m[1];
   m=uma.match(/\b(?:reg(?:istro)?\.?\s*(?:no?\s*)?(?:m\.?\s*s\.?|anvisa)|m\.?\s*s\.?)\s*(?:n[º°o.]*\s*)?[:.\-]?\s*([\d][\d.\-\/]{7,18}\d)/i);if(m)r.registro=m[1];
   return r}
- function nutricao(doc){var out={};var t=doc.querySelector('#rt-saida table.rt-t');if(!t)return out;
-  var ths=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim()});var col=-1;
-  ths.forEach(function(h,i){if(col<0&&i>0&&/por[çc][ãa]o/i.test(h))col=i});
-  var info=doc.querySelector('#rt-saida .rt-nota');var pm=info&&info.textContent.match(/Por[çc][ãa]o:\s*([\d.,]+)/i);if(pm)out.porcao=pm[1].replace('.',',');
-  var c100=-1;ths.forEach(function(h,i){if(c100<0&&i>0&&/100\s*(g|ml)/i.test(h))c100=i});
-  [].forEach.call(t.querySelectorAll('tbody tr'),function(tr){var tds=tr.children,rot=(tds[0]&&tds[0].textContent||'').toLowerCase();var chave=/a[çc][úu]cares\s+adicionados/.test(rot)?'acucar':/gorduras?\s+saturadas/.test(rot)?'gordura':/s[óo]dio/.test(rot)?'sodio':null;if(!chave||out[chave]!=null)return;
-   function val(ci){var td=tds[ci];if(!td)return null;var inp=td.querySelector('input');var v=(inp?inp.value:td.textContent).trim();return v===''?null:v.replace('.',',')}
-   var v=col>0?val(col):null;
-   if(v==null&&c100>0&&out.porcao){var b=val(c100);var p=parseFloat(out.porcao.replace(',','.'));if(b!=null&&!isNaN(p)){var n=parseFloat(b.replace(',','.'))*p/100;if(!isNaN(n))v=String(Math.round(n*100)/100).replace('.',',')}}
-   if(v!=null)out[chave]=v});
-  var forma=doc.getElementById('rt-forma');if(forma)out.unidade=forma.value==='liquido'?'ml':'g';
-  return out}
+ /* só o que a equipe confirmou vira constatação; o resto entra como lista do que falta conferir */
+ function levaAvaliacao(av,feitos){var A='— Avaliação por foto —',Z='— fim da avaliação por foto —';
+  function troca(id,linhas){var c=rec(id);if(!c)return false;var v=c.value,i=v.indexOf(A),j=v.indexOf(Z);if(i>=0&&j>i)v=(v.slice(0,i)+v.slice(j+Z.length));v=v.trim();
+   if(linhas.length)v=(v?v+'\n\n':'')+A+'\n'+linhas.join('\n')+'\n'+Z;if(v===c.value.trim())return false;return setCampo(c,v,true)||!v&&(c.value='',c.dispatchEvent(new Event('input',{bubbles:true})),true)}
+  var f=av.confirmados.map(function(c){return '- '+c.fato+(c.achado?' Lido no rótulo: “'+c.achado+'”.':'')});
+  if(f.length&&av.pendentes.length)f.push('Ainda não conferido: '+av.pendentes.map(function(p){return p.titulo.toLowerCase()}).join('; ')+'.');
+  if(troca('facts',f))feitos.push(av.confirmados.length+' constatação(ões) confirmada(s)');
+  var vis={},n=[];av.confirmados.forEach(function(c){c.normas.forEach(function(x){if(!vis[x]){vis[x]=1;n.push('- '+x)}})});if(troca('legal',n))feitos.push('normas');
+  var k=rec('conclusion');if(k&&av.confirmados.length&&(!k.value||k.value==='Dados insuficientes')&&setCampo(k,'Não conforme',true))feitos.push('conclusão “Não conforme”')}
  function usarNoFormulario(m){var fr=m.querySelector('iframe');var doc=fr&&fr.contentDocument;if(!doc)return;
   var bruto=(doc.getElementById('rt-bruto')||{}).value||'';
-  if(!bruto.trim()){alert('Analise o rótulo primeiro: escolha as fotos e toque em “Analisar rótulo”.');return}
+  if(!bruto.trim()){alert('Analise o rótulo primeiro: escolha as fotos e toque em “Avaliar rótulo”.');return}
   var feitos=[];var ot=rec('originalText');
   if(ot){if(!ot.value||confirm('Substituir o texto já registrado em “Texto original do rótulo” pelo texto desta leitura?')){setCampo(ot,bruto,true);feitos.push('texto do rótulo')}}
   var d=extrai(bruto);
@@ -48,15 +45,17 @@
   if(setCampo(rec('expiry'),d.validade))feitos.push('validade');
   if(setCampo(rec('cnpj'),d.cnpj))feitos.push('CNPJ');
   if(setCampo(rec('registration'),d.registro))feitos.push('registro');
-  var n=nutricao(doc);
+  var av=doc.defaultView.RotuloResultado&&doc.defaultView.RotuloResultado(),n=av&&av.nutricao||{};
   if(setCampo($('#nt-porcao'),n.porcao)){feitos.push('porção');var u=$('#nt-unidade');if(u&&n.unidade&&u.value!==n.unidade){u.value=n.unidade;u.dispatchEvent(new Event('change',{bubbles:true}))}}
   if(setCampo($('#nt-acucar'),n.acucar))feitos.push('açúcares adicionados');
   if(setCampo($('#nt-gordura'),n.gordura))feitos.push('gorduras saturadas');
   if(setCampo($('#nt-sodio'),n.sodio))feitos.push('sódio');
+  if(av)levaAvaliacao(av,feitos);
   m.hidden=true;
   var alvo=$('#food-evidencias');if(alvo){alvo.open=true;alvo.scrollIntoView({block:'start'})}
   status(feitos.length?'Preenchido a partir da foto: '+feitos.join(', ')+'. Confira cada campo com o rótulo antes de concluir; campos já preenchidos não foram alterados.':'A leitura não trouxe dados novos para o formulário. Confira o texto reconhecido e preencha manualmente.')}
  function prepararModal(){var m=$('#food-ocr-modal');if(!m||m.querySelector('[data-rm-usar]'))return;var head=m.querySelector('.food-ocr-head');if(!head)return;
+  var tt=head.querySelector('strong,b,h2,h3');if(tt&&/Leitura automática/.test(tt.textContent))tt.textContent='Rótulo por foto';
   var b=document.createElement('button');b.type='button';b.setAttribute('data-rm-usar','');b.textContent='Usar no formulário';b.className='rm-usar';b.onclick=function(){usarNoFormulario(m)};
   var fechar=head.querySelector('#food-ocr-close');head.insertBefore(b,fechar||null)}
  new MutationObserver(prepararModal).observe(document.body,{childList:true});

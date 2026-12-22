@@ -45,7 +45,7 @@ const responde=(f,id,val)=>f.evaluate(([id,val])=>{const q=document.querySelecto
  await f.click('[data-rs-eq-buscar="prod_lista|0"]');await p.waitForTimeout(300);
  ok(/categoria/.test(await f.evaluate(()=>(document.querySelector('.rs-eq-msg')||{}).textContent||'')),'produto: busca pede a categoria antes');
  await f.selectOption('select[data-rs-eq="prod_lista|0|tipo"]','Cosmético');await p.waitForTimeout(400);
- ok(/pelo processo/.test(await f.evaluate(()=>document.querySelector('.rs-eq-busca span').textContent)),'cosmético: busca pelo processo');
+ ok(/pelo processo/.test(await f.evaluate(()=>document.querySelector('#pu-conteudo .rs-eq-busca span').textContent)),'cosmético: busca pelo processo');
  await f.fill('[data-rs-eq="prod_lista|0|busca"]','25351.005971/2014-09');await f.click('[data-rs-eq-buscar="prod_lista|0"]');await p.waitForTimeout(1200);
  ok(await valor('[data-rs-eq="prod_lista|0|nome"]')==='DOUTOR HEDERA ARNICA+COPAÍBA'&&await valor('[data-rs-eq="prod_lista|0|situacao"]')==='Notificado, ativo','cosmético encontrado pelo processo (base de cosméticos)');
  await f.click('[data-rs-eq-add="prod_lista"]');await p.waitForTimeout(300);

@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Análise de rotulagem — alimentos e suplementos</title>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+/* Leitor do aparelho: a página usa a ponte já aberta pelo módulo (leitor/ponte.js). A foto não sai do aparelho. */
+(function(){var w=window;try{while(w!==w.parent){w=w.parent;if(w.Tesseract&&w.Tesseract.ponte){window.Tesseract=w.Tesseract;return}}}catch(e){}
+ var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';document.head.appendChild(s)})();
+</script>
 <style>
 /* ===== INÍCIO DO CSS ===== */
 .rt-mod{
@@ -80,14 +84,39 @@ table.rt-t{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
   padding:8px;border:1px solid var(--r);border-radius:4px;white-space:pre-wrap}
 summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
 /* ===== FIM DO CSS ===== */
+.rt-dica{font-size:13px;color:var(--f);margin:12px 0 4px}
+.rt-faces{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-size:14px;min-height:44px}.rt-faces input{width:22px;height:22px;flex:0 0 auto}
+.rt-q-boa{color:var(--ok)!important;font-weight:600}.rt-q-ruim{color:var(--ruim)!important;font-weight:600}
+.rt-placar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.rt-placar button{font:inherit;border:1px solid var(--r);border-radius:12px;background:#fff;padding:10px 4px;min-height:64px;cursor:pointer;color:inherit}
+.rt-placar button b{display:block;font-size:22px;line-height:1.1}.rt-placar button span{font-size:12px}
+.rt-placar button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-2px}
+.rt-p-desacordo{color:var(--ruim)!important}.rt-p-conferir{color:var(--av)!important}.rt-p-ok{color:var(--ok)!important}
+.rt-av{border:1px solid var(--r);border-left:5px solid var(--av);border-radius:10px;padding:11px 12px;margin:0 0 10px;background:#fff;font-size:14px;line-height:1.45}
+.rt-av[data-st=desacordo]{border-left-color:var(--ruim)}.rt-av[data-st=ok]{border-left-color:var(--ok)}.rt-av[data-st=na]{border-left-color:var(--r)}
+.rt-av h3{margin:0 0 2px;font-size:15px}.rt-av p{margin:6px 0 0}.rt-av .rt-sel2{font-size:12px;font-weight:700}
+.rt-av[data-st=desacordo] .rt-sel2{color:var(--ruim)}.rt-av[data-st=ok] .rt-sel2{color:var(--ok)}.rt-av[data-st=conferir] .rt-sel2{color:var(--av)}
+.rt-av q{background:var(--bg2);padding:1px 4px;border-radius:3px;font-size:13px;overflow-wrap:anywhere}
+.rt-av details{margin-top:6px}.rt-av details p{font-size:13px;color:var(--f)}
+.rt-ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rt-ac button,.rt-bate{font:inherit;font-size:13px;min-height:44px;padding:0 12px;border:1px solid var(--r);border-radius:10px;background:#fff;color:inherit;cursor:pointer}
+.rt-ac button[aria-pressed=true]{background:#24456e;border-color:#24456e;color:#fff}
+.rt-lin{border:1px solid var(--r);border-radius:10px;padding:9px 10px;margin:0 0 8px;background:#fff}
+.rt-lin[data-c="1"]{border-color:var(--ok)}
+.rt-lin canvas{display:block;width:100%;height:auto;border-radius:5px;background:var(--bg2);margin-bottom:8px}
+.rt-lin h3{margin:0 0 6px;font-size:14px}.rt-vals{display:flex;gap:8px;align-items:flex-end}
+.rt-vals label{flex:1 1 0;min-width:0;font-size:11px;color:var(--f)}.rt-vals input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:44px;padding:0 8px;border:1px solid var(--r);border-radius:8px;color:#1c1c1c}
+.rt-vals input.rt-suspeito{border:2px solid var(--ruim)}.rt-vals input.rt-ajuste{background:#fff6d8}
+.rt-bate{flex:0 0 auto}.rt-bate[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.rt-aviso-l{font-size:12px;color:var(--ruim);margin:6px 0 0}
+.rt-inteira{width:100%;height:auto;border:1px solid var(--r);border-radius:8px}
 </style>
 </head>
 <body>
 
 <!-- ===== INÍCIO DA MARCAÇÃO ===== -->
 <section class="rt-mod" id="rt-mod">
-  <h1>Leitura automática do rótulo</h1>
-  <p class="rt-nota">Processamento local. Nenhuma imagem sai do aparelho. A ferramenta indica o que conseguiu ler nas imagens e organiza os achados para conferência. Ela não conclui irregularidade.</p>
+  <h1>Avaliação do rótulo por foto</h1>
+  <p class="rt-nota">Processamento local. Nenhuma imagem sai do aparelho. O app lê as fotos, compara com as normas e mostra o que está de acordo, o que está em desacordo e o que falta conferir. A decisão é da equipe: só o que você confirmar vai para a análise.</p>
 
   <div class="rt-duplo">
     <label class="rt-campo">
@@ -95,6 +124,8 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
       <select class="rt-sel" id="rt-cat">
         <option value="alimento">Alimento embalado</option>
         <option value="suplemento">Suplemento alimentar</option>
+        <option value="carne">Carne suína ou de aves, crua</option>
+        <option value="ovos">Ovos</option>
       </select>
     </label>
     <label class="rt-campo">
@@ -106,29 +137,37 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     </label>
   </div>
 
+  <label class="rt-campo">
+    <span class="rt-rot">Onde foi embalado</span>
+    <select class="rt-sel" id="rt-venda">
+      <option value="">Na indústria ou longe do consumidor</option>
+      <option value="local">Preparado ou fracionado e vendido no próprio local</option>
+    </select>
+  </label>
+  <p class="rt-dica">Foto de frente, sem reflexo, com a parte que interessa ocupando quase toda a imagem. Em frasco curvo, tire mais de uma.</p>
   <div class="rt-face">
-    <h3>Painel frontal</h3>
-    <!-- No HTML principal: expor botões separados "Tirar foto" e "Escolher da galeria". -->
-    <input class="rt-inp" type="file" id="rt-frente" accept="image/*">
-    <p class="rt-est" id="rt-est-frente">Denominação, lupa nutricional, peso líquido, advertências em destaque.</p>
+    <h3>1. Frente</h3>
+    <input class="rt-inp" type="file" id="rt-frente" accept="image/*" aria-label="Foto da frente">
+    <p class="rt-est" id="rt-est-frente">Nome do produto, peso, lupa “ALTO EM” e frases em destaque.</p>
   </div>
-
   <div class="rt-face">
-    <h3>Verso e painéis laterais</h3>
-    <!-- No HTML principal: permitir adicionar mais de uma foto de verso/painéis laterais. -->
-    <input class="rt-inp" type="file" id="rt-verso" accept="image/*">
-    <p class="rt-est" id="rt-est-verso">Tabela nutricional, ingredientes, alérgenos, lote, validade, origem.</p>
+    <h3>2. Ingredientes, advertências e origem</h3>
+    <input class="rt-inp" type="file" id="rt-verso" accept="image/*" multiple aria-label="Fotos do verso e das laterais">
+    <p class="rt-est" id="rt-est-verso">Verso e laterais. Pode escolher várias fotos. Enquadre a lista de ingredientes com as frases que vêm logo depois.</p>
   </div>
-
-
   <div class="rt-face">
-    <h3>Tabela nutricional — foto aproximada (recomendado)</h3>
-    <input class="rt-inp" type="file" id="rt-tabela" accept="image/*">
-    <p class="rt-est">Fotografe a tabela de frente, ocupando a maior parte da imagem. Em frascos curvos, aproxime e evite reflexos. Esta foto tem prioridade na reconstrução numérica.</p>
+    <h3>3. Tabela nutricional, de perto</h3>
+    <input class="rt-inp" type="file" id="rt-tabela" accept="image/*" aria-label="Foto da tabela nutricional">
+    <p class="rt-est" id="rt-est-tabela">Só a tabela, de frente. É ela que permite conferir as porcentagens.</p>
   </div>
-
+  <div class="rt-face">
+    <h3>4. Lote e validade</h3>
+    <input class="rt-inp" type="file" id="rt-lote" accept="image/*" aria-label="Foto do lote e da validade">
+    <p class="rt-est" id="rt-est-lote">Impressão na tampa, no fundo ou na solda. Bem de perto.</p>
+  </div>
+  <label class="rt-faces"><input type="checkbox" id="rt-faces"> <span><b>As fotos mostram todas as faces do rótulo.</b> Marque só se for verdade: é o que permite ao app apontar um dizer que falta.</span></label>
   <div class="rt-btns">
-    <button class="rt-btn rt-btn-p" id="rt-analisar" disabled>Analisar rótulo</button>
+    <button class="rt-btn rt-btn-p" id="rt-analisar" disabled>Avaliar rótulo</button>
     <button class="rt-btn rt-btn-s" id="rt-limpar">Limpar</button>
   </div>
 
@@ -144,7 +183,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   </details>
 
   <div class="rt-btns rt-oculto" id="rt-exp">
-    <button class="rt-btn rt-btn-s" id="rt-copiar">Copiar dados</button>
+    <button class="rt-btn rt-btn-s" id="rt-copiar">Copiar resultado</button>
     <button class="rt-btn rt-btn-s" id="rt-baixar">Guardar dados</button>
   </div>
 </section>
@@ -231,7 +270,8 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     var p = [];
     if (m.nitidez < CFG.nitidezMin) p.push('pouco nítida');
     if (m.brilho < CFG.brilhoMin) p.push('escura');
-    if (m.brilho > CFG.brilhoMax) p.push('estourada de luz');
+    /* rótulo branco também é claro: só é excesso de luz quando o contraste some junto */
+    if (m.brilho > CFG.brilhoMax && m.contraste < CFG.contrasteMin * 0.7) p.push('estourada de luz');
     if (m.contraste < CFG.contrasteMin) p.push('contraste baixo');
     return p;
   }
@@ -417,7 +457,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
         return worker.recognize(canvas, {}, { text: true, blocks: true });
       })
       .then(function (r) {
-        return { texto: (r.data.text || '').replace(/\u00A0/g, ' '),
+        return { texto: (r.data.text || '').replace(/\u00A0/g, ' '), leitor: r.data.leitor || 'internet',
                  confianca: r.data.confidence || 0,
                  palavras: palavrasDe(r.data) };
       });
@@ -431,7 +471,21 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   /* Passes (16/10/2026): 1) cinza; 2) polaridade local + sem grade; 3) na foto
      da tabela, o mesmo com segmentação por colunas (psm 4). O texto de todos os
      passes vai para a conferência dos dizeres; a tabela é montada por votação. */
+  /* Leitor do aparelho (22/12/2026): lê a foto em cores, já corrige a inclinação e
+     dispensa os tratamentos. Uma leitura só; se ele não abrir, seguem os passes antigos. */
   function processa(canvas, onEtapa, tabela) {
+    if (!(g.Tesseract && g.Tesseract.ponte)) return processaAntigo(canvas, onEtapa, tabela);
+    var g0 = IM.paraCinza(canvas), met = IM.metricas(g0);
+    onEtapa('Reconhecendo texto');
+    return reconhece(canvas, '6').then(function (p1) {
+      if (p1.leitor !== 'aparelho') return processaAntigo(canvas, onEtapa, tabela);
+      p1.passes = [p1];
+      if (tabela) { var a = g.RotuloTabela.alinha(p1.palavras); if (a) p1.passes = [{ texto: g.RotuloTabela.junta(p1.texto, a), confianca: p1.confianca, palavras: [] }]; }
+      p1.textoTodos = p1.texto; p1.metricas = met; p1.avisos = IM.avaliaQualidade(met); p1.anguloCorrigido = 0;
+      return p1;
+    });
+  }
+  function processaAntigo(canvas, onEtapa, tabela) {
     canvas = IM.amplia(canvas, tabela ? 1600 : 1400);
     var g0 = IM.paraCinza(canvas), met = IM.metricas(g0);
     onEtapa('Corrigindo inclinação');
@@ -490,11 +544,10 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     { id: 'sodio',      rotulo: 'Sódio',               unidade: 'mg',   sin: ['sodio'] }
   ];
 
-  /* Valores diários de referência (IN 75/2020, adulto).
-     CONFERIR contra a base de normas antes de usar em auto de infração —
-     divergência computada aqui é indício, não prova. */
-  var VDR = { energia: 2000, carboidrato: 300, proteina: 50, gordTotais: 55,
-              gordSat: 22, gordTrans: null, fibra: 25, sodio: 2000, acAdd: 50,
+  /* Valores diários de referência — IN 75/2020, Anexo II (conferido em 22/12/2026; antes
+     havia aqui os valores da norma revogada: gorduras totais 55 g e saturadas 22 g). */
+  var VDR = { energia: 2000, carboidrato: 300, proteina: 50, gordTotais: 65,
+              gordSat: 20, gordTrans: 2, fibra: 25, sodio: 2000, acAdd: 50,
               acTotais: null };
 
   /* Limites da rotulagem nutricional frontal — IN 75/2020, Anexo XV. */
@@ -507,16 +560,13 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   function achaNutriente(txt) {
     var n = norm(txt);
     if (!n) return null;
-    /* Mais específico primeiro: "açúcares adicionados" antes de "açúcares". */
-    var ordenados = NUTRIENTES.slice().sort(function (a, b) {
-      return Math.max.apply(null, b.sin.map(function (s) { return s.length; }))
-           - Math.max.apply(null, a.sin.map(function (s) { return s.length; }));
-    });
-    for (var i = 0; i < ordenados.length; i++) {
-      for (var j = 0; j < ordenados[i].sin.length; j++) {
-        if (n.indexOf(ordenados[i].sin[j]) >= 0) return ordenados[i];
-      }
-    }
+    /* Vale o sinônimo mais longo encontrado: "açúcares adicionados" antes de
+       "açúcares", "gorduras trans" antes de "gorduras". */
+    var melhor = null, tam = 0;
+    NUTRIENTES.forEach(function (nu) { nu.sin.forEach(function (x) {
+      if (x.length > tam && n.indexOf(x) >= 0) { melhor = nu; tam = x.length; }
+    }); });
+    if (melhor) return melhor;
     return null;
   }
 
@@ -649,6 +699,52 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     return ['Valor'];
   }
 
+  /* Foto em perspectiva (22/12/2026): as linhas da tabela saem inclinadas, e cada
+     altura com uma inclinação. Procura a inclinação que melhor põe os números na
+     altura dos nomes dos nutrientes e devolve a tabela em linhas de texto. */
+  function alinha(palavras) {
+    var r = geometria(palavras); if (!r) return null;
+    return r.map(function (r) { return r.t + ' ' + r.n.map(function (n) { return n.t; }).join(' '); }).join('\n') || null;
+  }
+  /* {id: {x0, x1, y, h, inc}} — inc: subida da linha por pixel para a direita */
+  function faixas(palavras) {
+    var r = geometria(palavras), o = {}; if (!r) return null;
+    r.forEach(function (r) { var u = r.n[r.n.length - 1]; o[r.nu.id] = { x0: r.x, fr: r.fr, n0: r.n[0].x, x1: u.x1 || u.x, y: r.y, h: r.h, inc: r.inc }; });
+    return o;
+  }
+  function geometria(palavras) {
+    var P = (palavras || []).map(function (p) { return { t: p.t, x: p.x0, x1: p.x1, y: (p.y0 + p.y1) / 2, h: p.y1 - p.y0 }; });
+    var porLinha = {}; P.forEach(function (p) { if (tokNum(p.t) === null) { var k = Math.round(p.y * 4) + '|' + Math.round(p.h * 4); (porLinha[k] = porLinha[k] || []).push(p); } });
+    var rot = [];
+    Object.keys(porLinha).forEach(function (k) { var l = porLinha[k], tx = l.map(function (p) { return p.t; }).join(' '), nu = achaNutriente(tx);
+      if (nu && !rot.some(function (r) { return r.nu.id === nu.id; })) rot.push({ nu: nu, t: tx, x: l[0].x, fr: Math.max.apply(null, l.map(function (p) { return p.x1; })), y: l[0].y, h: l[0].h }); });
+    if (rot.length < 4) return null;
+    var hs = rot.map(function (r) { return r.h; }).sort(function (a, b) { return a - b; }), h = hs[hs.length >> 1];
+    var x0 = Math.min.apply(null, rot.map(function (r) { return r.x; })), ys = rot.map(function (r) { return r.y; }), ya = Math.min.apply(null, ys), yb = Math.max.apply(null, ys);
+    var ultimo = Math.max.apply(null, rot.map(function (r) { return r.x; }));
+    var N = P.filter(function (p) { return tokNum(p.t) !== null && p.x > ultimo && p.y > ya - 3 * h && p.y < yb + 3 * h; });
+    if (N.length < rot.length || yb - ya < h) return null;
+    var melhor = null;
+    for (var a = -16; a <= 16; a++) for (var b = -16; b <= 16; b++) {
+      var custo = (Math.abs(a) + Math.abs(b)) * 0.002 * h * N.length;
+      for (var i = 0; i < N.length; i++) { var n = N[i], dm = 1.5 * h;
+        for (var j = 0; j < rot.length; j++) { var r = rot[j], f = (r.y - ya) / (yb - ya), d = Math.abs(r.y + (a + (b - a) * f) / 100 * (n.x - r.x) - n.y); if (d < dm) dm = d; }
+        custo += dm; }
+      if (!melhor || custo < melhor.c) melhor = { c: custo, a: a, b: b };
+    }
+    rot.sort(function (p, q) { return p.y - q.y; });
+    rot.forEach(function (r) { r.n = []; });
+    N.forEach(function (n) { var q = null, dm = 0.6 * h; rot.forEach(function (r) { var f = (r.y - ya) / (yb - ya), d = Math.abs(r.y + (melhor.a + (melhor.b - melhor.a) * f) / 100 * (n.x - r.x) - n.y); if (d < dm) { dm = d; q = r; } }); if (q) q.n.push(n); });
+    rot.forEach(function (r) { var f = (r.y - ya) / (yb - ya); r.inc = (melhor.a + (melhor.b - melhor.a) * f) / 100; r.n.sort(function (p, q) { return p.x - q.x; }); });
+    return rot.filter(function (r) { return r.n.length; });
+  }
+
+  /* a tabela alinhada substitui as linhas correspondentes do texto corrido */
+  function junta(texto, alinhada) {
+    var tem = {}; alinhada.split('\n').forEach(function (l) { var r = linhaNutriente(l); if (r) tem[r.nu.id] = 1; });
+    return String(texto).split('\n').filter(function (l) { var r = linhaNutriente(l); return !(r && tem[r.nu.id]); }).join('\n') + '\n' + alinhada;
+  }
+
   /* ---------- montagem pelo texto, com votação entre passes (16/10/2026) ----------
      A geometria exige confiança alta palavra a palavra e descartava linhas
      inteiras quando a grade da tabela interferia. Aqui cada linha de texto vira
@@ -731,6 +827,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
            Decide pela conta da porção e pelo %VD; sem como decidir, descarta. */
         if (nCol !== 3 || !porcao || i100 !== 0 || iP !== 1 || iVD !== 2) return nCol === 2 ? a.concat([null]) : null;
         var x = parseFloat(String(a[0]).replace(',', '.')), y = parseFloat(String(a[1]).replace(',', '.')), rf = VDR[nu.id];
+        if (!rf || (x === 0 && y === 0)) return a.concat([null]); /* açúcares totais não têm %VD */
         if (y > 0 && Math.abs(x * porcao / 100 - y) / y <= 0.25) return a.concat([null]);
         if (rf && Math.abs(x / rf * 100 - y) <= Math.max(1, y * 0.25)) return [null].concat(a);
         return null;
@@ -785,266 +882,21 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   }
 
   g.RotuloTabela = { NUTRIENTES: NUTRIENTES, VDR: VDR, LUPA: LUPA,
-    norm: norm, reconstroi: reconstroi, numeroDe: numeroDe, deTextos: deTextos };
+    norm: norm, reconstroi: reconstroi, numeroDe: numeroDe, deTextos: deTextos, alinha: alinha, junta: junta, faixas: faixas };
 })(window);
 
 
-/* ============================================================================
-   BLOCO 3 — DIZERES OBRIGATÓRIOS E ADVERTÊNCIAS (revisto em 16/10/2026)
-   - A conferência usa o texto de TODAS as fotos (frente, verso, tabela) e de
-     todos os passes de leitura; o painel indicado é só onde o dizer costuma
-     ficar.
-   - Cada item diz se é obrigatório sempre ou só quando aplicável. As hipóteses
-     de advertência (alergênicos, lactose, fenilalanina, tartrazina, corante e
-     aroma artificiais, transgênicos, rotulagem frontal) são deduzidas da lista
-     de ingredientes e da tabela lidas: se a hipótese não aparece, o item fica
-     “Não exigível?” para o inspetor confirmar.
-   - As normas são referência de consulta; o texto vale na fonte oficial.
-   ============================================================================ */
-(function (g) {
-  'use strict';
-  var N = g.RotuloTabela.norm;
-  var tem = function (t, re) { var m = N(t).match(re); return m ? m[0] : null; };
-
-  var ALERG = [
-    ['trigo', /\btrigo\b/], ['centeio', /\bcenteio\b/], ['cevada', /\bcevada\b|\bmalte\b/], ['aveia', /\baveia\b/],
-    ['crustáceos', /crustace|camar(a|o)o|lagosta|caranguejo|siri\b/], ['ovos', /\bovos?\b|albumina/],
-    ['peixes', /\bpeixes?\b|anchova|atum|sardinha|bacalhau/], ['amendoim', /amendoim/], ['soja', /\bsoja\b/],
-    ['leite', /\bleite|lactose|soro de leite|caseina|caseinato|whey|manteiga|queijo|iogurte|composto lacteo/],
-    ['amêndoa', /amendoa/], ['avelã', /avela/], ['castanhas', /castanha/], ['macadâmia', /macadamia/],
-    ['nozes', /\bnoz(es)?\b|\bpeca\b|\bpecas\b/], ['pistache', /pistache/], ['pinoli', /pinoli/], ['látex natural', /latex/]
-  ];
-  var LACTEO = /\bleite|lactose|soro de leite|whey|manteiga|queijo|iogurte|creme de leite|composto lacteo/;
-  var COR_ART = /ins\s*(102|110|122|123|124|127|129|132|133|143|151|155)\b|corantes? artificia|tartrazina|amarelo crepusculo|azul brilhante|vermelho 40|amaranto|eritrosina|ponceau|azorrubina|indigotina|verde rapido|negro brilhante/;
-
-  function ingredientesDe(t) {
-    var u = String(t || '').replace(/\s+/g, ' ');
-    var m = u.match(/ingredientes?\s*:?\s*(.{10,1500}?)(?:\.\s+(?=[A-ZÁÉÍÓÚ]{3})|al[ée]rgicos?\s*:|n[ãa]o\s+cont[ée]m|cont[ée]m\s+gl|$)/i);
-    return m ? m[1] : '';
-  }
-
-  /* obrig: 'sempre' | 'aplicavel' | 'recomendado' */
-  function itens(ctx) {
-    var t = ctx.tudo, ing = N(ctx.ingredientes), temIng = ing.length > 15;
-    var achaIng = function (re) { var m = ing.match(re); return m ? m[0] : null; };
-    var alerg = ALERG.filter(function (a) { return a[1].test(ing); }).map(function (a) { return a[0]; });
-    var L = [];
-    var add = function (o) { L.push(o); };
-
-    add({ id: 'denominacao', texto: 'Denominação de venda do produto', face: 'frente', norma: 'RDC 727/2022', obrig: 'sempre',
-      estado: 'verificar', obs: 'Conferir na embalagem: a denominação precisa estar no painel principal, legível e de acordo com a natureza do produto (a leitura automática não sabe qual frase é a denominação).' });
-    var ingr = tem(t, /ingredientes?\s*:/);
-    add({ id: 'ingredientes', texto: 'Lista de ingredientes', face: 'verso', norma: 'RDC 727/2022', obrig: 'sempre',
-      estado: ingr ? 'ok' : 'nao_localizado', achado: ingr,
-      obs: ingr ? null : 'Obrigatória, exceto em alimentos de ingrediente único. Se a foto da lista estiver nítida e mesmo assim não foi lida, digite a lista no formulário.' });
-    var decl = tem(t, /alergicos?\s*:?\s*(contem|pode conter)/);
-    add({ id: 'alergenicos', texto: 'Declaração de alergênicos ("ALÉRGICOS: CONTÉM…")', face: 'verso',
-      norma: 'RDC 727/2022 (antes RDC 26/2015)', obrig: 'aplicavel',
-      estado: decl ? 'ok' : alerg.length ? 'nao_localizado' : temIng ? 'na' : 'verificar', achado: decl,
-      obs: decl ? null : alerg.length ? 'A lista de ingredientes lida tem ' + alerg.join(', ') + ': a declaração é exigível e não foi localizada.'
-        : temIng ? 'Nenhum dos alergênicos principais aparece na lista lida; a declaração só é exigível se houver (ou risco de contaminação cruzada — “pode conter”). Confirmar com a embalagem.'
-        : 'Lista de ingredientes não lida: não dá para saber se há alergênico.' });
-    var gl = tem(t, /(nao )?contem gluten/);
-    add({ id: 'gluten', texto: 'Declaração "CONTÉM GLÚTEN" ou "NÃO CONTÉM GLÚTEN"', face: 'verso', norma: 'Lei 10.674/2003', obrig: 'sempre',
-      estado: gl ? 'ok' : 'nao_localizado', achado: gl,
-      obs: gl ? null : 'Obrigatória em todo alimento embalado.' });
-    var lac = tem(t, /(contem lactose|zero lactose|isento de lactose|baixo teor de lactose|nao contem lactose)/), leite = achaIng(LACTEO);
-    add({ id: 'lactose', texto: 'Declaração de lactose ("CONTÉM LACTOSE")', face: 'verso', norma: 'RDC 727/2022 (antes RDC 136/2017)', obrig: 'aplicavel',
-      estado: lac ? 'ok' : leite ? 'nao_localizado' : temIng ? 'na' : 'verificar', achado: lac,
-      obs: lac ? null : leite ? 'Ingrediente lácteo na lista (' + leite + '): a declaração é exigível quando o teor de lactose passa de 100 mg/100 g ou mL; não foi localizada.' : temIng ? 'Sem ingrediente lácteo na lista lida.' : 'Lista de ingredientes não lida.' });
-    var asp = achaIng(/aspartame|ins\s*95[12]|ins\s*962/), fen = tem(t, /fenilalanina/);
-    add({ id: 'fenilalanina', texto: 'Advertência "CONTÉM FENILALANINA" (aspartame)', face: 'qualquer', norma: 'RDC 18/2008 — conferir dispositivo', obrig: 'aplicavel',
-      estado: fen ? 'ok' : asp ? 'nao_localizado' : temIng ? 'na' : 'verificar', achado: fen,
-      obs: fen ? null : asp ? 'Aspartame na lista (' + asp + '): advertência exigível e não localizada.' : temIng ? 'Sem aspartame na lista lida.' : 'Lista de ingredientes não lida.' });
-    var tart = achaIng(/tartrazina|ins\s*102\b/), dTart = tem(t, /amarelo tartrazina/);
-    add({ id: 'tartrazina', texto: 'Declaração do corante tartrazina (INS 102) por extenso', face: 'verso', norma: 'RDC 727/2022 (antes RDC 340/2002)', obrig: 'aplicavel',
-      estado: dTart ? 'ok' : tart ? 'nao_localizado' : temIng ? 'na' : 'verificar', achado: dTart,
-      obs: dTart ? null : tart ? 'Tartrazina na lista: o nome do corante deve constar por extenso.' : temIng ? 'Sem tartrazina na lista lida.' : 'Lista de ingredientes não lida.' });
-    var cor = achaIng(COR_ART), dCor = tem(t, /colorido artificialmente/);
-    add({ id: 'colorido', texto: 'Expressão "COLORIDO ARTIFICIALMENTE"', face: 'frente', norma: 'Decreto-Lei 986/1969; RDC 727/2022 — conferir dispositivo', obrig: 'aplicavel',
-      estado: dCor ? 'ok' : cor ? 'nao_localizado' : temIng ? 'na' : 'verificar', achado: dCor,
-      obs: dCor ? 'Localizada. Conferir se está no painel principal e legível.' : cor ? 'Corante artificial na lista (' + cor + '): expressão exigível e não localizada.' : temIng ? 'Sem corante artificial na lista lida.' : 'Lista de ingredientes não lida.' });
-    var aroA = achaIng(/aroma(tizante)? artificia/), aroS = achaIng(/aroma(tizante)? (identico|sintetico)/), dAro = tem(t, /aromatizado artificialmente|contem aromatizante/);
-    add({ id: 'aromatizado', texto: 'Expressão sobre aromatizante ("AROMATIZADO ARTIFICIALMENTE" / "CONTÉM AROMATIZANTE…")', face: 'frente', norma: 'RDC 2/2007; RDC 727/2022 — conferir dispositivo', obrig: 'aplicavel',
-      estado: dAro ? 'ok' : aroA ? 'nao_localizado' : aroS ? 'verificar' : temIng ? 'na' : 'verificar', achado: dAro,
-      obs: dAro ? null : aroA ? 'Aroma artificial na lista (' + aroA + '): expressão exigível e não localizada.'
-        : aroS ? 'A lista declara "' + aroS + '" (aroma sintético). Conferir qual expressão a norma exige para esse tipo de aroma.'
-        : temIng ? 'Sem aroma artificial ou sintético na lista lida.' : 'Lista de ingredientes não lida.' });
-    var tg = achaIng(/\bsoja\b|\bmilho\b|canola|algodao/);
-    add({ id: 'transgenico', texto: 'Símbolo "T" e expressão de transgênico, quando houver ingrediente transgênico acima de 1%', face: 'frente', norma: 'Decreto 4.680/2003', obrig: 'aplicavel',
-      estado: tg ? 'verificar' : temIng ? 'na' : 'verificar', achado: null,
-      obs: tg ? 'Lista tem ' + tg + ', cultura com variedades transgênicas: conferir na embalagem o símbolo ou a documentação do fabricante.' : temIng ? 'Sem soja, milho, canola ou algodão na lista lida.' : 'Lista de ingredientes não lida.' });
-    /* rotulagem nutricional frontal (lupa): a partir da tabela lida */
-    var lupas = (ctx.lupas || []), dLupa = tem(t, /alto em/);
-    add({ id: 'lupa', texto: 'Rotulagem nutricional frontal (lupa "ALTO EM …")', face: 'frente', norma: 'RDC 429/2020; IN 75/2020, Anexo XV', obrig: 'aplicavel',
-      estado: lupas.length ? (dLupa ? 'ok' : 'verificar') : ctx.tabelaLida ? 'na' : 'verificar', achado: dLupa,
-      obs: lupas.length ? 'Pela tabela lida, a lupa é exigível para: ' + lupas.join(', ') + '. ' + (dLupa ? 'Expressão localizada; conferir formato, tamanho e posição.' : 'A lupa costuma ser imagem e pode não ser lida: conferir na embalagem.')
-        : ctx.tabelaLida ? 'Pela tabela lida, nenhum nutriente atinge o limite.' : 'Tabela não lida: não dá para saber se a lupa é exigível.' });
-    var liq = tem(t, /(peso|conteudo|volume)\s*(liquido)?\s*:?\s*\d/) || (function () { var m = String(ctx.frente || '').match(/\b\d{1,4}(?:[.,]\d+)?\s?(?:kg|g|ml|l)\b/i); return m ? m[0] : null; })();
-    add({ id: 'liquido', texto: 'Indicação do conteúdo líquido', face: 'frente', norma: 'RDC 727/2022; Portaria Inmetro 249/2021 — conferir vigência', obrig: 'sempre',
-      estado: liq ? 'ok' : 'nao_localizado', achado: liq,
-      obs: liq ? 'Conferir no painel principal a altura mínima dos algarismos e a unidade.' : null });
-    var lote = tem(t, /\blote\s*:?\s*[a-z0-9]/);
-    add({ id: 'lote', texto: 'Identificação do lote', face: 'qualquer', norma: 'RDC 727/2022', obrig: 'sempre',
-      estado: lote ? 'ok' : 'nao_localizado', achado: lote,
-      obs: lote ? null : 'Costuma ser impresso na hora (jato de tinta, relevo), fora da arte: conferir na embalagem.' });
-    var val = tem(t, /(validade|val\.|consumir (preferencialmente )?antes|vence)/), data = String(t).match(/\b\d{2}[\/.\-]\d{2}(?:[\/.\-]\d{2,4})?\b/);
-    add({ id: 'validade', texto: 'Prazo de validade (dia e mês, ou mês e ano)', face: 'qualquer', norma: 'RDC 727/2022', obrig: 'sempre',
-      estado: val && data ? 'ok' : val ? 'verificar' : 'nao_localizado', achado: val,
-      obs: val && !data ? 'Localizada a palavra, mas não uma data. Expressões como "validade 12 meses" não bastam: conferir a data impressa na embalagem.' : val ? null : 'Costuma ser impresso na hora: conferir na embalagem.' });
-    var orig = tem(t, /(cnpj|fabricado (por|em)|industria brasileira|distribuido por|importado por)/);
-    add({ id: 'origem', texto: 'Identificação de origem (razão social, endereço, CNPJ, país)', face: 'verso', norma: 'RDC 727/2022', obrig: 'sempre',
-      estado: orig ? 'ok' : 'nao_localizado', achado: orig });
-    var cons = tem(t, /(conservar|manter (congelado|refrigerado|em)|apos aberto|apos abrir|refrigerad|local seco|temperatura)/);
-    add({ id: 'conservacao', texto: 'Instruções de conservação (e de preparo, quando necessário)', face: 'qualquer', norma: 'RDC 727/2022', obrig: 'aplicavel',
-      estado: cons ? 'ok' : 'verificar', achado: cons,
-      obs: cons ? null : 'Exigível quando o alimento precisa de condições especiais (refrigerado, congelado, após aberto).' });
-    var tab = tem(t, /informacao nutricional/);
-    add({ id: 'tabela', texto: 'Tabela de informação nutricional', face: 'verso', norma: 'RDC 429/2020; IN 75/2020', obrig: 'sempre',
-      estado: tab ? 'ok' : 'nao_localizado', achado: tab });
-    var por = tem(t, /porc(ao|oes) por embalagem/), porc = tem(t, /porcao\s*(de)?\s*:?\s*\d/);
-    add({ id: 'porcoes', texto: 'Porções por embalagem e porção (g ou mL, com medida caseira)', face: 'verso', norma: 'RDC 429/2020; IN 75/2020', obrig: 'sempre',
-      estado: por && porc ? 'ok' : por || porc ? 'verificar' : 'nao_localizado', achado: por || porc });
-    var sac = tem(t, /(sac\b|servico de atendimento|0800|atendimento ao consumidor)/);
-    add({ id: 'sac', texto: 'Serviço de atendimento ao consumidor', face: 'verso', norma: 'CDC — conferir exigência para o caso', obrig: 'recomendado',
-      estado: sac ? 'ok' : 'verificar', achado: sac });
-    return L;
-  }
-
-  var SUPLEMENTO = [
-    { id: 'designacao', texto: 'Designação "SUPLEMENTO ALIMENTAR" em negrito, com no mínimo 1/3 do corpo da maior fonte da marca', re: /suplemento alimentar/, norma: 'RDC 243/2018', visual: true },
-    { id: 'naoMedicamento', texto: 'Advertência "Este produto não é um medicamento", em destaque e negrito', re: /nao e um medicamento/, norma: 'RDC 243/2018', visual: true },
-    { id: 'naoSubstitui', texto: 'Advertência "Este produto não substitui uma alimentação equilibrada…", em destaque e negrito', re: /nao substitui uma alimentacao/, norma: 'RDC 243/2018', visual: true },
-    { id: 'publico', texto: 'Público-alvo a que se destina', re: /(publico[- ]alvo|destinado a|indicado para)/, norma: 'RDC 243/2018' },
-    { id: 'recomendacao', texto: 'Recomendação de uso e porção diária', re: /(modo de (uso|preparo)|recomendacao de (uso|consumo)|consumir \d)/, norma: 'RDC 243/2018' }
-  ];
-
-  function avalia(categoria, ctx) {
-    var L = itens(ctx);
-    if (categoria === 'suplemento') {
-      SUPLEMENTO.forEach(function (it) {
-        var a = tem(ctx.tudo, it.re);
-        L.push({ id: it.id, texto: it.texto, norma: it.norma, face: 'qualquer', obrig: 'sempre',
-          estado: a ? (it.visual ? 'verificar' : 'ok') : 'nao_localizado', achado: a,
-          obs: a && it.visual ? 'Texto localizado. Negrito, corpo da fonte e destaque exigem conferência visual.' : null });
-      });
-      var ale = tem(ctx.tudo, /(cura|trata|previne|combate)\s+\w*\s*(doenc|cancer|diabet|depress)/);
-      L.push({ id: 'semAlegacaoTerapeutica', texto: 'Ausência de alegação de tratamento, prevenção ou cura de doença', norma: 'RDC 243/2018',
-        face: 'qualquer', obrig: 'sempre', estado: ale ? 'nao_localizado' : 'ok', achado: ale ? 'ALEGAÇÃO SUSPEITA: ' + ale : null });
-    }
-    return L;
-  }
-
-  g.RotuloRegras = { avalia: avalia, ingredientesDe: ingredientesDe };
-})(window);
-
-
-/* ============================================================================
-   BLOCO 4 — COERÊNCIA NUMÉRICA
-   Aqui está o valor de fiscalização real: erros de tabela que a leitura visual
-   não pega. Tudo saído daqui é DIVERGÊNCIA A VERIFICAR, nunca irregularidade.
-   ============================================================================ */
-(function (g) {
-  'use strict';
-  var RT = g.RotuloTabela;
-
-  function val(tab, id, col) {
-    var l = tab.linhas.filter(function (x) { return x.id === id; })[0];
-    if (!l || !l.valores) return null;
-    /* leitura duvidosa não entra nas contas: viraria divergência falsa do rótulo */
-    if ((l.suspeitos || []).some(function (x) { return x.col === col; })) return null;
-    var v = l.valores[col];
-    return typeof v === 'number' ? v : null;
-  }
-
-  /**
-   * @param col índice da coluna usada como "por 100 g/mL"
-   */
-  function verifica(tab, col, forma, pesoLiquido, porcao, porcoesEmb) {
-    var achados = [];
-    var v = function (id) { return val(tab, id, col); };
-
-    /* Atwater: kcal ≈ 4·carboidrato + 4·proteína + 9·gordura. */
-    var e = v('energia'), c = v('carboidrato'), p = v('proteina'), gt = v('gordTotais');
-    /* leitura duvidosa (dígito perdido) não vira divergência do rótulo */
-    var duvida = tab.linhas.some(function (x) { return x.suspeitos && x.suspeitos.length && /energia|carboidrato|proteina|gordTotais/.test(x.id); });
-    if (!duvida && e !== null && c !== null && p !== null && gt !== null) {
-      var calc = 4 * c + 4 * p + 9 * gt;
-      var desvio = calc ? Math.abs(e - calc) / calc : 0;
-      if (desvio > 0.12) {
-        achados.push({ tipo: 'energia', grave: desvio > 0.25,
-          texto: 'Valor energético declarado (' + e + ' kcal) diverge ' +
-            Math.round(desvio * 100) + '% do calculado pelos macronutrientes (' +
-            Math.round(calc) + ' kcal).' });
-      }
-    }
-
-    /* Hierarquias que a norma impõe. */
-    var at = v('acTotais'), aa = v('acAdd');
-    if (at !== null && c !== null && at > c + 0.05)
-      achados.push({ tipo: 'hierarquia', grave: true,
-        texto: 'Açúcares totais (' + at + ' g) maiores que carboidratos totais (' + c + ' g).' });
-    if (aa !== null && at !== null && aa > at + 0.05)
-      achados.push({ tipo: 'hierarquia', grave: true,
-        texto: 'Açúcares adicionados (' + aa + ' g) maiores que açúcares totais (' + at + ' g).' });
-
-    var gs = v('gordSat'), gtr = v('gordTrans');
-    if (gs !== null && gt !== null && gs > gt + 0.05)
-      achados.push({ tipo: 'hierarquia', grave: true,
-        texto: 'Gorduras saturadas (' + gs + ' g) maiores que gorduras totais (' + gt + ' g).' });
-    if (gs !== null && gtr !== null && gt !== null && (gs + gtr) > gt + 0.05)
-      achados.push({ tipo: 'hierarquia', grave: false,
-        texto: 'Saturadas + trans (' + (gs + gtr).toFixed(1) + ' g) excedem gorduras totais ('
-          + gt + ' g).' });
-
-    /* Lupa frontal — IN 75/2020, Anexo XV. */
-    Object.keys(RT.LUPA).forEach(function (id) {
-      var lim = RT.LUPA[id], q = v(id);
-      if (q === null) return;
-      var alvo = forma === 'liquido' ? lim.liquido : lim.solido;
-      if (q >= alvo) {
-        achados.push({ tipo: 'lupa', grave: false, lupa: id,
-          texto: 'Atinge o limite de rotulagem frontal para ' + lim.nome + ': ' + q + ' '
-            + lim.un + ' por 100 ' + (forma === 'liquido' ? 'mL' : 'g')
-            + ' (limite ' + alvo + '). Verificar presença e formato da lupa no painel frontal.' });
-      }
-    });
-
-    /* Porção × porções por embalagem contra o peso líquido. */
-    if (porcao && porcoesEmb && pesoLiquido) {
-      var esperado = porcao * porcoesEmb;
-      var d2 = Math.abs(esperado - pesoLiquido) / pesoLiquido;
-      if (d2 > 0.1) {
-        achados.push({ tipo: 'porcao', grave: d2 > 0.3,
-          texto: 'Porção (' + porcao + ') × porções por embalagem (' + porcoesEmb + ') = '
-            + esperado + ', contra conteúdo declarado de ' + pesoLiquido + '. Divergência de '
-            + Math.round(d2 * 100) + '%.' });
-      }
-    }
-    return achados;
-  }
-
-  /* %VD calculado a partir da coluna por porção. */
-  function percentuaisVD(tab, colPorcao) {
-    return tab.linhas.map(function (l) {
-      var ref = RT.VDR[l.id];
-      var q = l.valores ? l.valores[colPorcao] : null;
-      if (ref == null || typeof q !== 'number') return null;
-      return { id: l.id, rotulo: l.rotulo, vd: Math.round(q / ref * 100) };
-    }).filter(Boolean);
-  }
-
-  g.RotuloCoerencia = { verifica: verifica, percentuaisVD: percentuaisVD };
-})(window);
-
-
+/* Blocos 3 e 4 (dizeres e contas): rotulagem-avaliacao.js */
+</script>
+<!--AVALIACAO--><script src="rotulagem-avaliacao.js"></script><!--/AVALIACAO-->
+<script>
 /* ============================================================================
    BLOCO 5 — INTERFACE
    ============================================================================ */
 (function (g) {
   'use strict';
   var IM = g.OCRImagem, OCR = g.OCRGeo, RT = g.RotuloTabela,
-      REG = g.RotuloRegras, CO = g.RotuloCoerencia;
+      AV = g.RotuloAvaliacao;
   var $ = function (id) { return document.getElementById(id); };
   var estado = null;
 
@@ -1055,16 +907,25 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     a.classList.remove('rt-oculto');
   }
   function atualizaBotao() {
-    $('rt-analisar').disabled = !($('rt-frente').files.length || $('rt-verso').files.length || $('rt-tabela').files.length);
+    $('rt-analisar').disabled = !['frente', 'verso', 'tabela', 'lote'].some(function (f) { return $('rt-' + f).files.length; });
   }
-  $('rt-frente').addEventListener('change', atualizaBotao);
-  $('rt-verso').addEventListener('change', atualizaBotao);
-  $('rt-tabela').addEventListener('change', atualizaBotao);
+  /* a foto é avaliada na hora em que é escolhida, antes de ler */
+  ['frente', 'verso', 'tabela', 'lote'].forEach(function (f) {
+    var inp = $('rt-' + f), est = $('rt-est-' + f), base = est.textContent;
+    inp.addEventListener('change', function () {
+      atualizaBotao(); est.className = 'rt-est'; est.textContent = base;
+      var fs = [].slice.call(inp.files); if (!fs.length) return;
+      Promise.all(fs.map(function (x) { return IM.carregaImagem(x).then(function (i) { var m = Math.max(i.naturalWidth, i.naturalHeight), a = IM.avaliaQualidade(IM.metricas(IM.paraCinza(IM.reduz(i)))); if (m < 700) a.push('pequena'); return a; }); }))
+        .then(function (r) { var ruins = r.map(function (a, k) { return a.length ? (fs.length > 1 ? 'foto ' + (k + 1) + ' ' : 'foto ') + a.join(', ') : ''; }).filter(Boolean);
+          est.className = 'rt-est ' + (ruins.length ? 'rt-q-ruim' : 'rt-q-boa'); est.textContent = ruins.length ? 'Refaça se puder: ' + ruins.join('; ') + '.' : fs.length > 1 ? fs.length + ' fotos boas.' : 'Foto boa.'; })
+        .catch(function (e) { est.className = 'rt-est rt-q-ruim'; est.textContent = e.message; });
+    });
+  });
 
   function leFace(file, rotulo, onEtapa, tabela) {
     if (!file) return Promise.resolve(null);
     return IM.carregaImagem(file)
-      .then(function (img) { return OCR.processa(IM.reduz(img), function (e) { onEtapa(rotulo + ': ' + e); }, tabela); });
+      .then(function (img) { var c = IM.reduz(img); return OCR.processa(c, function (e) { onEtapa(rotulo + ': ' + e); }, tabela).then(function (r) { r.foto = c; return r; }); });
   }
 
   /* --- extração de dados soltos do texto --------------------------------- */
@@ -1095,145 +956,128 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     return e;
   }
 
-  function renderTabela(alvo, tab, qt) {
-    alvo.appendChild(el('h2', null, 'Tabela nutricional reproduzida'));
-
-    var info = el('p', 'rt-nota');
-    info.textContent = 'Porção: ' + (qt.porcao != null ? qt.porcao : '—')
-      + (qt.medidaCaseira ? ' (' + qt.medidaCaseira + ')' : '')
-      + ' · Porções por embalagem: ' + (qt.porcoesEmbalagem != null ? qt.porcoesEmbalagem : '—')
-      + ' · Conteúdo: ' + (qt.pesoLiquido != null ? qt.pesoLiquido + ' ' + (qt.unidadeLiquido || '') : '—');
-    alvo.appendChild(info);
-
-    var t = el('table', 'rt-t');
-    var thead = el('thead'), trh = el('tr');
-    trh.appendChild(el('th', null, 'Nutriente'));
-    tab.rotulosColuna.forEach(function (r) { trh.appendChild(el('th', 'rt-num', r)); });
-    trh.appendChild(el('th', null, 'Un.'));
-    thead.appendChild(trh); t.appendChild(thead);
-
-    var tb = el('tbody');
-    tab.linhas.forEach(function (l) {
-      var tr = el('tr');
-      tr.appendChild(el('td', null, l.rotulo));
-      l.valores.forEach(function (v, i) {
-        var td = el('td', 'rt-num');
-        var inp = document.createElement('input');
-        inp.className = 'rt-num'; inp.type = 'text';
-        inp.value = v == null ? '' : v;
-        if (v == null) { inp.classList.add('rt-vazio'); inp.placeholder = '—'; }
-        if (l.ajustes && l.ajustes.indexOf(i) >= 0) { inp.classList.add('rt-ajuste'); inp.title = 'Vírgula presumida pela conta 100 g × porção e pelo %VD. Conferir na embalagem.'; }
-        (l.suspeitos || []).forEach(function (sx) { if (sx.col === i) { inp.classList.add('rt-suspeito'); inp.title = 'Leitura duvidosa. ' + sx.dica; } });
-        inp.addEventListener('input', function () {
-          var n = RT.numeroDe(inp.value.trim());
-          l.valores[i] = inp.value.trim() === '' ? null : (n === null ? inp.value.trim() : n);
-          inp.classList.toggle('rt-vazio', inp.value.trim() === '');
-        });
-        td.appendChild(inp); tr.appendChild(td);
+  /* --- conferência lado a lado: recorte da foto × valor lido -------------- */
+  var X = null; /* análise aberta */
+  function recorte(foto, f) {
+    /* nome e números lado a lado, sem o vão do meio: a letra fica maior na tela do celular */
+    var h = f.h, m = h * 0.45, alt = h * 1.9, nome = [f.x0 - m, f.fr + m], num = [f.n0 - m, f.x1 + m]; if (num[0] - nome[1] < h) { nome[1] = num[1]; num = null; }
+    var w1 = nome[1] - nome[0], w2 = num ? num[1] - num[0] : 0, e = Math.min(3, Math.max(0.5, 900 / (w1 + w2)));
+    var c = document.createElement('canvas'); c.width = Math.round((w1 + w2) * e); c.height = Math.round(alt * e);
+    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+    [[nome, 0, w1], [num, w1, w2]].forEach(function (p) { if (!p[0]) return; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.beginPath(); x.rect(p[1] * e, 0, p[2] * e, c.height); x.clip();
+      /* a linha inclinada fica reta */
+      x.setTransform(e, -f.inc * e, 0, e, (p[1] - p[0][0]) * e, (alt / 2 - f.y + f.inc * f.x0) * e); x.drawImage(foto, 0, 0); x.restore(); });
+    return c;
+  }
+  function renderTabela(alvo) {
+    var tab = X.tab, qt = X.qt;
+    alvo.appendChild(el('h2', null, 'Confira a tabela com a foto'));
+    alvo.appendChild(el('p', 'rt-nota', 'Em cima, o pedaço da foto; embaixo, o que o app leu. Corrija o que estiver diferente e toque em “Bate”. As contas só apontam desacordo com números confirmados.'));
+    var vis = tab.linhas.filter(function (l) { return l.encontrado || X.fx && X.fx[l.id]; });
+    var tudo = el('button', 'rt-btn rt-btn-s', 'Conferi todas: os números batem'); tudo.type = 'button'; tudo.id = 'rt-bate-tudo';
+    tudo.addEventListener('click', function () { X.tab.linhas.forEach(function (l) { if (l.encontrado) X.certo[l.id] = true; }); X.certo._porcao = true; [].forEach.call(document.querySelectorAll('.rt-lin'), marca); avalia(); });
+    var caixa = el('div'); caixa.id = 'rt-tab';
+    /* porção, medida e conteúdo */
+    var q = el('div', 'rt-lin'); q.dataset.id = '_porcao'; q.appendChild(el('h3', null, 'Porção e conteúdo'));
+    var vq = el('div', 'rt-vals');
+    [['porcao', 'Porção (g ou ml)'], ['porcoesEmbalagem', 'Porções por embalagem'], ['pesoLiquido', 'Conteúdo (g ou ml)']].forEach(function (c) { vq.appendChild(campo(c[1], qt[c[0]], '', function (n) { qt[c[0]] = n; X.certo._porcao = false; marca(q); avalia(); })); });
+    vq.appendChild(bate('_porcao', q)); q.appendChild(vq); caixa.appendChild(q);
+    vis.forEach(function (l) {
+      var d = el('div', 'rt-lin'); d.dataset.id = l.id; d.appendChild(el('h3', null, l.rotulo + ' (' + l.unidade + ')'));
+      if (X.fx && X.fx[l.id]) { var c = recorte(X.foto, X.fx[l.id]); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Foto da linha ' + l.rotulo); d.appendChild(c); }
+      var v = el('div', 'rt-vals');
+      l.valores.forEach(function (x, i) {
+        var s = (l.suspeitos || []).filter(function (z) { return z.col === i; })[0];
+        v.appendChild(campo(tab.rotulosColuna[i], x, s ? 'rt-suspeito' : (l.ajustes || []).indexOf(i) >= 0 ? 'rt-ajuste' : '', function (n) { l.valores[i] = n; l.encontrado = l.valores.some(function (z) { return z !== null; }); l.suspeitos = (l.suspeitos || []).filter(function (z) { return z.col !== i; }); l.ajustes = (l.ajustes || []).filter(function (z) { return z !== i; }); X.certo[l.id] = false; marca(d); avalia(); }));
       });
-      tr.appendChild(el('td', null, l.unidade));
-      tb.appendChild(tr);
-
-      if (false && l.bruto) {
-        var tr2 = el('tr');
-        var td2 = el('td', 'rt-bruta');
-        td2.colSpan = tab.rotulosColuna.length + 2;
-        td2.textContent = 'Texto reconhecido: ' + l.bruto;
-        tr2.appendChild(td2); tb.appendChild(tr2);
-      }
+      v.appendChild(bate(l.id, d)); d.appendChild(v);
+      if ((l.suspeitos || []).length) d.appendChild(el('p', 'rt-aviso-l', 'Leitura duvidosa. ' + l.suspeitos[0].dica));
+      else if ((l.ajustes || []).length) d.appendChild(el('p', 'rt-aviso-l', 'A vírgula foi presumida pela conta (campo amarelo). Confira.'));
+      caixa.appendChild(d);
     });
-    t.appendChild(tb); alvo.appendChild(t);
-
-    var obs = [];
-    if (!tab.ordemConformeNorma)
-      obs.push('A ordem dos nutrientes lida difere da sequência fixada pela RDC 429/2020 — '
-        + 'pode ser erro de leitura ou do rótulo.');
-    if (tab.encontradas < 8)
-      obs.push('Apenas ' + tab.encontradas + ' de 10 nutrientes obrigatórios foram localizados. '
-        + 'Os campos vazios podem ser preenchidos à mão; para nova leitura, fotografe só a tabela, de frente, ocupando a foto.');
-    var susp = tab.linhas.filter(function (l) { return l.suspeitos && l.suspeitos.length; });
-    if (susp.length)
-      obs.push('Leitura duvidosa (contorno vermelho) em: ' + susp.map(function (l) { return l.rotulo + ' — ' + l.suspeitos[0].dica; }).join(' ') + ' Os números da porção e do %VD fecham entre si; o da coluna 100 g, não.');
-    if (tab.linhas.some(function (l) { return l.ajustes && l.ajustes.length; }))
-      obs.push('Campos destacados em amarelo: a vírgula não foi lida e foi presumida pela conta 100 g × porção e pelo %VD. Conferir.');
-    if (!tab.cabecalho && tab.colunas > 1)
-      obs.push('O cabeçalho das colunas não foi lido; adotada a ordem da RDC 429/2020 (100 g, porção, %VD). Conferir.');
-    if (obs.length) {
-      var d = el('div', 'rt-alerta');
-      d.textContent = obs.join(' ');
-      alvo.appendChild(d);
-    }
-    alvo.appendChild(el('p', 'rt-leg', 'Valores montados a partir de mais de uma leitura da foto. '
-      + 'Confira contra a embalagem antes de usar; os campos são editáveis. Amarelo = vírgula presumida; contorno vermelho = leitura duvidosa, fora das contas de coerência.'));
+    alvo.appendChild(caixa); alvo.appendChild(tudo);
+    if (X.foto) { var de = el('details'); de.appendChild(el('summary', null, 'Ver a foto da tabela inteira')); var im = document.createElement('canvas'); im.width = X.foto.width; im.height = X.foto.height; im.className = 'rt-inteira'; im.getContext('2d').drawImage(X.foto, 0, 0); de.appendChild(im); alvo.appendChild(de); }
   }
-
-  function renderChecklist(alvo, itens) {
-    alvo.appendChild(el('h2', null, 'Dizeres obrigatórios e advertências'));
-    var mapa = { ok: ['rt-m-ok', 'Lido'], nao_localizado: ['rt-m-nao', 'Não lido'], verificar: ['rt-m-ver', 'Revisar'], na: ['rt-m-na', 'Não exigível?'] };
-    var OB = { sempre: ['rt-ob-s', 'Obrigatório'], aplicavel: ['rt-ob-a', 'Quando aplicável'], recomendado: ['rt-ob-r', 'Conferir exigência'] };
-    itens.forEach(function (it) {
-      var div = el('div', 'rt-item');
-      var m = mapa[it.estado];
-      div.appendChild(el('span', 'rt-marca ' + m[0], m[1]));
-      var corpo = el('div');
-      var tit = el('b', null, it.texto);
-      if (OB[it.obrig]) tit.appendChild(el('span', 'rt-ob ' + OB[it.obrig][0], OB[it.obrig][1]));
-      corpo.appendChild(tit);
-      var nr = el('small', null, it.norma + ' · painel: ' + it.face + ' ');
-      /* o texto das normas de rotulagem não está no banco do aplicativo: busca no Diário Oficial */
-      var fo = el('a', 'rt-fonte', 'fonte oficial ↗');
-      fo.href = 'https://www.in.gov.br/consulta/-/buscar/dou?q=' + encodeURIComponent('"' + String(it.norma).split(/[;(—]/)[0].trim() + '"') + '&s=todos&exactDate=all&sortType=0';
-      fo.target = '_blank'; fo.rel = 'noopener noreferrer';
-      nr.appendChild(fo);
-      corpo.appendChild(nr);
-      if (it.achado) corpo.appendChild(el('span', 'rt-ach', '“' + it.achado + '”'));
-      if (it.obs) corpo.appendChild(el('small', null, it.obs));
-      div.appendChild(corpo);
-      alvo.appendChild(div);
-    });
-    alvo.appendChild(el('p', 'rt-leg',
-      'Lido = a expressão foi localizada pelo reconhecimento de texto. Não lido = não foi localizada e pode ser falha da leitura automática. Revisar = depende de conferência visual. Não exigível? = a hipótese que torna o dizer obrigatório não apareceu no texto lido; confirmar na embalagem. O texto das normas vale na fonte oficial (Diário Oficial). Nenhum desses estados, isoladamente, conclui irregularidade.'));
+  function campo(rot, val, cls, muda) {
+    var l = el('label', null, rot), i = document.createElement('input'); i.type = 'text'; i.inputMode = 'decimal'; i.value = val == null ? '' : String(val).replace('.', ','); i.placeholder = '—'; if (cls) i.className = cls;
+    i.addEventListener('input', function () { var n = RT.numeroDe(i.value.trim()); i.className = ''; muda(i.value.trim() === '' ? null : n); }); l.appendChild(i); return l;
   }
+  function bate(id, d) { var b = el('button', 'rt-bate', 'Bate'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { X.certo[id] = !X.certo[id]; marca(d); avalia(); }); return b; }
+  function marca(d) { var c = !!X.certo[d.dataset.id]; d.dataset.c = c ? '1' : ''; var b = d.querySelector('.rt-bate'); b.setAttribute('aria-pressed', String(c)); b.textContent = c ? '✓ Bate' : 'Bate'; }
 
-  function renderCoerencia(alvo, achados, vds) {
-    alvo.appendChild(el('h2', null, 'Divergências a verificar'));
-    if (!achados.length) {
-      alvo.appendChild(el('p', 'rt-nota', 'Nenhuma divergência numérica detectada '
-        + 'nos valores lidos.'));
-    } else {
-      achados.forEach(function (a) {
-        var d = el('div', 'rt-alerta' + (a.grave ? ' rt-alerta-ruim' : ''));
-        d.textContent = a.texto;
-        alvo.appendChild(d);
-      });
-    }
-    if (vds && vds.length) {
-      var det = el('details');
-      det.appendChild(el('summary', null, '%VD recalculado a partir da porção'));
-      var t = el('table', 'rt-t');
-      var th = el('tr');
-      th.appendChild(el('th', null, 'Nutriente'));
-      th.appendChild(el('th', 'rt-num', '%VD calculado'));
-      t.appendChild(th);
-      vds.forEach(function (v) {
-        var tr = el('tr');
-        tr.appendChild(el('td', null, v.rotulo));
-        tr.appendChild(el('td', 'rt-num', v.vd + '%'));
-        t.appendChild(tr);
-      });
-      det.appendChild(t);
-      det.appendChild(el('p', 'rt-leg', 'Calculado com os VDR da IN 75/2020 embutidos no '
-        + 'módulo. Confirme os valores de referência na sua base de normas antes de '
-        + 'usar em peça processual.'));
-      alvo.appendChild(det);
-    }
+  /* --- avaliação ---------------------------------------------------------- */
+  var SEL = { desacordo: 'Em desacordo', conferir: 'Conferir na embalagem', ok: 'De acordo', na: 'Não se aplica' }, ORD = { desacordo: 0, conferir: 1, ok: 2, na: 3 };
+  function situacao(i) { return X.dec[i.id] === 'sim' ? 'desacordo' : X.dec[i.id] === 'nao' ? 'ok' : i.st; }
+  function avalia() {
+    var tab = X.tab, i100 = tab.rotulosColuna.indexOf('Por 100 g/mL'), lup = [];
+    if (i100 >= 0) Object.keys(RT.LUPA).forEach(function (id) { var l = tab.linhas.filter(function (x) { return x.id === id; })[0], q = l && l.valores[i100], m = RT.LUPA[id], lim = X.forma === 'liquido' ? m.liquido : m.solido; if (typeof q === 'number' && q >= lim) lup.push({ id: id, nome: m.nome, q: q, un: m.un, lim: lim }); });
+    var todo = X.partes.map(function (p) { return p.texto; }).join('\n'), ou = RT.norm(todo).match(/maltitol|sorbitol|xilitol|eritritol|manitol|lactitol|isomalt|polidextrose|inulina|alcool/);
+    X.contas = tab.linhas.length ? AV.contas(tab, X.qt, X.forma, { outros: ou && ou[0] }) : [];
+    X.itens = AV.avalia({ cat: X.cat, local: X.local, faces: X.faces, partes: X.partes, maiores: X.maiores, tab: tab.linhas.length ? tab : null, lupas: lup, certo: X.certo, contas: X.contas });
+    pinta();
   }
+  function pinta() {
+    var h = $('rt-aval'), n = { desacordo: 0, conferir: 0, ok: 0, na: 0 }; h.textContent = '';
+    X.itens.forEach(function (i) { n[situacao(i)]++; });
+    h.appendChild(el('h2', null, 'Resultado da avaliação'));
+    var pl = el('div', 'rt-placar');
+    ['desacordo', 'conferir', 'ok'].forEach(function (k) { var b = el('button', 'rt-p-' + k); b.type = 'button'; b.setAttribute('aria-pressed', String(X.ver === k)); b.appendChild(el('b', null, String(n[k]))); b.appendChild(el('span', null, k === 'conferir' ? 'Conferir' : SEL[k])); b.addEventListener('click', function () { X.ver = X.ver === k ? '' : k; pinta(); }); pl.appendChild(b); });
+    h.appendChild(pl);
+    if (X.avisos.length) h.appendChild(el('div', 'rt-alerta', X.avisos.join(' ') + ' Com foto ruim, o app não aponta desacordo.'));
+    if (!X.faces) h.appendChild(el('p', 'rt-nota', 'Você não marcou que as fotos mostram todas as faces. Por isso, dizer não encontrado fica em “Conferir”.'));
+    var l = X.itens.slice().sort(function (a, b) { return ORD[situacao(a)] - ORD[situacao(b)]; }), dent = null;
+    l.forEach(function (i) { var s = situacao(i); if (X.ver ? s !== X.ver : false) return;
+      if (!X.ver && (s === 'ok' || s === 'na')) { if (!dent || dent.dataset.s !== s) { dent = el('details'); dent.dataset.s = s; dent.appendChild(el('summary', null, SEL[s] + ' (' + n[s] + ')')); h.appendChild(dent); } dent.appendChild(cartao(i, s)); }
+      else h.appendChild(cartao(i, s)); });
+    if (X.contas.length) { var d = el('details'); d.id = 'rt-contas'; d.appendChild(el('summary', null, 'Contas feitas (' + X.contas.length + ')')); X.contas.forEach(function (c) { var p = el('p', 'rt-nota'); p.appendChild(el('b', null, (c.ok ? '✓ ' : '✗ ') + c.titulo + ': ')); p.appendChild(document.createTextNode(c.ok ? 'bate. ' + (c.id === 'energia' || c.id === 'porcoes' ? c.lido + '.' : '') : c.lido + '.')); d.appendChild(p); }); h.appendChild(d); }
+    h.appendChild(el('p', 'rt-leg', 'De acordo = o dizer foi lido; destaque, tamanho de letra e posição são conferidos na embalagem. A avaliação não cobre regras próprias de cada tipo de produto, como padrões de identidade, bebidas, produtos de origem animal e fórmulas infantis.'));
+  }
+  function cartao(i, s) {
+    var c = el('article', 'rt-av'); c.dataset.st = s; c.dataset.id = i.id;
+    c.appendChild(el('span', 'rt-sel2', SEL[s] + (X.dec[i.id] ? ' — conferido pela equipe' : i.ausencia && s === 'desacordo' ? ' — não apareceu nas fotos' : '')));
+    c.appendChild(el('h3', null, i.titulo));
+    if (i.achado) { var p = el('p', null, 'Lido: '); p.appendChild(el('q', null, i.achado)); c.appendChild(p); }
+    if (i.conferir) { var o = el('p'); if (s !== 'na' && s !== 'ok') o.appendChild(el('b', null, 'O que conferir: ')); o.appendChild(document.createTextNode(i.conferir)); c.appendChild(o); }
+    if (i.fato && (s === 'desacordo' || s === 'conferir')) { var f = el('p'); f.appendChild(el('b', null, s === 'desacordo' ? 'Infração: ' : 'Infração, se confirmar: ')); f.appendChild(document.createTextNode(i.fato)); c.appendChild(f); }
+    var de = el('details'); de.appendChild(el('summary', null, i.n.map(function (k) { return AV.NORMAS[k][0].replace(' Anvisa', '').replace(' Municipal', ' Mun.').replace(' Federal', '') + ', ' + AV.NORMAS[k][1]; }).join(' · ')));
+    i.n.forEach(function (k) { var N = AV.NORMAS[k], p = el('p'); p.appendChild(el('b', null, N[0] + ', ' + N[1] + '. ')); p.appendChild(document.createTextNode(N[2] + ' ')); var a = el('a', 'rt-fonte', 'fonte oficial ↗'); a.href = N[3]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.appendChild(a); de.appendChild(p); });
+    c.appendChild(de);
+    if (i.fato) { var ac = el('div', 'rt-ac'); [['sim', 'Confirmo o desacordo'], ['nao', 'Conferi: está de acordo']].forEach(function (x) { var b = el('button', null, x[1]); b.type = 'button'; b.dataset.dec = x[0]; b.setAttribute('aria-pressed', String(X.dec[i.id] === x[0])); b.addEventListener('click', function () { if (X.dec[i.id] === x[0]) delete X.dec[i.id]; else X.dec[i.id] = x[0]; var y = c.getBoundingClientRect().top; pinta(); var n = document.querySelector('.rt-av[data-id="' + i.id + '"]'); if (n && n.offsetParent) window.scrollBy(0, n.getBoundingClientRect().top - y); }); ac.appendChild(b); }); c.appendChild(ac); }
+    return c;
+  }
+  function normasDe(i) { return i.n.map(function (k) { return AV.NORMAS[k][0] + ', ' + AV.NORMAS[k][1]; }); }
+  /* o que vai para a ficha de rotulagem: só o que a equipe confirmou */
+  function resultado() {
+    if (!X) return null; var conf = X.itens.filter(function (i) { return X.dec[i.id] === 'sim'; });
+    var c = X.tab.rotulosColuna.indexOf('Por porção'), c1 = X.tab.rotulosColuna.indexOf('Por 100 g/mL'), n = {}, br = function (v) { return String(v).replace('.', ','); };
+    [['acAdd', 'acucar'], ['gordSat', 'gordura'], ['sodio', 'sodio']].forEach(function (p) { var l = X.tab.linhas.filter(function (x) { return x.id === p[0]; })[0]; if (!l) return; var v = c >= 0 ? l.valores[c] : null; if (typeof v !== 'number' && c1 >= 0 && typeof l.valores[c1] === 'number' && X.qt.porcao) v = Math.round(l.valores[c1] * X.qt.porcao) / 100; if (typeof v === 'number') n[p[1]] = br(v); });
+    if (X.qt.porcao) n.porcao = br(X.qt.porcao); n.unidade = X.forma === 'liquido' ? 'ml' : 'g';
+    return { nutricao: n, confirmados: conf.map(function (i) { return { titulo: i.titulo, fato: i.fato, achado: i.achado || '', normas: normasDe(i) }; }),
+      conferidos: X.itens.filter(function (i) { return X.dec[i.id] === 'nao'; }).map(function (i) { return i.titulo; }),
+      lidos: X.itens.filter(function (i) { return !X.dec[i.id] && i.st === 'ok'; }).map(function (i) { return i.titulo; }),
+      pendentes: X.itens.filter(function (i) { return !X.dec[i.id] && (i.st === 'desacordo' || i.st === 'conferir'); }).map(function (i) { return { titulo: i.titulo, st: i.st }; }) };
+  }
+  g.RotuloResultado = resultado;
+  function textoResultado() {
+    var r = resultado(), L = ['AVALIAÇÃO DO RÓTULO POR FOTO — ' + new Date().toLocaleDateString('pt-BR')];
+    var sec = function (t, l) { if (l.length) L.push('', t, l.map(function (x) { return '- ' + x; }).join('\n')); };
+    sec('EM DESACORDO, CONFIRMADO PELA EQUIPE', r.confirmados.map(function (c) { return c.fato + (c.achado ? ' Lido: “' + c.achado + '”.' : '') + ' ' + c.normas.join('; ') + '.'; }));
+    sec('AINDA A CONFERIR NA EMBALAGEM', X.itens.filter(function (i) { return !X.dec[i.id] && (i.st === 'desacordo' || i.st === 'conferir'); }).map(function (i) { return i.titulo + (i.st === 'desacordo' ? ' (indício de desacordo)' : '') + ': ' + i.conferir; }));
+    sec('DE ACORDO, CONFERIDO PELA EQUIPE', r.conferidos); sec('DE ACORDO, PELA LEITURA', r.lidos);
+    return L.join('\n');
+  }
+  function paraGuardar() { return Object.assign({}, estado, { avaliacao: X.itens.map(function (i) { return { titulo: i.titulo, situacao: SEL[situacao(i)], conferidoPelaEquipe: !!X.dec[i.id], lido: i.achado || null, conferir: i.conferir || null, infracao: i.fato || null, normas: normasDe(i) }; }), tabelaNutricional: { colunas: X.tab.rotulosColuna, linhas: X.tab.linhas, confirmadas: X.certo } }); }
 
   /* --- execução ---------------------------------------------------------- */
+  /* leitura em que dá para confiar: só ela sustenta um “em desacordo” */
+  function boa(r) { return !!r && r.confianca >= 80 && r.texto.replace(/\W/g, '').length >= 12 && r.metricas.nitidez >= IM.CFG.nitidezMin; }
+  function maiores(r) {
+    var l = {}; (r && r.palavras || []).forEach(function (p) { var k = Math.round(p.y0) + '|' + Math.round(p.y1); (l[k] = l[k] || { h: p.y1 - p.y0, t: [] }).t.push(p.t); });
+    return Object.keys(l).map(function (k) { return l[k]; }).filter(function (x) { return /[A-Za-zÀ-ÿ]{3}/.test(x.t.join(' ')); }).sort(function (a, b) { return b.h - a.h; }).slice(0, 3).map(function (x) { return x.t.join(' '); }).join(' · ');
+  }
   $('rt-analisar').addEventListener('click', function () {
-    var cat = $('rt-cat').value, forma = $('rt-forma').value;
-    var fF = $('rt-frente').files[0] || null, fV = $('rt-verso').files[0] || null, fT = $('rt-tabela').files[0] || null;
-
+    var cat = $('rt-cat').value, forma = $('rt-forma').value, fila = [], lidas = [];
+    [['frente', 'Frente'], ['verso', 'Verso'], ['tabela', 'Tabela'], ['lote', 'Lote e validade']].forEach(function (f) { [].forEach.call($('rt-' + f[0]).files, function (a, k, l) { fila.push([f[0], f[1] + (l.length > 1 ? ' ' + (k + 1) : ''), a]); }); });
     $('rt-analisar').disabled = true;
     $('rt-prog').classList.remove('rt-oculto');
     $('rt-barra').style.width = '5%';
@@ -1241,87 +1085,46 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     $('rt-saida').textContent = '';
     $('rt-det').classList.add('rt-oculto');
     $('rt-exp').classList.add('rt-oculto');
-    diz('Preparando o motor local…');
+    diz('Preparando o leitor…');
 
-    OCR.inicia(function (e, p) {
-      $('rt-barra').style.width = (e === 'recognizing text' ? 25 + p * 65 : Math.max(5, p * 20)) + '%';
+    OCR.inicia(function () {})
+    .then(function () {
+      return fila.reduce(function (pr, f, k) { return pr.then(function () { $('rt-barra').style.width = (10 + 85 * k / fila.length) + '%'; return leFace(f[2], f[1], diz, f[0] === 'tabela').then(function (r) { lidas.push({ face: f[0], nome: f[1], r: r }); if (f[0] === 'frente' || f[0] === 'lote') r.foto = null; }); }); }, Promise.resolve());
     })
-    .then(function () { return leFace(fF, 'Frente', diz); })
-    .then(function (rF) {
-      return leFace(fV, 'Verso', diz).then(function (rV) { return leFace(fT, 'Tabela nutricional', diz, true).then(function(rT){ return [rF, rV, rT]; }); });
-    })
-    .then(function (par) {
-      var rF = par[0], rV = par[1], rT = par[2];
-      var txtF = rF ? rF.texto : '', txtV = rV ? rV.texto : '';
-      var todos = function (r) { return r ? (r.textoTodos || r.texto) : ''; };
-      var tudo = [todos(rF), todos(rV), todos(rT)].join('\n');
-      var qt = extraiQuantidades(todos(rF) + '\n' + todos(rV) + '\n' + todos(rT));
+    .then(function () {
+      var de = function (f) { return lidas.filter(function (x) { return x.face === f; }).map(function (x) { return x.r; }); };
+      var txt = function (r) { return (r.textoTodos || r.texto).replace(/[ \t]+/g, ' '); };
+      var tudo = lidas.map(function (x) { return txt(x.r); }).join('\n'), txF = de('frente').map(txt).join('\n');
+      var qt = extraiQuantidades(tudo);
       if (qt.pesoLiquido == null) {
         /* sem a expressão “peso líquido”: quantidade com unidade no painel frontal (ex.: 500ml :: 450g) */
         var reQ = forma === 'liquido' ? /\b(\d{1,4}(?:[.,]\d+)?)\s?(ml|l)\b/i : /\b(\d{1,4}(?:[.,]\d+)?)\s?(kg|g)\b/i;
-        var mq = todos(rF).match(reQ);
+        var mq = txF.match(reQ);
         if (mq) { var qv = parseFloat(mq[1].replace(',', '.')), uq = mq[2].toLowerCase();
           if (uq === 'kg' || uq === 'l') { qv *= 1000; uq = uq === 'kg' ? 'g' : 'ml'; }
           qt.pesoLiquido = qv; qt.unidadeLiquido = uq; }
       }
-      if (!qt.unidadeLiquido && forma === 'solido' && /\bml\b|\bl\b/i.test(txtF)) {
-        /* pista de que o produto pode ser líquido, sem alterar a escolha do usuário */
-      }
-
-      /* Tabela: todas as leituras (todos os passes) da foto da tabela; sem ela,
-         do verso e da frente. Montagem pelo texto, com votação. */
-      var fontes = (rT ? [rT] : [rV, rF]).filter(Boolean);
-      var textosTab = [];
+      /* Tabela: todas as leituras da foto da tabela; sem ela, das outras. Montagem pelo texto, com votação. */
+      var fontes = de('tabela').length ? de('tabela') : de('verso').concat(de('frente')), textosTab = [];
       fontes.forEach(function (r) { (r.passes || [r]).forEach(function (p) { textosTab.push(p.texto); }); });
       window.__rtLeituras = textosTab;
-      var tab = textosTab.length ? RT.deTextos(textosTab, qt.porcao)
-                     : { colunas: 0, rotulosColuna: ['Valor'], linhas: [], encontradas: 0,
-                         ordemConformeNorma: true };
+      var tab = textosTab.length ? RT.deTextos(textosTab, qt.porcao) : { colunas: 0, rotulosColuna: ['Valor'], linhas: [], encontradas: 0 };
+      if (tab.encontradas < 1) tab.linhas = [];
+      var fx = null, foto = null; fontes.forEach(function (r) { if (fx || !r.foto) return; fx = RT.faixas(r.palavras); if (fx) foto = r.foto; });
+      if (!foto && fontes[0]) foto = fontes[0].foto || null;
+      var avisos = lidas.filter(function (x) { return !boa(x.r); }).map(function (x) { return 'Foto “' + x.nome + '” ruim para leitura' + (x.r.avisos.length ? ' (' + x.r.avisos.join(', ') + ')' : '') + ': refaça mais perto, de frente e sem reflexo.'; });
+      X = { cat: cat, forma: forma, local: $('rt-venda').value === 'local', faces: $('rt-faces').checked, partes: lidas.map(function (x) { return { face: x.face, texto: txt(x.r), boa: boa(x.r) }; }), maiores: maiores(de('frente')[0]), tab: tab, qt: qt, fx: fx, foto: foto, certo: {}, dec: {}, avisos: avisos, ver: '' };
 
-      var i100t = tab.rotulosColuna.indexOf('Por 100 g/mL'), lupas = [];
-      if (i100t >= 0) Object.keys(RT.LUPA).forEach(function (id) {
-        var l = tab.linhas.filter(function (x) { return x.id === id; })[0], q = l && l.valores[i100t], lim = RT.LUPA[id];
-        if (typeof q === 'number' && q >= (forma === 'liquido' ? lim.liquido : lim.solido)) lupas.push(lim.nome);
-      });
-      var itens = REG.avalia(cat, { tudo: tudo, frente: todos(rF), ingredientes: REG.ingredientesDe(tudo),
-                                    lupas: lupas, tabelaLida: tab.encontradas >= 6 });
+      var saida = $('rt-saida'), h = el('div'); h.id = 'rt-aval'; saida.appendChild(h);
+      if (tab.encontradas >= 1) renderTabela(saida);
+      else saida.appendChild(el('div', 'rt-alerta', 'A tabela nutricional não foi lida, e por isso as porcentagens não foram conferidas. Faça uma foto só da tabela, de frente e sem reflexo. O resto da avaliação continua valendo.'));
+      avalia();
 
-      /* Coluna "por 100 g/mL" é a referência dos limites da lupa. */
-      var idx100 = tab.rotulosColuna.indexOf('Por 100 g/mL');
-      var colRef = idx100 >= 0 ? idx100 : 0;
-      var idxPorcao = tab.rotulosColuna.indexOf('Por porção');
-      var achados = tab.linhas.length
-        ? CO.verifica(tab, colRef, forma, qt.pesoLiquido, qt.porcao, qt.porcoesEmbalagem) : [];
-      var vds = (tab.linhas.length && idxPorcao >= 0) ? CO.percentuaisVD(tab, idxPorcao) : [];
-
-      var saida = $('rt-saida');
-      if (tab.encontradas >= 1) renderTabela(saida, tab, qt); else { var bx=el('div','rt-alerta'); bx.textContent='A leitura da tabela nutricional não foi confiável o suficiente para reproduzi-la automaticamente ('+tab.encontradas+' de 10 nutrientes identificados). Faça uma foto aproximada da tabela, de frente e sem reflexo. Os demais dizeres continuam sendo analisados.'; saida.appendChild(bx); }
-      renderChecklist(saida, itens);
-      renderCoerencia(saida, achados, vds);
-
-      var avisosImg = [];
-      [[rF, 'frente'], [rV, 'verso'], [rT, 'tabela nutricional']].forEach(function (par2) {
-        if (par2[0] && par2[0].avisos.length)
-          avisosImg.push('Foto do ' + par2[1] + ': ' + par2[0].avisos.join(', '));
-      });
-      if (avisosImg.length)
-        avisar(avisosImg.join(' · ') + '. Refazer a foto reduz muito o número de itens '
-          + 'não localizados.', false);
-
-      $('rt-bruto').value = (txtF ? '=== FRENTE ===\n' + txtF + '\n\n' : '')
-                          + (txtV ? '=== VERSO ===\n' + txtV + '\n\n' : '') + (rT ? '=== TABELA NUTRICIONAL ===\n' + rT.texto : '');
+      $('rt-bruto').value = lidas.map(function (x) { return '=== ' + x.nome.toUpperCase() + ' ===\n' + x.r.texto; }).join('\n\n');
       $('rt-det').classList.remove('rt-oculto');
-
-      estado = {
-        categoria: cat, forma: forma, quantidades: qt,
-        tabelaNutricional: { colunas: tab.rotulosColuna, linhas: tab.linhas,
-                             ordemConformeNorma: tab.ordemConformeNorma },
-        dizeres: itens, divergencias: achados, percentuaisVDCalculados: vds,
-        qualidade: { frente: rF ? rF.metricas : null, verso: rV ? rV.metricas : null, tabela: rT ? rT.metricas : null },
-        analisadoEm: new Date().toISOString(), processamento: 'local'
-      };
+      estado = { categoria: cat, forma: forma, quantidades: qt, qualidade: lidas.map(function (x) { return { foto: x.nome, medidas: x.r.metricas, confianca: Math.round(x.r.confianca) }; }), analisadoEm: new Date().toISOString(), processamento: 'local' };
       $('rt-exp').classList.remove('rt-oculto');
-      diz('Concluído.');
+      diz('Avaliação pronta.'); h.scrollIntoView({ block: 'start' });
     })
     .catch(function (e) { avisar(e && e.message ? e.message : 'Falha na análise.', true); diz(''); })
     .then(function () {
@@ -1332,8 +1135,8 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   });
 
   $('rt-limpar').addEventListener('click', function () {
-    $('rt-frente').value = ''; $('rt-verso').value = ''; $('rt-tabela').value = '';
-    $('rt-saida').textContent = ''; diz(''); estado = null;
+    ['frente', 'verso', 'tabela', 'lote'].forEach(function (f) { $('rt-' + f).value = ''; $('rt-' + f).dispatchEvent(new Event('change')); });
+    $('rt-faces').checked = false; $('rt-saida').textContent = ''; diz(''); estado = null; X = null;
     $('rt-alerta').classList.add('rt-oculto');
     $('rt-det').classList.add('rt-oculto');
     $('rt-exp').classList.add('rt-oculto');
@@ -1342,8 +1145,8 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
 
   $('rt-copiar').addEventListener('click', function () {
     if (!estado) return;
-    var txt = JSON.stringify(estado, null, 2), b = $('rt-copiar');
-    var ok = function () { b.textContent = 'Dados copiados'; setTimeout(function () { b.textContent = 'Copiar dados'; }, 1500); };
+    var txt = textoResultado(), b = $('rt-copiar');
+    var ok = function () { b.textContent = 'Resultado copiado'; setTimeout(function () { b.textContent = 'Copiar resultado'; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText)
       navigator.clipboard.writeText(txt).then(ok, function () { alert(txt); });
     else alert(txt);
@@ -1351,7 +1154,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
 
   $('rt-baixar').addEventListener('click', function () {
     if (!estado) return;
-    var blob = new Blob([JSON.stringify(estado, null, 2)], { type: 'application/json' });
+    var blob = new Blob([JSON.stringify(paraGuardar(), null, 2)], { type: 'application/json' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'rotulagem-' + Date.now() + '.json';

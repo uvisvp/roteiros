@@ -1,0 +1,22 @@
+/* roteiro corrido no componente padrão (padrao-uvis.js) */
+.p2.pu-ativo{--p2-az:var(--pu-cor)}
+.pu-corre,.pu-corre body{overflow-anchor:none}
+.pu-corre .pu-secoes{display:none!important}
+.pu-corre .pu-chrome{position:sticky!important;top:0;transition:top .18s}.pu-corre.pu-sobe .pu-chrome{top:calc(var(--pu-chrome-h)*-1)!important}
+.pu-corre .pu-fixo.p2-nav{padding:0;background:#fff;z-index:58;transition:top .18s}.pu-corre.pu-sobe .pu-fixo.p2-nav{top:0}
+.pu-corre .pu-fixo .pu-faixa.p2-temas{padding:0 12px 8px;margin:0;gap:6px}
+.pu-corre .pu-faixa.p2-temas button{min-height:44px;max-width:74vw!important;border-radius:10px;font-size:.84rem}
+.pu-corre .pu-faixa.p2-temas button[aria-current=step] small,.pu-corre .pu-faixa.p2-temas button[aria-current=step] i{color:#fff}
+.pu-tema{margin:0 0 26px}
+.pu-tit{font-size:1.08rem;font-weight:800;line-height:1.3;color:var(--pu-cor);margin:0 0 10px;padding:0 0 9px;border-bottom:2px solid color-mix(in srgb,var(--pu-cor) 22%,#fff)}
+.pu-sec+.pu-sec{margin-top:30px;padding-top:22px;border-top:3px solid var(--pu-cor)}
+.pu-sec-fim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:0 0 8px;padding:12px 14px;border:1px solid var(--p2-li);border-radius:12px;background:var(--p2-bg);font-size:.88rem;color:var(--p2-mu)}.pu-sec-fim span{flex:1 1 220px}
+.pu-rodape.p2-dock{grid-template-columns:repeat(5,minmax(44px,1fr))!important}
+#p2-ib .p2-cx input{margin-bottom:8px}
+.p2-fora{display:none!important}.p2-filtra .p2-ord{display:flex!important;flex-direction:column}.p2-filtra .p2-abre[hidden]{display:flex!important}
+.p2-filtra .uvis-group-tools,.p2-filtra .gnav,.p2-filtra #icount{display:none!important}
+/* a busca nova substitui o campo de busca que alguns núcleos tinham na mesma aba */
+#p2-ib~#pu-aba #iq,#p2-ib~#pu-aba .inventory-search,#p2-ib~#pu-aba .bloco>label.campo:has(input[type=search]){display:none!important}
+@media print{.pu-fixo,.pu-sec-fim,#p2-ib{display:none!important}}
+@media(prefers-reduced-motion:reduce){.pu-corre .pu-chrome,.pu-corre .pu-fixo.p2-nav{transition:none}}
+.p2-aviso{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:620px;margin:0 auto;padding:10px 8px 10px 14px;border:1px solid #D9A93A;border-radius:12px;background:#FFF4D9;color:#5b3f05;font-size:.94rem;line-height:1.4;box-shadow:0 6px 20px #0f2a3933}.p2-aviso button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:1.4rem;cursor:pointer}

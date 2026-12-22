@@ -1,0 +1,53 @@
+/* ——— Painel do roteiro corrido, comum a todos: sumário, assistente, o que falta; e a busca por palavra do dia a dia ———
+   Só localiza textos que já existem; não redige nem inventa. H: o que cada roteiro informa —
+   varre() → [{k,t,temas:[{id,t,x,q:[{t,r,x,c}]}]}], atual() → {k,id,t}, vai(k,tema,pergunta), inventario() → [{id,g,t,c}],
+   saber() → [{t,d}], infracao(x) → html, avisos(), etapas(), sugestoes, nomes, nomeInf, notaInf, abre(refaz). */
+window.__p2Painel=function(H){'use strict';
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var esc2=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var limpa=function(s){return String(s||'').replace(/\s+/g,' ').trim()},varre=H.varre;
+/* ---------- painel: sumário · assistente · o que falta ---------- */
+var pn=null,aba='',volta=null;
+function fechaP(){if(!pn)return;pn.remove();pn=null;document.body.classList.remove('p2-painel');if(volta&&volta.isConnected)volta.focus({preventScroll:true})}
+function abreP(a){volta=pn?volta:document.activeElement;aba=a;if(!pn){pn=document.createElement('div');pn.id='p2-painel';pn.innerHTML='<div class="p2-fundo" data-p2="fechar"></div><section role="dialog" aria-modal="true" aria-label="Painel do roteiro"><header><div class="p2-abas"><button type="button" data-p2="sumario">'+H.nomes.charAt(0).toUpperCase()+H.nomes.slice(1)+'</button><button type="button" data-p2="assistente">Assistente</button><button type="button" data-p2="falta">O que falta</button></div><button type="button" class="p2-x" data-p2="fechar" aria-label="Fechar">×</button></header><div class="p2-corpo"></div></section>';document.body.appendChild(pn);document.body.classList.add('p2-painel')}
+ $$('.p2-abas button',pn).forEach(function(b){b.setAttribute('aria-current',b.dataset.p2===a?'page':'false')});var c=$('.p2-corpo',pn);c.scrollTop=0;if(a==='sumario')sumario(c);else if(a==='falta')falta(c);else assist(c)}
+function sumario(c){var v=varre(),aq=H.atual()||{},k=aq.k;c.innerHTML='<ol class="p2-sum">'+v.map(function(e,i){var n=0,r=0;e.temas.forEach(function(t){n+=t.q.length;r+=t.q.filter(function(q){return q.r}).length});
+  return '<li><details'+(e.k===k?' open':'')+'><summary><span class="p2-n">'+(i+1)+'</span><b>'+esc2(e.t)+'</b><em>'+(n?r+'/'+n:'dados')+'</em></summary><div>'+e.temas.map(function(t,j){var m=t.q.length,s=t.q.filter(function(q){return q.r}).length;return '<button type="button" data-p2-vai="'+esc2(e.k)+'" data-tema="'+esc2(t.id)+'"'+(e.k===k&&t.id===aq.id?' class="on"':'')+'>'+esc2(t.t)+'<em>'+(m?(s===m?'✓ ':'')+s+'/'+m:'')+'</em></button>'}).join('')+'</div></details></li>'}).join('')+'</ol>'
+  +'<div class="p2-atalhos"><button type="button" class="p2-b" data-p2="inicio">Tela com todas as '+H.nomes+'</button><button type="button" class="p2-b" data-p2="infracoes">'+H.nomeInf+'</button><button type="button" class="p2-b" data-p2="relatorio">Relatório</button></div>'}
+function pend(v){var l=[];v.forEach(function(e){e.temas.forEach(function(t){var q=t.q.filter(function(x){return !x.r});if(q.length)l.push({e:e,t:t,q:q})})});return l}
+function falta(c){var v=varre(),l=pend(v),a=H.avisos(),n=0,cont=0;v.forEach(function(e){e.temas.forEach(function(t){n+=t.q.length})});l.forEach(function(x){cont+=x.q.length});
+ c.innerHTML='<p class="p2-res"><b>'+cont+'</b> de '+n+' perguntas sem resposta. O roteiro não obriga a responder todas: a lista serve para conferir antes de sair do local.</p>'
+  +(a.length?'<section class="p2-g"><h3>Dados e conferência</h3><ul>'+a.map(function(x){return '<li>'+esc2(x)+'</li>'}).join('')+'</ul></section>':'')
+  +l.map(function(x){return '<details class="p2-fal"><summary><span><small>'+esc2(x.e.t)+'</small>'+esc2(x.t.t)+'</span><em>'+x.q.length+'</em></summary>'+x.q.map(function(q){return '<button type="button" data-p2-vai="'+esc2(x.e.k)+'" data-tema="'+esc2(x.t.id)+'" data-q="'+esc2(q.t)+'">'+esc2(q.t)+'</button>'}).join('')+'</details>'}).join('')}
+
+/* ---------- assistente: localiza textos que já existem; não redige nem inventa ---------- */
+var M=window.__p2Motor,DD=window.__p2Dados||{defs:[],dic:{}},IX=null,ult='';
+function indexa(){M.dicionario(DD.dic);var v=varre(),q=[];v.forEach(function(e){e.temas.forEach(function(t){q.push({e:e,t:t});t.q.forEach(function(x){q.push({e:e,t:t,q:x})})})});var iv=H.inventario(),sm=H.saber();
+ IX={q:q,iv:iv,sm:sm,d:DD.defs,iq:M.indice(q.map(function(x){return x.q?x.q.t+' '+x.q.t+' '+x.t.t+' '+x.q.x:(x.t.t+' '+x.t.t+' '+x.t.t+' ').repeat(2)+x.t.x})),ii:M.indice(iv.map(function(x){return x.t+' '+x.g+' '+x.c})),is:M.indice(sm.map(function(x){return x.t+' '+x.t+' '+x.d})),id:M.indice(DD.defs.map(function(x){return x.t+' '+x.t+' '+x.t+' '+x.d}))}}
+function assist(c){H.abre&&H.abre(function(){if(pn&&aba==='assistente'){indexa();busca()}});
+ indexa();c.innerHTML='<label class="p2-cx"><span>O que você quer encontrar?</span><input id="p2-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="ex.: geladeira, vencido, receita, veículo" value="'+esc2(ult)+'"></label><div id="p2-r"></div>';var i=$('#p2-q',c);i.addEventListener('input',function(){ult=i.value;clearTimeout(i.__t);i.__t=setTimeout(busca,120)});busca();i.focus()}
+var AC=null;function acento(s){if(!AC){AC={};var c={};H.saber().map(function(x){return x.t+' '+x.d}).concat(H.inventario().map(function(x){return x.t}),DD.defs.map(function(x){return x.t+' '+x.d}),H.etapas()).join(' ').toLowerCase().split(/[^a-zà-ú]+/).forEach(function(w){if(w.length>3){var k=M.lim(w);c[k]=c[k]||{};c[k][w]=(c[k][w]||0)+1}});Object.keys(c).forEach(function(k){AC[k]=Object.keys(c[k]).sort(function(a,b){return c[k][b]-c[k][a]})[0]})}return s.split(' ').map(function(w){return AC[w]||w}).join(', ')}
+function mais(l,n,f){return l.slice(0,n).map(f).join('')+(l.length>n?'<details class="p2-mais"><summary>Mais '+(l.length-n)+'</summary>'+l.slice(n).map(f).join('')+'</details>':'')}
+function busca(){var r=$('#p2-r');if(!r)return;var s=limpa(ult);if(s.length<2){var t=H.atual(),sug=H.sugestoes;
+  r.innerHTML='<p class="p2-res">Busca nas perguntas, orientações, “Para saber mais”, inventário e glossário deste aplicativo. Mostra o texto que já existe, com a fonte; não redige e não conclui.</p><div class="p2-sug">'+sug.map(function(x){return '<button type="button" data-p2-sug="'+x+'">'+x+'</button>'}).join('')+'</div>'+(t?'<p class="p2-res">Você está em: <b>'+esc2(t.t)+'</b>. <button type="button" class="p2-lk" data-p2-sug="'+esc2(t.t)+'">Buscar sobre este tema</button></p>':'');return}
+ var q=M.busca(IX.iq,s,14),i=M.busca(IX.ii,s,12),m=M.busca(IX.is,s,5),d=M.busca(IX.id,s,6),h='';
+ h+=tambem(q.ex);
+ if(q.lista.length)h+='<section class="p2-g"><h3>No roteiro</h3>'+mais(q.lista,4,function(z){var x=IX.q[z.i];if(!x.q)return '<article><small>'+esc2(x.e.t)+' › tema</small><p>'+esc2(x.t.t)+'</p><div class="p2-ac"><button type="button" class="p2-b pri" data-p2-vai="'+esc2(x.e.k)+'" data-tema="'+esc2(x.t.id)+'">Ir ao tema</button>'+(x.t.q.length?'<small>'+x.t.q.length+' pergunta'+(x.t.q.length>1?'s':'')+'</small>':'')+'</div></article>';return '<article><small>'+esc2(x.e.t)+' › '+esc2(x.t.t)+'</small><p>'+esc2(x.q.t)+'</p>'+(x.q.r?'<span class="p2-rs">Resposta: '+esc2(x.q.r)+'</span>':'')+'<div class="p2-ac"><button type="button" class="p2-b pri" data-p2-vai="'+esc2(x.e.k)+'" data-tema="'+esc2(x.t.id)+'" data-q="'+esc2(x.q.t)+'">Ir à pergunta</button>'+x.q.c+'</div></article>'})+'</section>';
+ if(m.lista.length)h+='<section class="p2-g"><h3>Para saber mais</h3>'+mais(m.lista,2,function(z){var x=IX.sm[z.i];return '<details class="p2-def"><summary>'+esc2(x.t)+'</summary><p>'+esc2(x.d)+'</p></details>'})+'</section>';
+ if(d.lista.length)h+='<section class="p2-g"><h3>Glossário das normas</h3>'+mais(d.lista,2,function(z){var x=IX.d[z.i];return '<details class="p2-def"><summary>'+esc2(x.t)+'</summary><p>'+esc2(x.d)+'</p><small>'+esc2(x.n)+(x.no?', '+esc2(x.no):'')+'</small></details>'})+'</section>';
+ if(i.lista.length)h+='<section class="p2-g"><h3>Inventário de infrações</h3>'+mais(i.lista,3,function(z){var x=IX.iv[z.i];return H.infracao(x)})+'<p class="p2-nota">'+H.notaInf+'</p></section>';
+ r.innerHTML=h||'<p class="p2-res">Nada encontrado para “'+esc2(s)+'” neste roteiro. Tente outra palavra ou use a Central de Consultas para registro, CNPJ ou produto.</p>';try{window.UvisUI&&UvisUI.normalize&&UvisUI.normalize()}catch(e){}}
+/* infrações por palavra do dia a dia: o que a busca por trecho encontra continua aparecendo; a isso se somam os itens achados
+   por palavra e sinônimo, do mais próximo para o mais distante */
+var IV=null;
+function achaInfracoes(q){if(!IV){M.dicionario(DD.dic);var l=H.inventario();IV={l:l,ix:M.indice(l.map(function(x){return x.t+' '+x.g+' '+x.c})),t:l.map(function(x){return ' '+M.lim(x.t+' '+x.c+' '+x.g)})}}
+ var b=M.busca(IV.ix,q,30),n=M.lim(q.trim()),pt={};b.lista.forEach(function(z){pt[z.i]=z.v});IV.t.forEach(function(t,i){for(var k=t.indexOf(n);k>=0&&n.length>1;k=t.indexOf(n,k+1)){if(!/[a-z0-9]/.test(t[k-1])){pt[i]=(pt[i]||0)+100;break}if(n.length>4&&!pt[i])pt[i]=.01}}); /* “rato” não é “contrato” */
+ return {ex:b.ex,l:Object.keys(pt).sort(function(a,b){return pt[b]-pt[a]}).map(function(i){return IV.l[i]})}}
+function tambem(ex){return ex.length?'<p class="p2-ex">'+ex.map(function(x){return '“'+esc2(x.termo)+'” também é procurado como: '+esc2(acento(x.tecnico))}).join(' · ')+'</p>':''}
+function noRoteiro(q){return '<button type="button" class="p2-b" data-p2-ajuda="'+esc2(q)+'">Buscar “'+esc2(q)+'” também no roteiro e no glossário</button>'}
+function negativas(v){var n=0;v.forEach(function(e){e.temas.forEach(function(t){t.q.forEach(function(q){if(/^não$/i.test(q.r)||/^não (cumpre|atende)/i.test(q.r))n++})})});return n}
+document.addEventListener('keydown',function(e){if(!pn)return;if(e.key==='Escape'&&!$('dialog[open]')){e.preventDefault();fechaP()}});
+/* abrir a lei pelo assistente: a caixa do app tem de ficar por cima */
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#p2-painel .med-ref,#p2-painel .cite,#p2-painel .uvis-cite,#p2-painel .rs-cit,#p2-painel [data-legal]');if(c)setTimeout(function(){if(pn&&!$('dialog[open]'))pn.classList.add('p2-atras');var ob=setInterval(function(){if(!pn||!$('dialog[open],.modal.on,.uvis-modal')){clearInterval(ob);if(pn)pn.classList.remove('p2-atras')}},400)},150)});
+return {abre:abreP,fecha:fechaP,aberto:function(){return pn?aba:''},busca:busca,termo:function(q){ult=q;var i=$('#p2-q');if(i)i.value=q},acha:achaInfracoes,tambem:tambem,noRoteiro:noRoteiro,mais:mais,negativas:negativas,pendencias:pend,esquece:function(){IV=null;IX=null}};
+};

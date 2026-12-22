@@ -20,7 +20,7 @@
  /* sem resposta dos arquivos da internet, o Tesseract fica esperando para sempre: avisa e desiste */
  function abreVelho(T,lang,op){return new Promise(function(ok,ko){var o={},k,fim=false,nao=function(){if(fim)return;fim=true;ko(Error('Não foi possível baixar o leitor pela internet. Verifique a conexão e tente de novo.'))};for(k in op||{})o[k]=op[k];o.errorHandler=nao;setTimeout(nao,90000);
    T.createWorker(lang,1,o).then(function(w){if(fim){w.terminate();return}fim=true;ok(w)},nao)})}
- function velho(img,lang,op,params,rop,saida){ponte.ultimo='internet';return antigo().then(function(T){return abreVelho(T,lang||'por',op).then(function(w){return (params?w.setParameters(params):Promise.resolve()).then(function(){return w.recognize(img,rop||{},saida||{text:true,blocks:true})}).then(function(r){w.terminate();return r},function(e){w.terminate();throw e})})})}
+ function velho(img,lang,op,params,rop,saida){ponte.ultimo='internet';if(img&&img.getContext&&!(img instanceof HTMLElement))img=img.toDataURL('image/png'); /* tela de uma página interna */return antigo().then(function(T){return abreVelho(T,lang||'por',op).then(function(w){return (params?w.setParameters(params):Promise.resolve()).then(function(){return w.recognize(img,rop||{},saida||{text:true,blocks:true})}).then(function(r){w.terminate();return r},function(e){w.terminate();throw e})})})}
  function reconhece(img,lang,op,params,rop,saida){if(falhou)return velho(img,lang,op,params,rop,saida);
   return le(img,op&&op.logger).catch(function(e){console.warn('Leitor do aparelho: '+(e&&e.message||e));falhou=true;setTimeout(function(){falhou=false},60000);return velho(img,lang,op,params,rop,saida)})}
  var ponte={ponte:true,recognize:function(img,lang,op){return reconhece(img,lang,op)},

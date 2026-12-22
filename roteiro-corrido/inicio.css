@@ -4,3 +4,4 @@
 #uvs-and summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1B3F73;cursor:pointer}#uvs-lei p{margin-bottom:6px}
 #uvs-busca-mais{display:grid;gap:6px}#uvs-busca-mais h3{margin:8px 0 0;font-size:.95rem;color:#1B3F73}#uvs-busca-mais p{margin:0;color:#566570;font-size:.88rem}#uvs-busca-mais button b,#uvs-busca-mais button span{display:block}#uvs-busca-mais button span{color:#33424d;font-size:.9rem;line-height:1.35}#uvs-busca-mais .uvs-ex2{padding:8px 12px;border-radius:10px;background:#FFF4D9;color:#5b3f05}
 #uvs-busca{margin-top:22px}
+#uvs-busca-mais .uvs-mais summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:#1D4E9E;cursor:pointer}#uvs-busca-mais .uvs-mais button{margin-bottom:6px;width:100%}

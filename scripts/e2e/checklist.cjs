@@ -49,7 +49,7 @@ const ok=(c,m)=>{if(c)console.log('ok  '+m);else T.falha(m)};
  ok(['cd_reg','cd_infra','cd_ativ','cd_registro','itin_reg','mp_doc','agua_pureza','atm'].every(k=>s.r[k]==='na'),'perfil “Não”: Central, itinerante, metodologia própria, água e antimicrobianos como Não se aplica');
  ok(!s.r.apoio_contrato,'perfil “Sim” (apoio): verificação em aberto');
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:'relacoes',item:'cd'}));await p.waitForTimeout(300);
- ok(await f.evaluate(()=>/Central de Distribuição/.test(document.querySelector('.rs-na-item')?.textContent||'')),'item Central de Distribuição com aviso de Não se aplica');
+ ok(await f.evaluate(()=>/Central de Distribuição/.test(document.querySelector('.pu-tema[data-pu-tema="relacoes|cd"] .rs-na-item')?.textContent||'')),'item Central de Distribuição com aviso de Não se aplica');
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:'relacoes',item:'apoio'}));await p.waitForTimeout(300);
  await f.click('[data-rs-r="apoio_avaliacao|c"]');await p.waitForTimeout(200);
  const rel3=await T.texto(f,'eac-tipo3');

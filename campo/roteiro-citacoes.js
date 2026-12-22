@@ -22,7 +22,7 @@
  function filtra(){
   if(!noRoteiro()) return;
   var grupos = [], botoes = [];
-  document.querySelectorAll('#pu-conteudo button.uvis-cite, #pu-conteudo button.rs-cit').forEach(function(b){
+  document.querySelectorAll('.pu-main .pu-conteudo button.uvis-cite, .pu-main .pu-conteudo button.rs-cit').forEach(function(b){
    if(b.closest('.rs-previa,.uvs-previa')) return;
    var g = b.closest('.pu-q') || b.parentElement, i = grupos.indexOf(g);
    if(i < 0){ grupos.push(g); botoes.push([b]); } else botoes[i].push(b);

@@ -56,6 +56,7 @@
  function laco(){quadro=0;if(!alvo)return;corrige();if(alvo)quadro=requestAnimationFrame(laco)}
  function solta(){alvo=null;if(obs){obs.disconnect();obs=null}}
  document.addEventListener('focusin',function(ev){var t=ev.target;if(t&&t.tagName==='SELECT'&&!t.closest('#uvs-docs,dialog,[role=dialog]')){sel=foto(t);}},true);
+ document.addEventListener('uvis-padrao:vai',solta);                    /* o roteiro está mudando de item: não segura a tela */
  document.addEventListener('click',marca,true);
  document.addEventListener('change',marca,true);
  document.addEventListener('input',marca,true);
