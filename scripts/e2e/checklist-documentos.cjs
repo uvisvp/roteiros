@@ -51,7 +51,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR
   try { valido = execFileSync('python3', ['-c', 'import zipfile,sys,xml.dom.minidom as m;z=zipfile.ZipFile(sys.argv[1]);[m.parseString(z.read(n)) for n in z.namelist() if n.endswith((".xml",".rels"))];print(len([n for n in z.namelist() if n.startswith("word/media/")]))', arq]).toString().trim(); } catch (e) { valido = 'erro ' + e.message; }
   ok(valido === '1', 'Word: pacote e XML válidos, com a foto embutida (' + valido + ')');
   let txt = '';
-  try { txt = execFileSync('pandoc', ['-t', 'plain', arq]).toString(); } catch (e) { txt = ''; }
+  try { txt = execFileSync('pandoc', ['-t', 'plain', arq]).toString(); } catch (e) { ok(false, 'Word: leitura com o pandoc (' + e.message + ')'); }
   ok(/CHECKLIST DE DOCUMENTOS/.test(txt) && /Documentos apresentados \(1\)/.test(txt) && /Documentos pendentes \(1\)/.test(txt) && /Licença nº 123/.test(txt) && /Fundamento: RDC Anvisa nº 197\/2017, art\. 4º/.test(txt), 'Word: apresentados, pendentes com fundamento e observação');
   ok(/Não\s+constitui\s+análise\s+do\s+conteúdo/.test(txt), 'Word: aviso de que não é análise nem capitulação');
   fs.rmSync(tmp, {recursive: true, force: true});
