@@ -5,6 +5,11 @@ const D=__dirname,ROOT=path.join(D,'..','..');
 const PASSOS=[
  ['funções comuns (salvas, apagar, retorno)',['funcoes.cjs']],
  ['casca: busca de roteiros, rascunho no cartão e Nova inspeção, foco e diálogos acessíveis; cartões inteiros no celular',['campo-uso.cjs']],
+ ['roteiro corrido (Drogaria): rolagem por todas as etapas, tela parada, dependências, limpar e busca nas Infrações',['roteiro-corrido.cjs','drogaria']],
+ ['roteiro corrido (Atacadista): rolagem por todas as etapas, tela parada, dependências, limpar e busca nas Não conformidades',['roteiro-corrido.cjs','distribuidoras-transportadoras']],
+ ['página inicial: busca por pergunta, CNPJ e produto; Em andamento e Continuar no ponto em que parou',['inicio-busca.cjs']],
+ ['índice da busca da página inicial em dia com os roteiros',['../roteiro-corrido-indice.cjs','--confere']],
+ ['leitor de documentos no aparelho: baixa uma vez, lê e continua sem internet',['leitor.cjs']],
  ['Drogaria: guarda de medicamentos (RDC 44/2009, art. 76), destinação (RDC 768/2022) e uso leigo/atacado (RDC 16/2014)',['drogaria-guarda-destinacao.cjs']],
  ['aba Infrações: baixar as selecionadas e rascunho do auto, com dispositivos sem repetir (todos os motores); Drogaria: controlados por tipo de receituário e rastreabilidade',['infracoes-saida.cjs']],
  ['base comprimida: casca e roteiros leem .json.gz quando o .json não está publicado',['base-gz.cjs']],

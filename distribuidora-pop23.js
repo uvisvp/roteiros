@@ -179,8 +179,10 @@
  peerView=function(){const n=alertas().length;return peerOrig().replace(/<details style="margin-top:12px"><summary><b>Alerta rápido[\s\S]*?<\/details>/,`<div class="note" style="margin-top:12px"><b>Alerta rápido:</b> ${n?n+' registro(s)':'nenhum registro'} — preparado na aba “Fluxo SNVS · POP 23”. <button type="button" class="btn" data-a23-painel>Abrir painel de alerta rápido</button></div>`)};
 
  /* decora as telas de item */
- function decora(){
-  const tela=document.querySelector('.dist-section-screen');if(!tela)return;
+ /* roteiro corrido (roteiro-corrido/camada.js): há vários itens na tela; decora cada um */
+ function decora(){window.__p2?__p2.cada(decora1):decora1()}
+ function decora1(){
+  const tela=window.__p2?__p2.tela('.dist-section-screen'):document.querySelector('.dist-section-screen');if(!tela)return;
   const bloco=tela.querySelector('[data-chk]'),sid=bloco&&bloco.getAttribute('data-chk');if(!sid)return;
   const body=tela.querySelector('.sectionbody');if(!body)return;
   if(!body.querySelector('.a23-orient')){const d=document.createElement('div');d.className='a23-orient';d.innerHTML=(SEC_DESVIO.includes(sid)?caixa23():'')+caixa32(sid);const ref=body.querySelector('.sm-box:not(.a23-box)');ref?ref.after(d):body.prepend(d)}

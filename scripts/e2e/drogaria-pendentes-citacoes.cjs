@@ -6,20 +6,21 @@ const T=require('./lib.cjs');
 const ok=(c,m)=>{if(c)console.log('ok  '+m);else T.falha(m)};
 (async()=>{const b=await T.navegador();try{
  const {p,f,erros}=await T.abre('Medicamentos','drogaria','Drogaria','',{browser:b});
- const cartao=async n=>{await f.evaluate(()=>DrogariaAPI.changeView('roteiro',0));await p.waitForTimeout(250);await f.evaluate(n=>document.querySelector('.ui-card-grid [data-card="'+n+'"]').click(),n);await p.waitForTimeout(500)};
- const itens=()=>f.evaluate(()=>[...new Set([...document.querySelectorAll('#content [data-drg-item]')].map(x=>x.dataset.drgItem).filter(Boolean))]);
- const item=async id=>{await f.evaluate(id=>[...document.querySelectorAll('#content [data-drg-item]')].find(x=>x.dataset.drgItem===id).click(),id);await p.waitForTimeout(500)};
+ /* cada tema da etapa, no roteiro corrido; as contagens valem dentro do tema */
+ let etapa=0,raiz='#content';const cartao=async n=>{etapa=n;raiz='#content .p2-bloco[data-p2-k="'+n+'"]';await T.folha(f,p,n)};
+ const itens=()=>f.evaluate(k=>__p2.varre().find(e=>e.k===k).temas.map(t=>t.id),etapa);
+ const item=async id=>{await f.evaluate(([k,id])=>__p2.vai(k,id),[etapa,id]);await p.waitForTimeout(500);raiz='#content .p2-tema[data-p2-tema="'+id+'"]'};
  const acesas=()=>f.evaluate(()=>document.querySelectorAll('.cmp-pbtn.on').length);
  await cartao(2);let repetidas=[],testados=0;
  for(const id of await itens()){await item(id);
   repetidas.push(...await f.evaluate(()=>{const m={};document.querySelectorAll('.cmp-pbtn').forEach(x=>(m[x.dataset.k]=(m[x.dataset.k]||0)+1));return Object.keys(m).filter(k=>m[k]>1||/drgRot/.test(k))}));
   if(testados<2&&await f.evaluate(()=>document.querySelectorAll('.cmp-pbtn').length>1)){testados++;
-   await f.evaluate(()=>document.querySelector('.cmp-pbtn').click());await p.waitForTimeout(250);ok(await acesas()===1,'pendente: só a pergunta tocada ('+id+')');
+   await f.evaluate(R=>document.querySelector(R+' .cmp-pbtn').click(),raiz);await p.waitForTimeout(250);ok(await acesas()===1,'pendente: só a pergunta tocada ('+id+')');
    await f.evaluate(()=>document.querySelector('.cmp-pbtn.on').click());await p.waitForTimeout(250);ok(await acesas()===0,'pendente: tocar de novo retira ('+id+')')}}
- ok(testados===2&&!repetidas.length,'pendente: nenhuma chave repetida na Área Física '+repetidas.join(' '));
+ ok(testados===2&&!repetidas.length,'pendente: nenhuma chave repetida em todas as etapas '+repetidas.join(' '));
  /* Controlados */
  await cartao(4);let uf=0,mapas=0,est=0;
- for(const id of await itens()){await item(id);const r=await f.evaluate(()=>{const t=document.querySelector('#content').innerText;return [(t.match(/oriundas de outra unidade federativa\?/g)||[]).length,document.querySelectorAll('#content [data-fb-doc="controlados_complementos|comprovante_mapas_balancos"]').length,(t.match(/O estoque físico amostrado corresponde/g)||[]).length]});
+ for(const id of await itens()){await item(id);const r=await f.evaluate(R=>{const c=document.querySelector(R),t=c.innerText;return [(t.match(/oriundas de outra unidade federativa\?/g)||[]).length,c.querySelectorAll('[data-fb-doc="controlados_complementos|comprovante_mapas_balancos"]').length,(t.match(/O estoque físico amostrado corresponde/g)||[]).length]},raiz);
   uf+=r[0];mapas+=r[1];est+=r[2];
   if(r[0]){await f.evaluate(()=>document.querySelector('[data-fb-answer="controlados_complementos|outra_uf|sim"]').click());await p.waitForTimeout(500);
    ok(await f.evaluate(()=>DrogariaAPI.getState().meta.drogaria_secoes.controlados_complementos.answers.outra_uf==='sim'&&/RDC 873\/2024/.test(document.querySelector('#content').innerText)),'controlados: a resposta sobre receitas de outra UF é gravada e a orientação aparece')}}

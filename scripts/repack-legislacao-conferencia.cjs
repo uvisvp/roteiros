@@ -16,7 +16,7 @@ const fs = require('node:fs'), path = require('node:path');
 const {unpack} = require('./integrated-html.cjs');
 const {CORRECOES, aplica} = require('./banco/correcoes.cjs');
 const file = path.join(__dirname, '..', 'index.html');
-let {html, lz} = unpack(file);
+let {html, lz, lzInterno} = unpack(file);
 const conta = {};
 
 function bloco(id, fn) {
@@ -54,9 +54,9 @@ bloco('app--servicos-alimentacao-roteiro', src => {
   const tag = '<script type="text/plain" id="banco--local-food">', i = src.indexOf(tag);
   if (i < 0 || src.indexOf(tag, i + 1) >= 0) throw Error('alimentação: banco--local-food não localizado de forma única');
   const j = i + tag.length, e = src.indexOf('</script>', j), enc = src.slice(j, e);
-  const B = JSON.parse(lz.decompressFromBase64(enc.trim())); conta.alimentos = aplica(B, true);
+  const B = JSON.parse(lzInterno.decompressFromBase64(enc.trim())); conta.alimentos = aplica(B, true);
   if (!conta.alimentos) return src;
-  const txt = JSON.stringify(B), novo = lz.compressToBase64(txt); if (lz.decompressFromBase64(novo) !== txt) throw Error('alimentação: round-trip do banco');
+  const txt = JSON.stringify(B), novo = lzInterno.compressToBase64(txt); if (lzInterno.decompressFromBase64(novo) !== txt) throw Error('alimentação: round-trip do banco');
   return src.slice(0, j) + novo + src.slice(e);
 });
 

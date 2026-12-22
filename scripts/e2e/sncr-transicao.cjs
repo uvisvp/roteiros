@@ -22,8 +22,7 @@ const ITENS=['eletronico_numeracao','eletronico_registro','eletronico_guarda','e
     /* na tela */
     await f.evaluate(()=>{const s=DrogariaAPI.getState();s.meta.data='2026-12-22';s.answers.rx_sample='sim';s.answers.rx_all='nao';s.fields.rx_formats=['eletronico'];DrogariaAPI.setState(s)});
     await p.waitForTimeout(500);
-    const abre=t=>f.evaluate(t=>[...document.querySelectorAll('button')].find(x=>x.textContent.includes(t)&&/Abrir/.test(x.textContent)).click(),t);
-    await f.evaluate(()=>DrogariaAPI.changeView('roteiro',4));await p.waitForTimeout(500);await abre('Dispensa');await p.waitForTimeout(600);
+    await T.tema(f,p,4,'^Dispensação');
     await f.evaluate(()=>{const g=document.querySelector('[data-question="eletronico_registro"]').closest('details');if(g){g.open=true;g.dispatchEvent(new Event('toggle'))}});await p.waitForTimeout(200);
     /* só o que está à vista, com a orientação ainda recolhida */
     const visto=await f.evaluate(ids=>ids.map(i=>[...document.querySelectorAll('[data-question="'+i+'"] small')].filter(e=>e.offsetParent).map(e=>e.textContent).join(' ')),ITENS.slice(0,2));

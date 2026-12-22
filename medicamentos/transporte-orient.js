@@ -7,8 +7,9 @@
   'use strict';
   var O = window.__ORIENT_TRANSP || {};
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
-  function poe(){
-    var chip = document.querySelector('[data-dist-section][aria-current="step"]'), tela = document.querySelector('.dist-section-screen');
+  function poe(){ window.__p2 ? __p2.cada(poe1) : poe1(); }
+  function poe1(){
+    var chip = window.__p2 ? __p2.chip() : document.querySelector('[data-dist-section][aria-current="step"]'), tela = window.__p2 ? __p2.tela('.dist-section-screen') : document.querySelector('.dist-section-screen');
     if(!chip || !tela) return;
     var id = chip.dataset.distSection, l = O[id], corpo = tela.querySelector('.sectionbody') || tela;
     /* só a caixa desta seção: a orientação da transportadora (atacadista-ajustes.js)

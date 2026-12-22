@@ -1,6 +1,6 @@
 {
-  "versao": "20261222-3",
+  "versao": "20261222-4",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Drogaria: marcar uma pergunta como pendente não marca mais as outras. Em Controlados, voltam a pergunta sobre receitas de outra unidade federativa e o botão de ler mapas e balanços. As citações dos incisos do art. 86 da RDC 44/2009 abrem o texto. “Não” nas perguntas dos arts. 43 a 45 da RDC 44/2009 sai como irregularidade no relatório, e não mais como enquadramento pendente."
+  "notas": "Drogaria e Atacadista de medicamentos: o roteiro passa a rolar sem interrupção por todos os itens e seções, com barra de temas no alto. Assistente e busca por termos do dia a dia, também na aba Infrações (Não conformidades, no Atacadista). Página inicial: busca por pergunta, CNPJ ou produto e inspeções em andamento, com “Continuar” no ponto em que parou. Leitor de documentos no próprio aparelho: baixado uma vez (6,5 MB), funciona sem internet. Aplicativo com cerca de um terço do tamanho anterior."
 }
