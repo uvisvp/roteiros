@@ -1,0 +1,10 @@
+'use strict';
+const assert = require('node:assert'), {artigosCitados, chave, citacoes} = require('./citacoes-da-norma.cjs');
+const a = (t, n) => artigosCitados(t, chave(n));
+assert.deepEqual(a('RDC nº 44/2009, art. 76 e RDC 22/2014, art. 10', 'RDC 44-2009'), ['76']);
+assert.deepEqual(a('Lei Municipal nº 13.725/2004, arts. 50 e 90', 'Lei Municipal SP 13725-2004'), ['50', '90']);
+assert.deepEqual(a('["rdc-197-2017::artigo::4","rdc-anvisa-1002-2025:a8"]', 'RDC 1002-2025'), ['8']);
+assert.equal(a('RDC 144/2009, art. 7', 'RDC 44-2009'), null);
+const r = citacoes(['RDC 44-2009'])['RDC 44-2009'].find(x => x.roteiro === 'drogaria');
+assert(r && r.artigos.length > 10, 'drogaria deve citar vários artigos da RDC 44/2009');
+console.log('citacoes-da-norma: OK (drogaria cita ' + r.artigos.length + ' artigos da RDC 44/2009)');

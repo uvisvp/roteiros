@@ -1,0 +1,45 @@
+name: Suíte de ponta a ponta
+
+# Abre o app num navegador real e percorre todos os roteiros, em seis partes ao mesmo tempo.
+# A verificação “suíte” é exigida para entrar na main, que é o que o GitHub Pages publica.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: suite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parte:
+    name: parte ${{ matrix.parte }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar o navegador e o leitor de Word
+        run: |
+          npm install --global playwright@1.63.0
+          playwright install --with-deps chromium
+          sudo apt-get install -y pandoc
+      - name: Percorrer os roteiros
+        run: node scripts/e2e/todos.cjs --parte ${{ matrix.parte }}/6 --juntos 3
+
+  suite:
+    name: suíte
+    needs: parte
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Todas as partes precisam passar
+        run: test "${{ needs.parte.result }}" = "success"

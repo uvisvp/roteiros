@@ -7,7 +7,12 @@ const fs = require('node:fs'), path = require('node:path');
 const root = path.join(__dirname, '..');
 const file = path.join(root, 'index.html');
 let html = fs.readFileSync(file, 'utf8');
-const src = fs.readFileSync(path.join(root, 'inspecoes-salvas.js'), 'utf8').replace(/<\/(script)/gi, '<\\/$1');
+let src = fs.readFileSync(path.join(root, 'inspecoes-salvas.js'), 'utf8').replace(/<\/(script)/gi, '<\\/$1');
+/* A lista de roteiros (CFG) do app é completada pelos repacks de cada núcleo (academia, estética, EAC…).
+   Trocar pela da fonte, que só tem os primeiros, tiraria o botão Salvas dos demais: fica a do app. */
+const lista = /\n var CFG=\{\n[\s\S]*?\n \};/, atual = (html.match(/<script id="inspecoes-salvas">[\s\S]*?<\/script>/) || [''])[0].match(lista);
+if (!lista.test(src)) throw Error('lista de roteiros não localizada em inspecoes-salvas.js');
+if (atual) src = src.replace(lista, () => atual[0]);
 const tag = '<script id="inspecoes-salvas">\n' + src + '\n</script>';
 const re = /<script id="inspecoes-salvas">[\s\S]*?<\/script>/;
 if (re.test(html)) html = html.replace(re, () => tag);

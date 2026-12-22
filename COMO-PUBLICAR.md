@@ -1,6 +1,8 @@
 # Publicar o aplicativo
 
-Versão 20261209-2, publicada no GitHub Pages (branch main).
+Versão 20261222-1, publicada no GitHub Pages (branch main).
+
+Para publicar uma mudança: abra um pull request para a `main`. O GitHub roda “Validar módulos JavaScript” e a “Suíte de ponta a ponta” (todos os roteiros, num navegador real). Com as duas verificações aprovadas, faça o merge: o Pages publica o que está na `main`.
 
 Na primeira publicação, mantenha `index.html`, `manifest.webmanifest`, `sw.js`, `versao.json` e os cinco arquivos PNG na mesma raiz. Para atualização de código, normalmente basta substituir `index.html`, `sw.js` e `versao.json`; envie também a documentação somente quando ela mudar.
 

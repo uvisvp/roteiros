@@ -1,6 +1,6 @@
 {
-  "versao": "20261209-2",
+  "versao": "20261222-1",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Drogaria: duas perguntas na seção 5 sobre a guarda de medicamentos para aplicação posterior — sobra de multidose entregue ao usuário e nada guardado com embalagem primária violada (RDC 44/2009, art. 76) — com infrações próprias. Pergunta da “embalagem hospitalar” trocada por “Os medicamentos e produtos para saúde vendidos a leigo são de venda permitida à drogaria?” (destinação da RDC 768/2022, que revogou a RDC 71/2009, e uso leigo da RDC 16/2014); infrações novas: medicamento de destinação a estabelecimentos de saúde, de uso restrito ou governamental na drogaria; produto para saúde de uso profissional vendido a pessoa física; venda a pessoa jurídica ou a profissional (comércio atacadista) sem AFE de distribuição. Conferência de estoque de controlados: a pergunta passa a citar o art. 15 da RDC 22/2014 (antes art. 10) e a tratar de quantidade e lote; nova infração de lote divergente entre o estoque físico e o escriturado."
+  "notas": "Cópia da inspeção: ao gerar o Word do relatório, o app oferece exportar a inspeção em andamento, com respostas e fotos, para um arquivo que pode ser aberto em outro aparelho (Salvas › Importar). Vale para todos os roteiros que têm o botão Salvas. O arquivo fica com você: nada é enviado. O app também passa a ler a base de consultas em formato comprimido, preparação para reduzir o tamanho da base."
 }
