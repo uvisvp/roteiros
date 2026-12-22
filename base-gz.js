@@ -1,7 +1,8 @@
 /* Bases comprimidas: lê base-vigilancia/dados/X.json ou, se só houver a versão
    comprimida, X.json.gz. Entra na casca e em todos os roteiros, antes dos demais
    scripts, e vale para todo fetch: nenhum módulo precisa saber o formato.
-   Só age no endereço publicado da base e só depois de um 404 do .json. Lembra o
+   Só age no endereço publicado da base e só depois de um 404 do .json (ou do 503
+   que o sw.js devolve sem internet: a cópia guardada pode ser a comprimida). Lembra o
    que encontrou por pasta, para não repetir o 404 a cada consulta. Navegador sem
    DecompressionStream (anterior a 2023) segue como antes: 404 e espelho do módulo. */
 (function(){
@@ -22,6 +23,6 @@
   function plano(){return nativo.apply(eu,args)}
   function comprimido(){return nativo.call(eu,gz,opGz)}
   if(pastas[pasta])return comprimido().then(function(r){return r.ok?descomprime(r):plano()});
-  return plano().then(function(r){if(r.status!==404)return r;
+  return plano().then(function(r){if(r.status!==404&&r.status!==503)return r;
    return comprimido().then(function(z){if(!z.ok)return r;pastas[pasta]=true;return descomprime(z)},function(e){if(e&&e.name==='AbortError')throw e;return r})})};
 })();

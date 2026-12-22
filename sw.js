@@ -121,7 +121,7 @@ self.addEventListener('message', event => {
 });
 
 function semCache(path) {
-  return /\/versao\.json$/.test(path) || /\/dados\/manifest\.json$/.test(path);
+  return /\/versao\.json$/.test(path) || /\/dados\/manifest\.json(\.gz)?$/.test(path);
 }
 function ehHTMLPrincipal(url, req) {
   return req.mode === 'navigate' || /\/index\.html$/.test(url.pathname) || /\/roteiros\/$/.test(url.pathname);
@@ -144,6 +144,8 @@ self.addEventListener('fetch', event => {
       const guardado = await cache.match(req);
       const rede = fetch(req).then(r => {
         if (r && r.ok) cache.put(req, r.clone());
+        /* saiu do ar (ex.: a base passou a publicar só .json.gz): a cópia antiga não pode valer para sempre */
+        else if (r && r.status === 404) return cache.delete(req).then(() => r);
         return r;
       }).catch(() => null);
       return guardado || await rede || new Response('{}', {status:503,headers:{'Content-Type':'application/json'}});

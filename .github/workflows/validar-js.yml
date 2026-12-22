@@ -37,6 +37,7 @@ jobs:
           node scripts/test-legis-v12-reference-utils.cjs
           node scripts/test-pwa-update.cjs
           node scripts/test-citacoes-da-norma.cjs
+          node scripts/test-base-gz.cjs
       - name: Blocos protegidos do PWA (banco normativo e citações)
         shell: bash
         run: |
