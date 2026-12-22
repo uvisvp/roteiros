@@ -45,9 +45,14 @@ if(D){
  card=function(){var k=Number(active);if(SEMTEMA.indexOf(k)>=0)return X.original();
   return X.descritores().map(function(x){return '<section class="panel drg-item-screen p2-tema" data-p2-tema="'+esc2(x.id)+'" data-p2-tit="'+esc2(semN(x.title))+'" data-p2-chip="'+esc2(x.title)+'"><div class="p2-h" role="heading" aria-level="2">'+esc2(semN(x.title))+'</div>'+X.preparar(x.html)+'</section>'}).join('')}
 }else{
- var rvAnt=roteiroView;roteiroView=function(){var k=Number(state.activeCard||0);if(!(k>=1&&k<=8))return rvAnt.apply(this,arguments);
+ /* a tela de abertura da etapa pode trazer quadros próprios (ex.: enquadramento da importação, etapa 8), postos por funções que
+    embrulham roteiroView depois desta: a folha fica sempre por fora delas e leva os quadros para antes do primeiro item */
+ var rv0=roteiroView,porFora=rv0,dentro=false,folhaV=function(){var k=Number(state.activeCard||0);if(dentro)return rv0.apply(this,arguments);if(!(k>=1&&k<=8))return porFora===folhaV?rv0.apply(this,arguments):abertura();
   if(state.activeSection){querTema=state.activeSection;state.activeSection=null}
-  return X.itens(k).map(function(x){return (k===1?X.primeiro:X.normal)(x).replace('<div class="section dist-section-screen">','<div class="section dist-section-screen p2-tema" data-p2-tema="'+esc2(x.id)+'" data-p2-tit="'+esc2(semN(x.title))+'">')}).join('')}
+  return quadrosDe()+X.itens(k).map(function(x){return (k===1?X.primeiro:X.normal)(x).replace('<div class="section dist-section-screen">','<div class="section dist-section-screen p2-tema" data-p2-tema="'+esc2(x.id)+'" data-p2-tit="'+esc2(semN(x.title))+'">')}).join('')};
+ var abertura=function(){var antes=dentro;dentro=true;try{return porFora()}finally{dentro=antes}};
+ var quadrosDe=function(){var t=document.createElement('template');t.innerHTML=abertura();return [].filter.call(t.content.children,function(e){return !e.classList.contains('dist-card-head')&&!e.classList.contains('dist-section-screen')&&!e.querySelector('.dist-subitem-menu')}).map(function(e){e.classList.add('p2-quadro');return e.outerHTML}).join('')};
+ var garante=function(){if(roteiroView!==folhaV){porFora=roteiroView;roteiroView=folhaV}};garante()
 }
 /* temas da etapa aberta: um por item; nas três seções da Drogaria que já eram corridas, pelos títulos */
 function temasEm(raiz){var l=$$('.p2-tema',raiz);if(l.length)return l.map(function(e){return {id:e.dataset.p2Tema,t:e.dataset.p2Tit,el:e}});
@@ -153,7 +158,7 @@ function foco(k){if(!k||A.atual()===k||A.tela()!=='etapa')return;if(D){active=k;
 function comFoco(k,fn){var a=A.atual();if(D)active=k;else state.activeCard=k;try{return fn()}finally{if(D)active=a;else state.activeCard=a}}
 /* o que está recolhido ou aberto não conta como mudança */
 function semAberto(h){return h.replace(/ open(?:="")?(?=[ >])/g,'')}
-function assina(k){return comFoco(k,function(){return D?[['',semAberto(card())]]:X.itens(k).map(function(x){return [x.id,semAberto((k===1?X.primeiro:X.normal)(x))]})})}
+function assina(k){if(!D)garante();return comFoco(k,function(){return D?[['',semAberto(card())]]:[['',quadrosDe()]].concat(X.itens(k).map(function(x){return [x.id,semAberto((k===1?X.primeiro:X.normal)(x))]}))})}
 /* o app desenha a etapa k no palco; devolve o bloco pronto ou null se ele abriu outra tela */
 function desenha(k,fn){var real=raiz(),p=real.cloneNode(false),ant=A.atual(),b=null;real.id=CID+'-folha';p.classList.add('p2-palco');real.parentNode.insertBefore(p,real);
  if(D)active=k;else state.activeCard=k;montando++;
@@ -208,7 +213,7 @@ var ultimoTema=null;
 
 /* ---------- depois de cada desenho do app ---------- */
 function depois(){if(!raiz())return;if(A.tela()==='etapa'){pintaBlocos();complementos()}else temas=[];pintaNav();cab();marca(true);dock();fecha()}
-function comFolha(orig){base=orig;return function(){var s=this,a=arguments;if(montando)return orig.apply(s,a);var r;
+function comFolha(orig){base=orig;return function(){var s=this,a=arguments;if(!D)garante();if(montando)return orig.apply(s,a);var r;
  if(A.tela()!=='etapa'){solta();r=orig.apply(s,a);depois();return r}
  var k=A.atual(),ja=inicioDe(k),b=null;
  if(!D&&state.activeSection){querTema=state.activeSection;querK=k;state.activeSection=null}

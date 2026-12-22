@@ -155,39 +155,44 @@ const T=require('./lib.cjs');
   const r=await f.evaluate(()=>{state=blank();save();return {on:xhOn(),tela:distTela1View(),conc:xhConclusao()}});
   if(r.on||/Formulário XIV\.H — atividades/.test(r.tela)||r.conc)T.falha('card comum: não deveria mostrar o Formulário XIV.H');
   await p.close()}
- /* etapa 8 no celular: todos os itens abrem, a seta → percorre até o Anexo II e os chips cabem na tela */
+ /* etapa 8 no celular: todos os itens abrem, a seta → percorre até o fechamento, de onde se vai ao Anexo II, e os chips cabem na tela */
  {const {p,f,erros}=await T.abre('Medicamentos','distribuidoras-transportadoras','Atacadista — licença inicial (Formulário XIV.H)','trilha=xivh',{browser:b,viewport:{width:390,height:844}});
   await f.evaluate(()=>{const x=xh();x.ativ=['dist','imp','arm','frac'];x.classes=['01','02','03','15','20'];x.cat=['145','006','244','003'];x.inicial='Sim';state.meta.flags=(state.meta.flags||[]).concat('termolabeis','ifa');xhSync();save();state.itab='roteiro';state.activeCard=8;state.activeSection=null;renderITab()});
-  await p.waitForTimeout(500);
-  const ids=await f.evaluate(()=>[...document.querySelectorAll('.dist-subitem-menu [data-dist-section]')].map(x=>x.dataset.distSection));
-  if(ids.length<20)T.falha('etapa 8: itens no menu: '+ids.length);
+  await T.folha(f,p,8);
+  const ids=await f.evaluate(()=>[...document.querySelectorAll('.p2-bloco[data-p2-k="8"] .p2-tema')].map(x=>x.dataset.p2Tema)),esp=await f.evaluate(()=>DIST_CARDS[7][1].slice());
+  if(ids.length<20||ids.join()!==esp.join())T.falha('etapa 8: itens na folha: '+ids.length+' de '+esp.length);
   const cab=await f.evaluate(()=>(document.querySelector('header')||{}).textContent||'');if(!/Atacadista — licença inicial/.test(cab)||/Atacadista de medicamentos/.test(cab))T.falha('cabeçalho do card da licença inicial: '+cab.replace(/\s+/g,' ').slice(0,120));
   const vazios=[];
-  for(const id of ids){await f.evaluate(id=>document.querySelector('.dist-subitem-menu [data-dist-section="'+id+'"]').click(),id);await p.waitForTimeout(120);
-   const n=await f.evaluate(()=>document.querySelectorAll('#inspectionContent .dist-section-screen .q').length);if(!n)vazios.push(id);
-   await f.evaluate(()=>{state.activeSection=null;renderITab()});await p.waitForTimeout(60)}
+  for(const id of ids){const n=await f.evaluate(id=>[...document.querySelectorAll('.p2-bloco[data-p2-k="8"] .p2-tema[data-p2-tema="'+id+'"] .q')].filter(q=>q.offsetParent).length,id);if(!n)vazios.push(id)}
   if(vazios.length)T.falha('etapa 8: itens que não abrem: '+vazios.join(', '));
-  const seq=[];for(let i=0;i<ids.length+3;i++){await f.evaluate(()=>byId('dockNext').click());await p.waitForTimeout(100);const r=await f.evaluate(()=>state.itab+'|'+state.activeSection);seq.push(r);if(/^anexo2/.test(r))break}
-  if(!/^anexo2/.test(seq[seq.length-1])||new Set(seq).size!==seq.length)T.falha('etapa 8: seta → travou: '+seq.slice(-3).join(' > '));
-  const larg=await f.evaluate(()=>{state.itab='roteiro';state.activeSection='xh-frio';renderITab();const vw=document.documentElement.clientWidth,on=document.querySelector('.dist-chips button.on'),nav=document.querySelector('.dist-nav-b');return {vw,on:on?Math.round(on.getBoundingClientRect().width):0,h:nav?Math.round(nav.getBoundingClientRect().height):0,sw:document.documentElement.scrollWidth}});
-  if(!larg.on||larg.on>larg.vw*0.75||larg.sw>larg.vw||larg.h<40)T.falha('etapa 8: chips fora do enquadramento: '+JSON.stringify(larg));
+  await f.evaluate(id=>__p2.vai(8,id),ids[0]);await p.waitForTimeout(500);
+  const seq=[ids[0]];for(let i=0;i<ids.length+3;i++){await f.evaluate(()=>byId('dockNext').click());await p.waitForTimeout(200);const r=await f.evaluate(()=>__p2.A.tela()==='etapa'?__p2.estado().tema:__p2.A.tela());seq.push(r);if(r==='relatorio')break}
+  /* depois do último item vem “Fechar a inspeção”, que leva às não conformidades (Anexo II) */
+  const fecha=await f.evaluate(()=>{const x=[...document.querySelectorAll('button')].filter(e=>e.offsetParent&&/^Não conformidades$/.test(e.textContent.trim()));if(!/Fechar a inspeção/.test(document.body.innerText)||!x.length)return '';x[x.length-1].click();return state.itab});
+  if(seq[seq.length-1]!=='relatorio'||seq.slice(0,-1).join()!==ids.join())T.falha('etapa 8: seta → não percorreu os itens na ordem até o fechamento: '+seq.join(' > '));
+  if(!/^anexo2/.test(fecha))T.falha('fechamento: sem o caminho para as não conformidades (Anexo II): '+fecha);
+  await f.evaluate(()=>{state.itab='roteiro';state.activeCard=8;state.activeSection=null;renderITab()});await T.folha(f,p,8);await f.evaluate(()=>__p2.vai(8,'xh-frio'));await p.waitForTimeout(700);
+  const larg=await f.evaluate(()=>{const vw=document.documentElement.clientWidth,on=document.querySelector('.p2-temas button.on'),r=on&&on.getBoundingClientRect();return {vw,on:r?Math.round(r.width):0,h:r?Math.round(r.height):0,dentro:!!r&&r.left>=0&&r.right<=vw,sw:document.documentElement.scrollWidth}});
+  if(!larg.on||larg.on>larg.vw*0.75||!larg.dentro||larg.sw>larg.vw||larg.h<40)T.falha('etapa 8: tema da vez fora do enquadramento: '+JSON.stringify(larg));
   const prog=await f.evaluate(()=>{state.activeCard=null;state.activeSection=null;renderITab();document.body.click();return new Promise(r=>setTimeout(()=>{const c=document.querySelector('.dist-card-menu [data-dist-card="8"] .dist-card-progress');r(c?c.textContent:'')},300))});
   const tot=await f.evaluate(()=>DIST_CARDS[7][1].reduce((n,id)=>{const s=DATA.sections.find(z=>z.id===id);return n+(s?s.questions.length:0)},0));
   if(!new RegExp('^'+tot+' verificações').test(prog))T.falha('etapa 8: progresso do cartão deveria contar '+tot+' verificações: '+prog);
   if(erros.length)T.falha('etapa 8: erros na página: '+erros.slice(0,3).join(' | '));
   await p.close()}
- /* quadro “Enquadramento da importação”: entre o cabeçalho da etapa 8 e a lista de itens, uma vez; não aparece nas telas de item */
+ /* quadro “Enquadramento da importação”: na etapa 8, entre o título e o primeiro item, uma vez; acompanha o que se marca na etapa 1 */
  {const {p,f,erros}=await T.abre('Medicamentos','distribuidoras-transportadoras','Atacadista de medicamentos','',{browser:b,viewport:{width:390,height:844}});
-  const pos=()=>f.evaluate(()=>{const bx=[...document.querySelectorAll('#inspectionContent .dm-imp-panel')],m=document.querySelector('#inspectionContent .dist-subitem-menu'),h=document.querySelector('#inspectionContent .dist-card-head');
-   return {n:bx.length,antes:!!(bx[0]&&m&&(bx[0].compareDocumentPosition(m)&Node.DOCUMENT_POSITION_FOLLOWING)),depoisCab:!!(bx[0]&&h&&(h.compareDocumentPosition(bx[0])&Node.DOCUMENT_POSITION_FOLLOWING)),painel:!!(bx[0]&&bx[0].closest('.panel')),txt:bx[0]?bx[0].textContent:''}});
-  await f.evaluate(()=>{state.meta.activities=['Distribuir','Importar'];state.meta.flags=['imp_detentor'];save();state.itab='roteiro';state.activeCard=8;state.activeSection=null;renderITab()});
+  const pos=()=>f.evaluate(()=>{const bx=[...document.querySelectorAll('#inspectionContent .dm-imp-panel')],b8=document.querySelector('.p2-bloco[data-p2-k="8"]'),m=b8&&b8.querySelector('.p2-tema'),h=b8&&b8.querySelector('.p2-cabe'),x=bx[0];
+   return {n:bx.length,antes:!!(x&&m&&(x.compareDocumentPosition(m)&Node.DOCUMENT_POSITION_FOLLOWING)),depoisCab:!!(x&&h&&(h.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_FOLLOWING)),painel:!!(x&&x.offsetParent&&x.closest('.panel')&&b8.contains(x)),txt:x?x.textContent:''}});
+  await f.evaluate(()=>{state.meta.activities=['Distribuir','Importar'];state.meta.flags=['imp_detentor'];save();state.itab='roteiro';state.activeCard=8;state.activeSection=null;renderITab()});await T.folha(f,p,8);
   let r=await pos();
   if(r.n!==1||!r.antes||!r.depoisCab||!r.painel||!/Enquadramento da importação/.test(r.txt)||!/Detentora do registro/.test(r.txt))T.falha('etapa 8: quadro de importação fora do lugar: '+JSON.stringify(Object.assign(r,{txt:r.txt.slice(0,60)})));
-  await f.evaluate(()=>document.querySelector('.dist-subitem-menu [data-dist-section]').click());await p.waitForTimeout(200);
-  r=await pos();if(r.n)T.falha('etapa 8: quadro de importação não deveria repetir na tela do item');
-  await f.evaluate(()=>{state.meta.flags=[];save();state.activeSection=null;renderITab()});
+  /* na tela: desmarcar e marcar na etapa 1 muda o quadro e os itens da etapa 8 */
+  const marca=async t=>{await f.evaluate(t=>{const l=[...document.querySelectorAll('.p2-bloco[data-p2-k="1"] label')].find(x=>x.textContent.trim().startsWith(t));l.querySelector('input').click()},t);await p.waitForTimeout(900);for(let i=0;i<40&&await f.evaluate(()=>__p2.estado().pendente);i++)await p.waitForTimeout(150)};
+  await marca('Medicamentos de que é detentora do registro');
   r=await pos();if(r.n!==1||!r.antes||!/Marque o que a empresa importa/.test(r.txt))T.falha('etapa 8: sem triagem, deveria pedir a marcação do que a empresa importa: '+JSON.stringify(r));
-  await f.evaluate(()=>{state.meta.activities=['Distribuir'];save();renderITab()});
+  await marca('Insumos farmacêuticos ativos (IFA)');
+  r=await pos();if(r.n!==1||!/só empresa com AFE pode importar/.test(r.txt)||!await f.evaluate(()=>!!document.querySelector('.p2-bloco[data-p2-k="8"] .p2-tema[data-p2-tema="insumos_ifa"]')))T.falha('etapa 8: marcar IFA deveria trazer o enquadramento e o bloco de IFA: '+JSON.stringify(r));
+  await marca('Importar');
   r=await pos();if(r.n)T.falha('etapa 8: sem importar, o quadro não deveria aparecer');
   if(erros.length)T.falha('quadro de importação: erros na página: '+erros.slice(0,3).join(' | '));
   await p.close()}
