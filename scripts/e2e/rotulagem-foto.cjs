@@ -55,4 +55,8 @@ const FOTOS={
  ok(/727\/2022, art\. 13/.test(v.legal)&&/429\/2020, art\. 12/.test(v.legal)&&/13\.725\/2004, art\. 49/.test(v.legal)&&v.c==='Não conforme','normas e conclusão preenchidas '+JSON.stringify([v.legal.slice(0,300),v.c]));ok(v.porcao==='30'&&v.sodio==='90'&&v.lot==='2305','porção, sódio e lote preenchidos '+JSON.stringify([v.porcao,v.sodio,v.lot]));
  fora=true;await abre();await p.waitForTimeout(500);r=await avalia('certo').catch(e=>(console.log(String(e).slice(0,200)),[]));ok(r.length>10,'segunda avaliação sem internet');
  ok(!erros.length,'sem erros de execução '+erros.slice(0,3).join(' | '));
+ /* uma letra trocada na leitura não pode virar “atende” */
+ const L=await m.evaluate(()=>{const i=(t,id)=>{const e=RotuloAvaliacao.avalia({cat:'geral',faces:true,partes:[{face:'verso',texto:t,boa:true}]}).find(y=>y.id===id);return e&&e.st};
+  return {adv:i('Ingredientes: farinha de tigo, açúcar.\nALÉRGICOS: CONTÉM TRIGO.\nNÃO CONTÉM GLÚTEN.','gluten'),quase:i('Ingredientes: farinha de tigo, açúcar.\nNÃO CONTÉM GLÚTEN.','gluten'),alerg:i('Ingredientes: farinha de arroz, leile em pó.\nCONTÉM GLÚTEN.','alergenicos'),pode:i('Ingredientes: farinha de arroz, açúcar.\nALÉRGICOS: PODE CONTER TRIGO.\nNÃO CONTÉM GLÚTEN.','gluten'),certo:i('Ingredientes: farinha de arroz, açúcar.\nNÃO CONTÉM GLÚTEN.','gluten'),semLista:i('NÃO CONTÉM GLÚTEN.','gluten')}});
+ ok(L.adv==='desacordo'&&L.quase==='conferir'&&L.alerg==='conferir'&&L.pode==='conferir'&&L.semLista==='conferir'&&L.certo==='ok','letra trocada na leitura, advertência que contradiz e lista não lida nunca saem como atendido '+JSON.stringify(L));
  }finally{await b.close();srv.close()}console.log(process.exitCode?'rotulagem-foto: FALHOU':'rotulagem-foto: OK')})().catch(e=>T.falha(e.stack));

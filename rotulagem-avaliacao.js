@@ -71,6 +71,7 @@
 
   /* sem acento e minúsculo, com o mesmo comprimento: a posição vale no texto original */
   function pl(t) { return String(t || '').replace(/[À-ÿ]/g, function (c) { return c.normalize('NFD').charAt(0); }).toLowerCase().replace(/\s/g, ' '); }
+  function dist1(a, b) { if (a === b || Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + (a.length >= b.length ? 1 : 0)) === b.slice(i + (b.length >= a.length ? 1 : 0)); }
   function br(n) { return String(n).replace('.', ','); }
   function junta(l) { return l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]; }
 
@@ -127,6 +128,8 @@
     }
     var ing = null, onde = null; P.forEach(function (p) { var l = lista(p.texto); if (l && (!ing || l.n.length > ing.n.length)) { ing = l; onde = p; } });
     var temIng = !!ing && /[a-z]{3}/.test(ing.n), achaIng = function (re) { var m = temIng && re.exec(ing.n); return m ? ing.txt.slice(m.index, m.index + m[0].length).replace(/^[,;.:( ]+/, '') || m[0] : null; };
+    /* palavra a uma letra de outra (“tigo”, “leile”): o leitor pode ter trocado uma letra, e o item não pode sair como atendido */
+    var quase = function (alvos) { if (!temIng) return null; var w = ing.n.split(/[^a-z]+/), r = null; w.some(function (x) { return x.length > 3 && alvos.indexOf(x) < 0 && alvos.some(function (a) { return dist1(x, a) && (r = { li: x, alvo: a }); }); }); return r; };
     /* o trecho logo depois da lista também foi lido: é onde a norma manda pôr as advertências */
     var viuDepois = temIng && onde.boa && ing.fechou && ing.depois.replace(/\W/g, '').length >= 10;
     var semLista = 'Lista de ingredientes não lida: sem ela não dá para saber se o dizer é exigido. Aproxime a foto da lista ou leia na embalagem.';
@@ -155,7 +158,7 @@
     }
 
     /* alergênicos */
-    var tdec = null, decN = '', T13 = 'Advertência de alergênicos', F13 = 'Expor à venda alimento embalado ';
+    var qa = null, PRINC = ['trigo', 'leite', 'centeio', 'cevada', 'amendoim', 'castanha', 'castanhas', 'amendoa', 'amendoas', 'crustaceos', 'pescado'], tdec = null, decN = '', T13 = 'Advertência de alergênicos', F13 = 'Expor à venda alimento embalado ';
     P.forEach(function (p) { var n = pl(p.texto), re = /alergicos?\s*[:;.]?\s*(?:contem|pode\s*conter)/g, m; while ((m = re.exec(n))) { var r = n.slice(m.index, m.index + 420), c = /(?:nao\s*)?contem\s*(?:gluten|lactose|fenilalanina)|informac|conserv|ingredientes?\s*:|validade|industria|===/.exec(r.slice(10)); var q = c ? c.index + 10 : r.length; decN += ' ' + r.slice(0, q); if (!tdec) tdec = String(p.texto).slice(m.index, m.index + Math.min(q, 200)).replace(/\s+/g, ' ').trim(); } });
     var usados = temIng ? ALERG.filter(function (a) { return a[1].test(ing.n); }) : [];
     /* soja só como óleo ou gordura: há alimentos com dispensa por petição (art. 17) */
@@ -168,18 +171,24 @@
       if (duro.length) add('alergenicos', T13, onde.boa ? 'desacordo' : 'conferir', { grupo: 'Advertências', achado: tdec, n: ['r13', 'r15'], conferir: 'Compare a lista com a advertência: a lista tem ' + junta(duro.map(function (a) { return a[0]; })) + ', que não apareceu depois de “ALÉRGICOS”.', fato: F13 + 'com ' + junta(duro.map(function (a) { return a[0]; })) + ' na lista de ingredientes sem constar na advertência “ALÉRGICOS: CONTÉM…”.' });
       else if (soPode.length) add('alergenicos', T13, onde.boa ? 'desacordo' : 'conferir', { grupo: 'Advertências', achado: tdec, n: ['r13'], conferir: junta(soPode.map(function (a) { return a[0]; })) + ' é ingrediente, mas apareceu só em “PODE CONTER”, que serve para contaminação cruzada.', fato: F13 + 'com ' + junta(soPode.map(function (a) { return a[0]; })) + ' na lista de ingredientes e advertência apenas de “PODE CONTER”.' });
       else if (fora.length) add('alergenicos', T13, 'conferir', { grupo: 'Advertências', achado: tdec, n: ['r13'], conferir: 'A soja aparece só como óleo ou gordura e não está na advertência. Peça ao fabricante a base da dispensa (petição do art. 17).', fato: F13 + 'com derivado de soja sem a advertência de alergênicos.' });
+      else if ((qa = quase(PRINC)) && !new RegExp('\\b' + qa.alvo).test(decN)) add('alergenicos', T13, 'conferir', { grupo: 'Advertências', achado: tdec, n: ['r13', 'r15'], conferir: 'Na lista foi lido “' + qa.li + '”, que pode ser “' + qa.alvo + '”. Se for, ele precisa constar em “ALÉRGICOS: CONTÉM…”.', fato: F13 + 'com ' + qa.alvo + ' na lista de ingredientes sem constar na advertência “ALÉRGICOS: CONTÉM…”.' });
       else add('alergenicos', T13, 'ok', { grupo: 'Advertências', achado: tdec, n: ['r13', 'r15'], conferir: 'Destaque: caixa alta, negrito, cor contrastante e letra de 2 mm ou mais, logo após a lista.' });
     } else if (usados.length) {
       var nomes = junta(usados.map(function (a) { return a[0]; })), o13 = { grupo: 'Advertências', achado: 'na lista: ' + nomes, n: ['r13', 'r15'], fato: F13 + 'com ' + nomes + ' na lista de ingredientes sem a advertência “ALÉRGICOS: CONTÉM…”.' };
       if (viuDepois && !(usados.length === 1 && usados[0][0] === 'soja' && sohOleo)) { o13.conferir = 'A lista tem ' + nomes + ' e o trecho logo depois dela foi lido sem a advertência. Confirme olhando logo após ou abaixo da lista.'; add('alergenicos', T13, 'desacordo', o13); }
       else if (usados.length === 1 && usados[0][0] === 'soja' && sohOleo) { o13.conferir = 'A soja aparece só como óleo ou gordura e a advertência não foi lida. Procure na embalagem; se não houver, peça ao fabricante a base da dispensa (petição do art. 17).'; add('alergenicos', T13, 'conferir', o13); }
       else { o13.conferir = 'a advertência “ALÉRGICOS: CONTÉM…” logo após ou abaixo da lista, porque a lista tem ' + nomes + '.'; falta('alergenicos', T13, o13); }
-    } else if (temIng) add('alergenicos', T13, 'na', { grupo: 'Advertências', n: ['r13', 'r15'], conferir: 'Nenhum dos principais alergênicos apareceu na lista lida. O “PODE CONTER” depende do controle de alergênicos do fabricante.' });
+    } else if ((qa = quase(PRINC))) add('alergenicos', T13, 'conferir', { grupo: 'Advertências', n: ['r13', 'r15'], conferir: 'Na lista foi lido “' + qa.li + '”, que pode ser “' + qa.alvo + '”. Se for, o rótulo precisa da advertência “ALÉRGICOS: CONTÉM…”.', fato: F13 + 'com ' + qa.alvo + ' na lista de ingredientes sem a advertência “ALÉRGICOS: CONTÉM…”.' });
+    else if (temIng) add('alergenicos', T13, 'na', { grupo: 'Advertências', n: ['r13', 'r15'], conferir: 'Nenhum dos principais alergênicos apareceu na lista lida. O “PODE CONTER” depende do controle de alergênicos do fabricante.' });
     else add('alergenicos', T13, 'conferir', { grupo: 'Advertências', n: ['r13'], conferir: semLista, fato: F13 + 'com alergênico sem a advertência “ALÉRGICOS: CONTÉM…”.' });
 
     /* glúten */
     var gl = acha(/(?:nao\s*)?contem\s*gluten/), sg = gl && /^nao/.test(gl.m[0]), cer = achaIng(/\btrigo\b|\bcenteio\b|\bcevada\b|\bmalte\b/), ave = achaIng(/\baveia\b/);
+    /* a própria advertência de alergênicos também diz se há cereal com glúten */
+    var decS = decN.replace(/pode\s*conter[^.]*/g, ' '), cd = /\btrigo\b|\bcenteio\b|\bcevada\b/.exec(decS), cp = !cd && /\btrigo\b|\bcenteio\b|\bcevada\b/.exec(decN), qg = cer ? null : quase(['trigo', 'centeio', 'cevada', 'malte', 'aveia']);
     if (sg && cer) add('gluten', 'Declaração sobre glúten', onde.boa && gl.p.boa ? 'desacordo' : 'conferir', { grupo: 'Advertências', achado: gl.t + ' — na lista: ' + cer, n: ['glu', 'r4i'], conferir: 'O rótulo diz que não contém glúten, mas a lista tem ' + cer + '.', fato: F13 + 'com a inscrição “não contém glúten” e ' + cer + ' na lista de ingredientes.' });
+    else if (sg && cd) add('gluten', 'Declaração sobre glúten', gl.p.boa ? 'desacordo' : 'conferir', { grupo: 'Advertências', achado: gl.t + ' — na advertência: ' + tdec, n: ['glu', 'r4i'], conferir: 'O rótulo diz que não contém glúten, mas a advertência de alergênicos declara ' + cd[0] + '.', fato: F13 + 'com a inscrição “não contém glúten” e ' + cd[0] + ' declarado na advertência de alergênicos.' });
+    else if (sg && (cp || qg || !temIng)) add('gluten', 'Declaração sobre glúten', 'conferir', { grupo: 'Advertências', achado: gl.t, n: ['glu', 'r4i'], conferir: cp ? 'O rótulo diz que não contém glúten e que pode conter ' + cp[0] + '. Peça ao fabricante a comprovação de ausência de glúten.' : qg ? 'Na lista foi lido “' + qg.li + '”, que pode ser “' + qg.alvo + '”. Se for, contradiz “não contém glúten”.' : 'A lista de ingredientes não foi lida. Compare: ela não pode ter trigo, centeio, cevada, malte ou aveia.', fato: F13 + 'com a inscrição “não contém glúten” e cereal com glúten na composição.' });
     else if (sg && ave) add('gluten', 'Declaração sobre glúten', 'conferir', { grupo: 'Advertências', achado: gl.t, n: ['glu'], conferir: 'A lista tem aveia, que costuma ter contato com trigo. Peça ao fabricante a comprovação de ausência de glúten.', fato: F13 + 'com aveia e a inscrição “não contém glúten” sem comprovação.' });
     else if (gl) add('gluten', 'Declaração sobre glúten', 'ok', { grupo: 'Advertências', achado: gl.t, n: ['glu'] });
     else falta('gluten', 'Declaração sobre glúten', { grupo: 'Advertências', n: ['glu'], conferir: '“CONTÉM GLÚTEN” ou “NÃO CONTÉM GLÚTEN”, em destaque.', fato: 'Expor à venda alimento industrializado sem a inscrição “contém glúten” ou “não contém glúten”.' });
