@@ -24,16 +24,21 @@ const FOTOS={
  await ctx.route(/^https?:\/\/(?!localhost)/,r=>r.abort());
  const g=await (await b.newContext({deviceScaleFactor:2})).newPage(),J={};
  for(const k in FOTOS){J[k]={};for(const f in FOTOS[k]){const w=f==='lote'?420:820;await g.setViewportSize({width:w+68,height:300});await g.setContent(pagina(FOTOS[k][f],w));J[k][f]={name:f+'.jpg',mimeType:'image/jpeg',buffer:await g.screenshot({type:'jpeg',quality:82,fullPage:true})}}}
- const p=await ctx.newPage(),erros=[];p.on('pageerror',e=>erros.push(e.message));p.on('dialog',d=>d.accept());
+ const p=await ctx.newPage(),erros=[],baixou=[],avisos=[];p.on('download',d=>baixou.push(d.suggestedFilename()));p.on('pageerror',e=>erros.push(e.message));p.on('dialog',d=>{avisos.push(d.message());d.accept()});
  await p.goto('http://localhost:'+srv.address().port+'/roteiros/');await p.waitForTimeout(900);
  await p.evaluate(()=>window.__cascaAbrirRoteiro('Alimentos','alimentos-integrado','Rotulagem, consultas e composição',''));await p.waitForTimeout(4000);
  const f=p.frames().find(x=>x!==p.mainFrame());
- const abre=()=>f.evaluate(()=>{const e=document.querySelector('#food-evidencias');if(e)e.open=true;[...document.querySelectorAll('button')].find(x=>/Ler r[óo]tulo por foto/.test(x.textContent)).click()});
+ /* pelo caminho do uso: cartão Rotulagem, bloco das fotos e botão visível */
+ await f.click('[data-food-panel="p-rotulo"]');
+ const abre=async()=>{await f.evaluate(()=>{document.querySelector('#food-evidencias').open=true});await f.locator('#p-rotulo button:visible',{hasText:/Ler rótulo por foto/}).first().click({timeout:5000})};
  await abre();await p.waitForTimeout(1200);const m=f.childFrames()[0];ok(!!m,'leitor do rótulo aberto');
  const foto=n=>saida&&p.screenshot({path:path.join(saida,n+'.png')});await foto('1-inicio');
- const avalia=async k=>{await m.click('#rt-limpar').catch(()=>{});for(const x in J[k])await m.setInputFiles('#rt-'+x,J[k][x]);await m.waitForFunction(()=>['frente','verso','tabela','lote'].every(f=>/boa|Refaça/.test(document.getElementById('rt-est-'+f).textContent)));
-  await m.check('#rt-faces');const t=Date.now();await m.click('#rt-analisar');await m.waitForSelector('.rt-placar',{timeout:120000});console.log(k,Date.now()-t+' ms');
-  return m.evaluate(()=>[...document.querySelectorAll('.rt-av')].map(c=>({id:c.dataset.id,st:c.dataset.st,t:c.innerText})))};
+ const passo=()=>m.evaluate(()=>RotuloPasso.atual()),noPasso=n=>m.waitForFunction(n=>RotuloPasso.atual()===n,n,{timeout:5000});
+ /* cada toque é de verdade: o botão precisa estar à vista, sem rolar a página do leitor */
+ const segue=async n=>{await m.click('#rt-segue');await noPasso(n)},volta=async n=>{await m.click('#rt-volta');await noPasso(n)};
+ const avalia=async k=>{while(await passo()>1)await volta(await m.evaluate(()=>{const a=RotuloPasso.atual();return a-1}));await m.click('#rt-limpar').catch(()=>{});for(const x in J[k])await m.setInputFiles('#rt-'+x,J[k][x]);await m.waitForFunction(()=>['frente','verso','tabela','lote'].every(f=>/boa|Refaça/.test(document.getElementById('rt-est-'+f).textContent)));
+  await m.check('#rt-faces');const t=Date.now();await m.click('#rt-analisar');await m.waitForFunction(()=>RotuloPasso.atual()===2,null,{timeout:120000});console.log(k,Date.now()-t+' ms');await foto(k+'-numeros');await segue(3);
+  return m.evaluate(()=>[...document.querySelectorAll('.rt-av')].map(c=>({id:c.dataset.id,st:c.dataset.st,t:c.textContent})))};
  let r=await avalia('certo');const de=(l,s)=>l.filter(i=>i.st===s).map(i=>i.id);console.log('certo:',JSON.stringify({desacordo:de(r,'desacordo'),conferir:de(r,'conferir'),ok:de(r,'ok')}));
  ok(await m.evaluate(()=>['frente','verso','tabela'].every(f=>/boa/.test(document.getElementById('rt-est-'+f).textContent))),'a foto é avaliada ao ser escolhida');
  ok(!de(r,'desacordo').length,'rótulo certo: nenhum desacordo'+(de(r,'desacordo').length?': '+de(r,'desacordo'):''));
@@ -42,21 +47,52 @@ const FOTOS={
  for(const [i,n] of [['alergenicos','leite fora da advertência'],['gluten','“não contém glúten” com trigo'],['tartrazina','INS 102 sem o nome'],['colorido','corante sem “colorido artificialmente”'],['validade','prazo vencido']])ok(de(r,'desacordo').includes(i),'rótulo com defeito: aponta '+n);
  ok(de(r,'conferir').includes('conta-vd'),'%VD errado fica em “conferir” antes de confirmar os números');
  const c=r.find(i=>i.id==='alergenicos').t;ok(/Lido:/.test(c)&&/O que conferir:/.test(c)&&/Infração:/.test(c)&&/727\/2022, art\. 13/.test(c)&&/13\.725\/2004, art\. 49/.test(c),'cada item mostra o que foi lido, o que conferir, a infração e a norma');await foto('3-errado');
- const lin=await m.evaluate(()=>({n:document.querySelectorAll('.rt-lin').length,fotos:document.querySelectorAll('.rt-lin canvas').length,largura:document.documentElement.scrollWidth-innerWidth}));ok(lin.n>=10&&lin.fotos>=9&&lin.largura<=0,'conferência lado a lado: '+lin.fotos+' linhas com o pedaço da foto, sem rolagem lateral');
+ await volta(2);const lin=await m.evaluate(()=>({n:document.querySelectorAll('.rt-lin').length,fotos:document.querySelectorAll('.rt-lin canvas').length,largura:document.documentElement.scrollWidth-innerWidth}));ok(lin.n>=10&&lin.fotos>=9&&lin.largura<=0,'conferência lado a lado: '+lin.fotos+' linhas com o pedaço da foto, sem rolagem lateral');
  await m.evaluate(()=>document.querySelector('.rt-lin[data-id=gordTotais]').scrollIntoView());await foto('4-comparar');
- await m.click('#rt-bate-tudo');ok(await m.evaluate(()=>{const c=document.querySelector('.rt-av[data-id=conta-vd]');return c&&c.dataset.st==='desacordo'&&/Gorduras saturadas: declarado 24%, calculado 14%/.test(c.innerText)}),'números confirmados: %VD vira desacordo, com a conta');
+ await m.click('#rt-bate-tudo');ok(await m.evaluate(()=>{const c=document.querySelector('.rt-av[data-id=conta-vd]');return c&&c.dataset.st==='desacordo'&&/Gorduras saturadas: declarado 24%, calculado 14%/.test(c.textContent)}),'números confirmados: %VD vira desacordo, com a conta');
  /* corrigir o valor refaz a conta */
  await m.fill('.rt-lin[data-id=gordSat] label:nth-child(3) input','14');ok(await m.evaluate(()=>!document.querySelector('.rt-av[data-id=conta-vd]')&&!document.querySelector('.rt-lin[data-id=gordSat]').dataset.c),'corrigir o número refaz a conta e pede nova confirmação');
  await m.fill('.rt-lin[data-id=gordSat] label:nth-child(3) input','24');await m.click('.rt-lin[data-id=gordSat] .rt-bate');
- for(const i of ['alergenicos','conta-vd'])await m.click('.rt-av[data-id='+i+'] [data-dec=sim]');await m.click('.rt-av[data-id=colorido] [data-dec=nao]');
- await f.evaluate(()=>document.querySelector('[data-rm-usar]').click());await p.waitForTimeout(500);
+ /* depois da tabela: “Continuar” está à vista, no alto e no fim da página */
+ const aVista=q=>m.evaluate(q=>{const e=document.querySelector(q),b=e.getBoundingClientRect(),x=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !e.hidden&&b.height>=44&&(x===e||e.contains(x))},q);
+ for(const y of [0,1e6]){await m.evaluate(y=>scrollTo(0,y),y);ok(await aVista('#rt-segue')&&await aVista('#rt-volta'),'tabela, '+(y?'fim':'início')+' da página: Continuar e Voltar à vista')}await foto('5-tabela-fim');
+ await segue(3);await foto('6-resultado');
+ const resp=async(i,d)=>{const q='.rt-av[data-id='+i+']';if(await m.getAttribute(q+' .rt-cab','aria-expanded')!=='true')await m.click(q+' .rt-cab');await m.click(q+' [data-dec='+d+']')};
+ await resp('alergenicos','sim');const ab=await m.evaluate(()=>{const c=document.querySelector('.rt-cab[aria-expanded=true]'),a=c&&c.closest('.rt-av'),b=a&&a.getBoundingClientRect();return a&&{id:a.dataset.id,topo:Math.round(b.top),h:innerHeight}});
+ ok(ab&&ab.id!=='alergenicos'&&ab.topo>60&&ab.topo<ab.h/2,'responder abre o próximo item sem decisão, à vista '+JSON.stringify(ab));await foto('7-proximo');
+ await resp('conta-vd','sim');await resp('colorido','nao');await segue(4);await foto('8-conclusao');
+ ok(await m.evaluate(()=>/Não conforme/.test(document.querySelector('.rt-fim').innerText)&&/2 desacordos confirmados/.test(document.querySelector('.rt-fim').innerText)&&/Sem decisão/.test(document.querySelector('#rt-concl').innerText)),'conclusão: situação, confirmados e o que falta decidir');
+ /* o “voltar” do aparelho anda uma etapa, fecha o leitor na primeira e não sai do módulo */
+ const aberto=()=>f.evaluate(()=>!document.querySelector('#food-ocr-modal').hidden),tira=()=>p.evaluate(()=>history.back());
+ for(const n of [3,2])await tira(),await noPasso(n);await segue(3);ok(await m.evaluate(()=>document.querySelector('[data-id=alergenicos] [data-dec=sim]').getAttribute('aria-pressed')==='true'),'voltar do aparelho e avançar: as respostas continuam');
+ await tira();await noPasso(2);await tira();await noPasso(1);await foto('9-voltou-inicio');ok(await aVista('#rt-segue'),'de volta às fotos, “Ver avaliação” leva adiante');await tira();await p.waitForTimeout(300);
+ ok(!await aberto()&&await p.evaluate(()=>document.querySelector('#tela-app').classList.contains('on')),'voltar na primeira etapa fecha o leitor e fica no módulo');
+ await abre();await p.waitForTimeout(300);ok(await aberto()&&await passo()===1&&f.childFrames()[0]===m,'reabrir mantém a avaliação');await segue(2);await segue(3);
+ await p.click('body',{position:{x:1,y:1}}).catch(()=>{});await f.click('#food-ocr-close');await p.waitForTimeout(300);ok(!await aberto(),'Fechar sai de qualquer etapa');
+ await abre();await p.waitForTimeout(300);ok(await passo()===3,'reabre na etapa em que estava');await segue(4);
+ const doc=p.waitForEvent('download',{timeout:15000});await m.click('#rt-word');ok(/\.docx$/.test((await doc).suggestedFilename()),'relatório da avaliação em Word');
+ const bl=await m.evaluate(()=>RotuloBlocos());ok(bl.filter(x=>x.type==='image').length===4&&bl.some(x=>x.type==='table')&&bl.some(x=>/leite na lista de ingredientes/.test(x.text)),'o Word leva constatações, tabela e as quatro fotos');
+ await m.click('#rt-segue');await p.waitForTimeout(500);await foto('10-ficha');
+ const fim=await f.evaluate(()=>{const c=document.querySelector('#rm-foto-fim'),b=c.getBoundingClientRect();return {t:c.innerText,v:b.height>80&&b.top>=0&&b.bottom<=innerHeight,m:document.querySelector('#food-ocr-modal').hidden}});ok(fim.m&&fim.v&&/levada para a ficha/.test(fim.t)&&/Ir para a conclusão/.test(fim.t),'levar para a ficha: leitor fecha e o próximo passo está à vista '+JSON.stringify(fim));
+ await p.waitForTimeout(400);ok(await f.evaluate(()=>{const b=document.querySelector('#rm-foto-fim').getBoundingClientRect();return b.height>80&&b.top>=0&&b.bottom<=innerHeight}),'a tela não pula depois');
+ ok(baixou.length===1&&!baixou.some(n=>/json/i.test(n)),'nenhum arquivo JSON sai do leitor '+baixou);
  const v=await f.evaluate(()=>{const g=k=>document.querySelector('[data-food-record="'+k+'"]').value;return {facts:g('facts'),legal:g('legal'),c:g('conclusion'),lot:g('lot'),porcao:document.querySelector('#nt-porcao').value,sodio:document.querySelector('#nt-sodio').value}});
  ok(/leite na lista de ingredientes/.test(v.facts)&&/%VD/.test(v.facts)&&!/Expor[^\n]*Colorido/.test(v.facts)&&/Ainda não conferido:.*glúten/.test(v.facts),'só o confirmado vai para as constatações; o resto é listado como não conferido');
  ok(/727\/2022, art\. 13/.test(v.legal)&&/429\/2020, art\. 12/.test(v.legal)&&/13\.725\/2004, art\. 49/.test(v.legal)&&v.c==='Não conforme','normas e conclusão preenchidas '+JSON.stringify([v.legal.slice(0,300),v.c]));ok(v.porcao==='30'&&v.sodio==='90'&&v.lot==='2305','porção, sódio e lote preenchidos '+JSON.stringify([v.porcao,v.sodio,v.lot]));
- fora=true;await abre();await p.waitForTimeout(500);r=await avalia('certo').catch(e=>(console.log(String(e).slice(0,200)),[]));ok(r.length>10,'segunda avaliação sem internet');
+ /* o leitor recarregado oferece a avaliação guardada; “Voltar à avaliação” reabre */
+ await f.click('#rm-foto-fim button:last-child',{timeout:5000});await p.waitForTimeout(300);ok(await aberto()&&await passo()===4,'“Voltar à avaliação da foto” reabre na conclusão');
+ const guardado=await m.evaluate(()=>{const o=JSON.parse(localStorage.getItem('alimentos-rotulo-foto-v1'));return {dec:Object.keys(o.dec).length,kb:Math.round(JSON.stringify(o).length/1024),foto:'imgs' in o||'foto' in o}});ok(guardado.dec===3&&!guardado.foto&&guardado.kb<200,'avaliação guardada no aparelho, sem as fotos '+JSON.stringify(guardado));
+ fora=true;r=await avalia('certo').catch(e=>(console.log(String(e).slice(0,200)),[]));ok(r.length>10,'segunda avaliação sem internet');
+ /* foto da tabela que não sai: a avaliação segue sem os números e volta às fotos, sem etapa vazia */
+ await volta(2);await volta(1);await m.click('#rt-limpar');ok(await m.evaluate(()=>localStorage.getItem('alimentos-rotulo-foto-v1')===null&&!RotuloPasso.tem()),'Limpar apaga a avaliação guardada');
+ await m.setInputFiles('#rt-lote',J.certo.lote);await m.waitForFunction(()=>!document.querySelector('#rt-analisar').disabled);await m.click('#rt-analisar');await m.waitForFunction(()=>RotuloPasso.atual()>1,null,{timeout:60000});
+ ok(await passo()===3&&await m.evaluate(()=>/tabela nutricional não foi lida/.test(document.querySelector('#rt-aval').innerText)),'sem tabela: vai direto ao resultado e avisa');await volta(1);await segue(3);
+ await f.click('#food-ocr-close');await p.waitForTimeout(300);
+ /* aplicativo fechado e aberto de novo: a avaliação guardada é oferecida */
+ await f.evaluate(()=>{const i=document.querySelector('#food-ocr-modal iframe');i.srcdoc=i.srcdoc});await p.waitForTimeout(1200);await abre();const m2=f.childFrames()[0];await m2.click('#rt-retoma',{timeout:5000});ok(await m2.evaluate(()=>RotuloPasso.atual()===3&&document.querySelectorAll('.rt-av').length>10),'“Continuar de onde parou” reabre a avaliação guardada');
  ok(!erros.length,'sem erros de execução '+erros.slice(0,3).join(' | '));
  /* uma letra trocada na leitura não pode virar “atende” */
- const L=await m.evaluate(()=>{const i=(t,id)=>{const e=RotuloAvaliacao.avalia({cat:'geral',faces:true,partes:[{face:'verso',texto:t,boa:true}]}).find(y=>y.id===id);return e&&e.st};
+ const L=await m2.evaluate(()=>{const i=(t,id)=>{const e=RotuloAvaliacao.avalia({cat:'geral',faces:true,partes:[{face:'verso',texto:t,boa:true}]}).find(y=>y.id===id);return e&&e.st};
   return {adv:i('Ingredientes: farinha de tigo, açúcar.\nALÉRGICOS: CONTÉM TRIGO.\nNÃO CONTÉM GLÚTEN.','gluten'),quase:i('Ingredientes: farinha de tigo, açúcar.\nNÃO CONTÉM GLÚTEN.','gluten'),alerg:i('Ingredientes: farinha de arroz, leile em pó.\nCONTÉM GLÚTEN.','alergenicos'),pode:i('Ingredientes: farinha de arroz, açúcar.\nALÉRGICOS: PODE CONTER TRIGO.\nNÃO CONTÉM GLÚTEN.','gluten'),certo:i('Ingredientes: farinha de arroz, açúcar.\nNÃO CONTÉM GLÚTEN.','gluten'),semLista:i('NÃO CONTÉM GLÚTEN.','gluten')}});
  ok(L.adv==='desacordo'&&L.quase==='conferir'&&L.alerg==='conferir'&&L.pode==='conferir'&&L.semLista==='conferir'&&L.certo==='ok','letra trocada na leitura, advertência que contradiz e lista não lida nunca saem como atendido '+JSON.stringify(L));
  }finally{await b.close();srv.close()}console.log(process.exitCode?'rotulagem-foto: FALHOU':'rotulagem-foto: OK')})().catch(e=>T.falha(e.stack));

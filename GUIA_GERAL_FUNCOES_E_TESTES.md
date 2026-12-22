@@ -107,6 +107,8 @@ Os quatro núcleos usam a mesma tela da drogaria e da manipulação (componente 
 - Quatro fotos (frente, verso, tabela, lote e validade), com a qualidade de cada uma avaliada na hora. A leitura é feita no aparelho.
 - Regras em `rotulagem-avaliacao.js`. Cada requisito sai como “de acordo”, “em desacordo”, “conferir” ou “não se aplica”, com o que foi lido, o que conferir, a infração e a norma.
 - O que não foi lido nunca vira infração: vira “conferir”. As contas (porção, %VD, energia, arredondamento) só apontam desacordo depois que o inspetor confirma os números ao lado do recorte da foto.
+- Quatro etapas (fotos, números da tabela, resultado, conclusão), com Voltar e Continuar fixos no rodapé. Conferir os números é opcional. O “voltar” do aparelho anda uma etapa e, na primeira, fecha o leitor. A avaliação, sem as fotos, fica no aparelho até “Limpar” ou “Nova análise do produto”.
+- A conclusão oferece “Levar para a ficha”, relatório em Word (com tabela e fotos) e cópia do texto.
 - Só o que o inspetor confirma vai para a ficha. Não avalia padrões de identidade e qualidade de cada produto.
 
 ### Alimentos e serviços de alimentação

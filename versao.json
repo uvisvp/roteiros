@@ -1,6 +1,6 @@
 {
-  "versao": "20261222-6",
+  "versao": "20261222-7",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Leitura de documentos: cada dado mostra a página e o trecho de onde saiu, com conferência campo a campo; o QR Code do documento é lido; o aplicativo avisa quando o documento parece ser de outro tipo; PDF, Word, código de barras e QR Code funcionam sem internet desde a instalação. Página inicial mais limpa, com os núcleos acima das inspeções em andamento. Rotulagem: uma letra trocada na leitura não faz mais um item sair como “de acordo”."
+  "notas": "Rotulagem por foto em quatro etapas: fotos, números da tabela, resultado e conclusão, com Voltar e Continuar sempre à vista. Ao responder um item, o próximo abre sozinho. No fim, a avaliação vai para a ficha ou sai em Word; o arquivo de dados que aparecia no lugar disso foi retirado. O botão voltar do aparelho anda uma etapa por vez, e a avaliação fica guardada se o leitor for fechado."
 }
