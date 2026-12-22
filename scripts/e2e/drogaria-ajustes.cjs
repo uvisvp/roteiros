@@ -34,7 +34,7 @@ const rota=p=>p.route(/brasilapi\.com\.br\/api\/cnpj\/v1\//,r=>r.fulfill({status
   await p.close()}
  {const {p,f}=await T.abre('Medicamentos','farmacia-manipulacao','Farmácia com manipulação','',{browser:b});await rota(p);await p.waitForTimeout(800);
   await f.evaluate(()=>document.querySelector('[data-open-card="1"]').click());await p.waitForTimeout(800);
-  await f.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/Identificação/.test(x.textContent)&&/Abrir/.test(x.textContent)).click());await p.waitForTimeout(800);
+  await f.evaluate(()=>__p2.vai(1,'i1.1'));await p.waitForTimeout(800);
   const cn=f.locator('#id_cnpj');await cn.fill('00.145.307/0001-80');await p.waitForTimeout(600);
   await f.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/Receita Federal/.test(x.textContent)).click());await p.waitForTimeout(1200);
   const v=await f.evaluate(()=>({razao:(document.querySelector('#id_razao')||{}).value,fantasia:(document.querySelector('#id_fantasia')||{}).value}));
