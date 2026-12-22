@@ -108,6 +108,20 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
 .rt-vals input.rt-suspeito{border:2px solid var(--ruim)}.rt-vals input.rt-ajuste{background:#fff6d8}
 .rt-bate{flex:0 0 auto}.rt-bate[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
 .rt-aviso-l{font-size:12px;color:var(--ruim);margin:6px 0 0}
+/* etapas e barra fixa: Voltar e Continuar sempre à vista */
+body{margin:0}.rt-mod{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}.rt-mod [hidden]{display:none!important}
+.rt-topo{position:sticky;top:0;z-index:5;background:var(--bg);margin:-16px -16px 12px;padding:12px 16px 10px;border-bottom:1px solid var(--r)}
+.rt-topo p{margin:0;font-size:13px;color:var(--f)}.rt-topo h1{margin:0;outline:none}
+.rt-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 0}.rt-seg i{height:4px;border-radius:2px;background:var(--r)}.rt-seg i.on{background:var(--ac)}
+.rt-rodape{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--r);padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.rt-rodape>div:last-child{display:flex;gap:10px;max-width:788px;margin:0 auto}.rt-rodape .rt-btn{min-height:48px;border-radius:10px}.rt-rodape #rt-volta{flex:0 0 auto}.rt-rodape #rt-segue,.rt-rodape #rt-analisar{flex:1 1 0;font-weight:700}
+.rt-rodape .rt-status{margin:0 0 6px;text-align:center}.rt-rodape .rt-status:empty{display:none}
+.rt-av>.rt-cab{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer}
+.rt-av>.rt-cab strong{display:block;font-size:15px;line-height:1.35}.rt-av>.rt-cab small{display:block;color:var(--f);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-av>.rt-cab[aria-expanded=true] small{display:none}.rt-ac button{flex:1 1 150px;font-weight:600}
+.rt-fim{border:1px solid var(--r);border-left:5px solid var(--f);border-radius:10px;padding:12px;margin:0 0 14px}.rt-fim b{display:block;font-size:17px}.rt-fim p{margin:4px 0 0}
+.rt-fim[data-st=nao]{border-left-color:var(--ruim)}.rt-fim[data-st=falta]{border-left-color:var(--av)}.rt-fim[data-st=ok]{border-left-color:var(--ok)}
+.rt-lista{margin:0 0 14px;padding-left:18px;font-size:14px}.rt-lista li{margin:0 0 7px}.rt-link{font:inherit;font-weight:600;background:none;border:0;padding:0;min-height:44px;color:#1d4e9e;text-decoration:underline;cursor:pointer}
 .rt-inteira{width:100%;height:auto;border:1px solid var(--r);border-radius:8px}
 </style>
 </head>
@@ -115,8 +129,11 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
 
 <!-- ===== INÍCIO DA MARCAÇÃO ===== -->
 <section class="rt-mod" id="rt-mod">
-  <h1>Avaliação do rótulo por foto</h1>
-  <p class="rt-nota">Processamento local. Nenhuma imagem sai do aparelho. O app lê as fotos, compara com as normas e mostra o que está de acordo, o que está em desacordo e o que falta conferir. A decisão é da equipe: só o que você confirmar vai para a análise.</p>
+  <header class="rt-topo"><p id="rt-passo"></p><h1 id="rt-tit" tabindex="-1"></h1><div class="rt-seg" aria-hidden="true"><i></i><i></i><i></i><i></i></div></header>
+
+  <div id="rt-p1">
+  <div class="rt-alerta" id="rt-anterior" hidden></div>
+  <p class="rt-nota">As fotos são lidas no aparelho e não saem dele. O app compara o rótulo com as normas; só o que você confirmar vai para o relatório.</p>
 
   <div class="rt-duplo">
     <label class="rt-campo">
@@ -166,25 +183,20 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     <p class="rt-est" id="rt-est-lote">Impressão na tampa, no fundo ou na solda. Bem de perto.</p>
   </div>
   <label class="rt-faces"><input type="checkbox" id="rt-faces"> <span><b>As fotos mostram todas as faces do rótulo.</b> Marque só se for verdade: é o que permite ao app apontar um dizer que falta.</span></label>
-  <div class="rt-btns">
-    <button class="rt-btn rt-btn-p" id="rt-analisar" disabled>Avaliar rótulo</button>
-    <button class="rt-btn rt-btn-s" id="rt-limpar">Limpar</button>
+  <button type="button" class="rt-link" id="rt-limpar">Limpar as fotos e a avaliação</button>
   </div>
 
-  <div class="rt-prog rt-oculto" id="rt-prog"><div class="rt-barra" id="rt-barra"></div></div>
-  <p class="rt-status" id="rt-status"></p>
   <div class="rt-alerta rt-oculto" id="rt-alerta" role="alert"></div>
+  <div id="rt-p2" hidden></div>
+  <div id="rt-p3" hidden><div id="rt-aval"></div></div>
+  <div id="rt-p4" hidden><div id="rt-concl"></div>
+    <details id="rt-det"><summary>Texto reconhecido nas fotos</summary><textarea class="rt-txt" id="rt-bruto" readonly aria-label="Texto reconhecido nas fotos"></textarea></details>
+  </div>
 
-  <div id="rt-saida"></div>
-
-  <details class="rt-oculto" id="rt-det">
-    <summary>Texto reconhecido (frente e verso)</summary>
-    <textarea class="rt-txt" id="rt-bruto" readonly></textarea>
-  </details>
-
-  <div class="rt-btns rt-oculto" id="rt-exp">
-    <button class="rt-btn rt-btn-s" id="rt-copiar">Copiar resultado</button>
-    <button class="rt-btn rt-btn-s" id="rt-baixar">Guardar dados</button>
+  <div class="rt-rodape">
+    <div class="rt-prog rt-oculto" id="rt-prog"><div class="rt-barra" id="rt-barra"></div></div>
+    <p class="rt-status" id="rt-status" role="status"></p>
+    <div><button type="button" class="rt-btn rt-btn-s" id="rt-volta">← Voltar</button><button type="button" class="rt-btn rt-btn-p" id="rt-analisar" disabled>Avaliar rótulo</button><button type="button" class="rt-btn rt-btn-p" id="rt-segue">Continuar →</button></div>
   </div>
 </section>
 <!-- ===== FIM DA MARCAÇÃO ===== -->
@@ -898,7 +910,6 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   var IM = g.OCRImagem, OCR = g.OCRGeo, RT = g.RotuloTabela,
       AV = g.RotuloAvaliacao;
   var $ = function (id) { return document.getElementById(id); };
-  var estado = null;
 
   function diz(t) { $('rt-status').textContent = t || ''; }
   function avisar(t, grave) {
@@ -971,11 +982,11 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
   }
   function renderTabela(alvo) {
     var tab = X.tab, qt = X.qt;
-    alvo.appendChild(el('h2', null, 'Confira a tabela com a foto'));
-    alvo.appendChild(el('p', 'rt-nota', 'Em cima, o pedaço da foto; embaixo, o que o app leu. Corrija o que estiver diferente e toque em “Bate”. As contas só apontam desacordo com números confirmados.'));
+    alvo.textContent = '';
+    alvo.appendChild(el('p', 'rt-nota', (X.foto ? 'Em cima, o pedaço da foto; embaixo, o que o app leu.' : 'As fotos não ficam guardadas: compare com a embalagem.') + ' Corrija o que estiver diferente e toque em “Bate”. Pode continuar sem conferir: nesse caso as contas não apontam desacordo.'));
     var vis = tab.linhas.filter(function (l) { return l.encontrado || X.fx && X.fx[l.id]; });
     var tudo = el('button', 'rt-btn rt-btn-s', 'Conferi todas: os números batem'); tudo.type = 'button'; tudo.id = 'rt-bate-tudo';
-    tudo.addEventListener('click', function () { X.tab.linhas.forEach(function (l) { if (l.encontrado) X.certo[l.id] = true; }); X.certo._porcao = true; [].forEach.call(document.querySelectorAll('.rt-lin'), marca); avalia(); });
+    tudo.addEventListener('click', function () { X.tab.linhas.forEach(function (l) { if (l.encontrado) X.certo[l.id] = true; }); X.certo._porcao = true; [].forEach.call(document.querySelectorAll('.rt-lin'), marca); avalia(); diz('Todos os números conferidos.'); });
     var caixa = el('div'); caixa.id = 'rt-tab';
     /* porção, medida e conteúdo */
     var q = el('div', 'rt-lin'); q.dataset.id = '_porcao'; q.appendChild(el('h3', null, 'Porção e conteúdo'));
@@ -1003,7 +1014,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     i.addEventListener('input', function () { var n = RT.numeroDe(i.value.trim()); i.className = ''; muda(i.value.trim() === '' ? null : n); }); l.appendChild(i); return l;
   }
   function bate(id, d) { var b = el('button', 'rt-bate', 'Bate'); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { X.certo[id] = !X.certo[id]; marca(d); avalia(); }); return b; }
-  function marca(d) { var c = !!X.certo[d.dataset.id]; d.dataset.c = c ? '1' : ''; var b = d.querySelector('.rt-bate'); b.setAttribute('aria-pressed', String(c)); b.textContent = c ? '✓ Bate' : 'Bate'; }
+  function marca(d) { var c = !!X.certo[d.dataset.id]; d.dataset.c = c ? '1' : ''; var b = d.querySelector('.rt-bate'); b.setAttribute('aria-pressed', String(c)); b.textContent = c ? '✓ Bate' : 'Bate'; diz(''); }
 
   /* --- avaliação ---------------------------------------------------------- */
   var SEL = { desacordo: 'Em desacordo', conferir: 'Conferir na embalagem', ok: 'De acordo', na: 'Não se aplica' }, ORD = { desacordo: 0, conferir: 1, ok: 2, na: 3 };
@@ -1016,13 +1027,21 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     X.itens = AV.avalia({ cat: X.cat, local: X.local, faces: X.faces, partes: X.partes, maiores: X.maiores, tab: tab.linhas.length ? tab : null, lupas: lup, certo: X.certo, contas: X.contas });
     pinta();
   }
+  /* itens que pedem decisão da equipe e ainda não têm */
+  function pend() { return X.itens.filter(function (i) { return !X.dec[i.id] && i.fato && (i.st === 'desacordo' || i.st === 'conferir'); }).sort(function (a, b) { return ORD[a.st] - ORD[b.st]; }); }
+  function numeros() { var l = X.tab.linhas.filter(function (x) { return x.encontrado; }); return { n: l.length, ok: l.filter(function (x) { return X.certo[x.id]; }).length }; }
   function pinta() {
+    guarda();
     var h = $('rt-aval'), n = { desacordo: 0, conferir: 0, ok: 0, na: 0 }; h.textContent = '';
     X.itens.forEach(function (i) { n[situacao(i)]++; });
-    h.appendChild(el('h2', null, 'Resultado da avaliação'));
     var pl = el('div', 'rt-placar');
     ['desacordo', 'conferir', 'ok'].forEach(function (k) { var b = el('button', 'rt-p-' + k); b.type = 'button'; b.setAttribute('aria-pressed', String(X.ver === k)); b.appendChild(el('b', null, String(n[k]))); b.appendChild(el('span', null, k === 'conferir' ? 'Conferir' : SEL[k])); b.addEventListener('click', function () { X.ver = X.ver === k ? '' : k; pinta(); }); pl.appendChild(b); });
     h.appendChild(pl);
+    var falta = pend(), num = numeros();
+    if (X.ab === undefined) X.ab = falta[0] ? falta[0].id : '';
+    h.appendChild(el('p', 'rt-nota', falta.length ? 'Faltam ' + falta.length + ' para decidir. Toque no item, compare com a embalagem e responda; o próximo abre sozinho.' : 'Todos os itens foram decididos. Toque em “Concluir”.'));
+    if (!X.tab.linhas.length) h.appendChild(el('div', 'rt-alerta', 'A tabela nutricional não foi lida, e por isso as porcentagens não foram conferidas. Se precisar delas, volte e faça uma foto só da tabela, de frente e sem reflexo. O resto da avaliação continua valendo.'));
+    else if (num.ok < num.n) { var al = el('div', 'rt-alerta', 'Números da tabela conferidos: ' + num.ok + ' de ' + num.n + '. Sem conferir, as contas não apontam desacordo. '), bn = el('button', 'rt-link', 'Conferir números'); bn.type = 'button'; bn.id = 'rt-ir-num'; bn.addEventListener('click', function () { recua(2); }); al.appendChild(bn); h.appendChild(al); }
     if (X.avisos.length) h.appendChild(el('div', 'rt-alerta', X.avisos.join(' ') + ' Com foto ruim, o app não aponta desacordo.'));
     if (!X.faces) h.appendChild(el('p', 'rt-nota', 'Você não marcou que as fotos mostram todas as faces. Por isso, dizer não encontrado fica em “Conferir”.'));
     var l = X.itens.slice().sort(function (a, b) { return ORD[situacao(a)] - ORD[situacao(b)]; }), dent = null;
@@ -1033,17 +1052,27 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     h.appendChild(el('p', 'rt-leg', 'De acordo = o dizer foi lido; destaque, tamanho de letra e posição são conferidos na embalagem. A avaliação não cobre regras próprias de cada tipo de produto, como padrões de identidade, bebidas, produtos de origem animal e fórmulas infantis.'));
   }
   function cartao(i, s) {
-    var c = el('article', 'rt-av'); c.dataset.st = s; c.dataset.id = i.id;
-    c.appendChild(el('span', 'rt-sel2', SEL[s] + (X.dec[i.id] ? ' — conferido pela equipe' : i.ausencia && s === 'desacordo' ? ' — não apareceu nas fotos' : '')));
-    c.appendChild(el('h3', null, i.titulo));
-    if (i.achado) { var p = el('p', null, 'Lido: '); p.appendChild(el('q', null, i.achado)); c.appendChild(p); }
-    if (i.conferir) { var o = el('p'); if (s !== 'na' && s !== 'ok') o.appendChild(el('b', null, 'O que conferir: ')); o.appendChild(document.createTextNode(i.conferir)); c.appendChild(o); }
-    if (i.fato && (s === 'desacordo' || s === 'conferir')) { var f = el('p'); f.appendChild(el('b', null, s === 'desacordo' ? 'Infração: ' : 'Infração, se confirmar: ')); f.appendChild(document.createTextNode(i.fato)); c.appendChild(f); }
-    var de = el('details'); de.appendChild(el('summary', null, i.n.map(function (k) { return AV.NORMAS[k][0].replace(' Anvisa', '').replace(' Municipal', ' Mun.').replace(' Federal', '') + ', ' + AV.NORMAS[k][1]; }).join(' · ')));
-    i.n.forEach(function (k) { var N = AV.NORMAS[k], p = el('p'); p.appendChild(el('b', null, N[0] + ', ' + N[1] + '. ')); p.appendChild(document.createTextNode(N[2] + ' ')); var a = el('a', 'rt-fonte', 'fonte oficial ↗'); a.href = N[3]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.appendChild(a); de.appendChild(p); });
-    c.appendChild(de);
-    if (i.fato) { var ac = el('div', 'rt-ac'); [['sim', 'Confirmo o desacordo'], ['nao', 'Conferi: está de acordo']].forEach(function (x) { var b = el('button', null, x[1]); b.type = 'button'; b.dataset.dec = x[0]; b.setAttribute('aria-pressed', String(X.dec[i.id] === x[0])); b.addEventListener('click', function () { if (X.dec[i.id] === x[0]) delete X.dec[i.id]; else X.dec[i.id] = x[0]; var y = c.getBoundingClientRect().top; pinta(); var n = document.querySelector('.rt-av[data-id="' + i.id + '"]'); if (n && n.offsetParent) window.scrollBy(0, n.getBoundingClientRect().top - y); }); ac.appendChild(b); }); c.appendChild(ac); }
+    var c = el('article', 'rt-av'), abre = X.ab === i.id; c.dataset.st = s; c.dataset.id = i.id;
+    var cab = el('button', 'rt-cab'); cab.type = 'button'; cab.setAttribute('aria-expanded', String(abre));
+    cab.appendChild(el('span', 'rt-sel2', SEL[s] + (X.dec[i.id] ? ' — conferido pela equipe' : i.ausencia && s === 'desacordo' ? ' — não apareceu nas fotos' : '')));
+    cab.appendChild(el('strong', null, i.titulo)); if (i.achado) cab.appendChild(el('small', null, 'Lido: ' + i.achado));
+    cab.addEventListener('click', function () { var y = c.getBoundingClientRect().top; X.ab = abre ? '' : i.id; pinta(); fixa(i.id, y); }); c.appendChild(cab);
+    var k = el('div'); k.hidden = !abre; c.appendChild(k);
+    if (i.achado) { var p = el('p', null, 'Lido: '); p.appendChild(el('q', null, i.achado)); k.appendChild(p); }
+    if (i.conferir) { var o = el('p'); if (s !== 'na' && s !== 'ok') o.appendChild(el('b', null, 'O que conferir: ')); o.appendChild(document.createTextNode(i.conferir)); k.appendChild(o); }
+    if (i.fato && (s === 'desacordo' || s === 'conferir')) { var f = el('p'); f.appendChild(el('b', null, s === 'desacordo' ? 'Infração: ' : 'Infração, se confirmar: ')); f.appendChild(document.createTextNode(i.fato)); k.appendChild(f); }
+    var de = el('details'); de.appendChild(el('summary', null, i.n.map(function (x) { return AV.NORMAS[x][0].replace(' Anvisa', '').replace(' Municipal', ' Mun.').replace(' Federal', '') + ', ' + AV.NORMAS[x][1]; }).join(' · ')));
+    i.n.forEach(function (x) { var N = AV.NORMAS[x], p = el('p'); p.appendChild(el('b', null, N[0] + ', ' + N[1] + '. ')); p.appendChild(document.createTextNode(N[2] + ' ')); var a = el('a', 'rt-fonte', 'fonte oficial ↗'); a.href = N[3]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.appendChild(a); de.appendChild(p); });
+    k.appendChild(de);
+    if (i.fato) { var ac = el('div', 'rt-ac'); [['sim', 'Confirmo o desacordo'], ['nao', 'Está de acordo']].forEach(function (x) { var b = el('button', null, x[1]); b.type = 'button'; b.dataset.dec = x[0]; b.setAttribute('aria-pressed', String(X.dec[i.id] === x[0])); b.addEventListener('click', function () { decide(i.id, x[0], c.getBoundingClientRect().top); }); ac.appendChild(b); }); k.appendChild(ac); }
     return c;
+  }
+  function fixa(id, y) { var n = document.querySelector('.rt-av[data-id="' + id + '"]'); if (n && n.offsetParent) window.scrollBy(0, n.getBoundingClientRect().top - y); return n; }
+  /* responder abre o próximo item sem decisão, no mesmo lugar da tela; tocar de novo na resposta a desfaz */
+  function decide(id, v, y) {
+    if (X.dec[id] === v) { delete X.dec[id]; pinta(); fixa(id, y); return; }
+    X.dec[id] = v; if (X.ver) X.ver = ''; var p = pend()[0]; X.ab = p ? p.id : ''; pinta();
+    if (p) { var n = fixa(p.id, Math.max(90, Math.min(y, 160))); if (n) n.querySelector('.rt-cab').focus({ preventScroll: true }); } else window.scrollTo(0, 0);
   }
   function normasDe(i) { return i.n.map(function (k) { return AV.NORMAS[k][0] + ', ' + AV.NORMAS[k][1]; }); }
   /* o que vai para a ficha de rotulagem: só o que a equipe confirmou */
@@ -1066,7 +1095,73 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     sec('DE ACORDO, CONFERIDO PELA EQUIPE', r.conferidos); sec('DE ACORDO, PELA LEITURA', r.lidos);
     return L.join('\n');
   }
-  function paraGuardar() { return Object.assign({}, estado, { avaliacao: X.itens.map(function (i) { return { titulo: i.titulo, situacao: SEL[situacao(i)], conferidoPelaEquipe: !!X.dec[i.id], lido: i.achado || null, conferir: i.conferir || null, infracao: i.fato || null, normas: normasDe(i) }; }), tabelaNutricional: { colunas: X.tab.rotulosColuna, linhas: X.tab.linhas, confirmadas: X.certo } }); }
+  /* --- conclusão ---------------------------------------------------------- */
+  function situacaoFinal() {
+    var r = resultado(), n = r.confirmados.length, f = pend().length;
+    return n ? { st: 'nao', t: 'Não conforme', d: n + (n > 1 ? ' desacordos confirmados' : ' desacordo confirmado') + ' pela equipe.' + (f ? ' Ainda há ' + f + ' sem decisão.' : '') }
+      : f ? { st: 'falta', t: 'Dados insuficientes para concluir', d: 'Nenhum desacordo confirmado, e ' + f + (f > 1 ? ' itens ainda sem decisão.' : ' item ainda sem decisão.') }
+      : { st: 'ok', t: 'Nenhum desacordo confirmado', d: 'Vale para os itens avaliados. Não atesta que o rótulo inteiro está regular.' };
+  }
+  function pintaConclusao() {
+    var h = $('rt-concl'), r = resultado(), s = situacaoFinal(), f = pend(); h.textContent = '';
+    var c = el('div', 'rt-fim'); c.dataset.st = s.st; c.appendChild(el('b', null, s.t)); c.appendChild(el('p', null, s.d));
+    if (f.length) { var b = el('button', 'rt-link', 'Voltar e decidir o que falta'); b.type = 'button'; b.id = 'rt-decidir'; b.addEventListener('click', function () { X.ab = f[0].id; X.ver = ''; pinta(); recua(3); }); c.appendChild(b); } h.appendChild(c);
+    var sec = function (t, l) { if (!l.length) return; h.appendChild(el('h2', null, t + ' (' + l.length + ')')); var u = el('ul', 'rt-lista'); l.forEach(function (x) { u.appendChild(el('li', null, x)); }); h.appendChild(u); };
+    sec('Em desacordo, confirmado', r.confirmados.map(function (x) { return x.fato + (x.achado ? ' Lido: “' + x.achado + '”.' : '') + ' ' + x.normas.join('; ') + '.'; }));
+    sec('Sem decisão', f.map(function (i) { return i.titulo; })); sec('De acordo, conferido pela equipe', r.conferidos); sec('De acordo, pela leitura', r.lidos);
+    var a = el('div', 'rt-btns');
+    if (P && P.word) { var w = el('button', 'rt-btn rt-btn-s', 'Baixar relatório (Word)'); w.type = 'button'; w.id = 'rt-word'; w.addEventListener('click', function () { P.word(blocos()); }); a.appendChild(w); }
+    var k = el('button', 'rt-btn rt-btn-s', 'Copiar texto'); k.type = 'button'; k.id = 'rt-copiar';
+    k.addEventListener('click', function () { var ok = function () { diz('Texto copiado.'); }, nao = function () { $('rt-bruto').value = textoResultado(); $('rt-det').open = true; $('rt-bruto').select(); diz('Não deu para copiar sozinho: o texto está selecionado abaixo.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(textoResultado()).then(ok, nao); else nao(); });
+    a.appendChild(k); h.appendChild(a);
+  }
+  /* relatório em Word: o mesmo conteúdo da tela, com a tabela e as fotos */
+  function blocos() {
+    var r = resultado(), s = situacaoFinal(), B = [{ type: 'title', text: 'Avaliação do rótulo por foto' }], p = function (t) { B.push({ type: 'p', text: t }); }, tx = function (v) { return v == null ? '' : String(v).replace('.', ','); };
+    p('Data: ' + new Date(X.quando).toLocaleDateString('pt-BR')); p('Situação: ' + s.t + '. ' + s.d);
+    var sec = function (t, l) { if (l.length) { B.push({ type: 'heading', text: t }); l.forEach(p); } };
+    sec('Em desacordo, confirmado pela equipe', r.confirmados.map(function (c) { return c.fato + (c.achado ? ' Lido no rótulo: “' + c.achado + '”.' : '') + ' Fundamento: ' + c.normas.join('; ') + '.'; }));
+    sec('Sem decisão da equipe', pend().map(function (i) { return i.titulo + (i.st === 'desacordo' ? ' (indício de desacordo)' : '') + '. ' + i.conferir; }));
+    sec('De acordo, conferido pela equipe', r.conferidos); sec('De acordo, pela leitura das fotos', r.lidos);
+    var l = X.tab.linhas.filter(function (x) { return x.encontrado; });
+    if (l.length) { B.push({ type: 'heading', text: 'Tabela nutricional lida' }); B.push({ type: 'table', headers: true, rows: [['Nutriente'].concat(X.tab.rotulosColuna, 'Conferido')].concat(l.map(function (x) { return [x.rotulo + ' (' + x.unidade + ')'].concat(x.valores.map(tx), X.certo[x.id] ? 'Sim' : 'Não'); })) }); }
+    B.push({ type: 'heading', text: 'Texto lido nas fotos' }); p($('rt-bruto').value);
+    if (X.imgs && X.imgs.length) { B.push({ type: 'heading', text: 'Fotos' }); X.imgs.forEach(function (i) { p(i.nome); B.push({ type: 'image', src: i.src }); }); }
+    p('Avaliação de apoio, feita no aparelho a partir das fotos. As constatações são as confirmadas pela equipe. Não cobre regras próprias de cada tipo de produto.');
+    return B;
+  }
+  g.RotuloBlocos = blocos;
+
+  /* --- etapas -------------------------------------------------------------- */
+  var P = null; try { P = window.parent !== window && window.parent.RotuloFoto || null; } catch (e) {}
+  var passo = 1, TIT = ['', 'Fotos do rótulo', 'Números da tabela', 'Resultado', 'Conclusão'];
+  function mostra(n) {
+    if (n > 1 && !X) n = 1; if (n === 2 && !X.tab.linhas.length) n = 3; passo = n;
+    [1, 2, 3, 4].forEach(function (k) { $('rt-p' + k).hidden = k !== n; document.querySelectorAll('.rt-seg i')[k - 1].className = k <= n ? 'on' : ''; });
+    $('rt-passo').textContent = 'Etapa ' + n + ' de 4'; $('rt-tit').textContent = TIT[n];
+    $('rt-volta').hidden = n === 1; if (n > 1) $('rt-prog').classList.add('rt-oculto');
+    $('rt-analisar').hidden = n !== 1; $('rt-segue').hidden = n === 1 && !X || n === 4 && !P;
+    $('rt-segue').textContent = n === 1 ? 'Ver avaliação →' : n === 3 ? 'Concluir →' : n === 4 ? 'Levar para a ficha' : 'Continuar →';
+    $('rt-segue').className = 'rt-btn ' + (n === 1 ? 'rt-btn-s' : 'rt-btn-p'); diz(''); if (n === 3) pinta(); if (n === 4) pintaConclusao(); window.scrollTo(0, 0);
+    $('rt-tit').focus({ preventScroll: true });
+  }
+  /* o módulo registra cada etapa no histórico, para o “voltar” do aparelho andar uma etapa e não sair do aplicativo */
+  function vai(n) { if (n === 2 && !X.tab.linhas.length) n = 3; if (P) P.entra(n); mostra(n); }
+  function recua(n) { if (!(P && P.volta(n))) mostra(n); }
+  g.RotuloPasso = { mostra: mostra, atual: function () { return passo; }, tem: function () { return !!X; } };
+  $('rt-volta').addEventListener('click', function () { recua(passo === 3 && !X.tab.linhas.length ? 1 : passo - 1); });
+  $('rt-segue').addEventListener('click', function () { if (passo === 4) { if (P) P.usa(); return; } vai(passo === 1 ? 2 : passo + 1); });
+
+  /* a avaliação (sem as fotos) fica no aparelho até a equipe limpar ou começar outra análise */
+  var GUARDA = 'alimentos-rotulo-foto-v1';
+  function guarda() { try { if (!X) return localStorage.removeItem(GUARDA); var o = {}; Object.keys(X).forEach(function (k) { if (['foto', 'fx', 'imgs', 'itens', 'contas'].indexOf(k) < 0) o[k] = X[k]; }); o.bruto = $('rt-bruto').value; localStorage.setItem(GUARDA, JSON.stringify(o)); } catch (e) {} }
+  function recupera() {
+    var o = null; try { o = JSON.parse(localStorage.getItem(GUARDA)); } catch (e) {} if (!o || !o.partes || !o.tab || !o.qt) return;
+    var a = $('rt-anterior'); a.hidden = false; a.textContent = 'Há uma avaliação de ' + new Date(o.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + (o.maiores ? ' (' + String(o.maiores).slice(0, 60) + ')' : '') + '. ';
+    var b = el('button', 'rt-link', 'Continuar de onde parou'); b.type = 'button'; b.id = 'rt-retoma'; a.appendChild(b);
+    b.addEventListener('click', function () { X = o; X.imgs = []; $('rt-bruto').value = o.bruto || ''; a.hidden = true; delete X.ab; if (X.tab.linhas.length) renderTabela($('rt-p2')); avalia(); vai(3); });
+  }
 
   /* --- execução ---------------------------------------------------------- */
   /* leitura em que dá para confiar: só ela sustenta um “em desacordo” */
@@ -1076,20 +1171,20 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     return Object.keys(l).map(function (k) { return l[k]; }).filter(function (x) { return /[A-Za-zÀ-ÿ]{3}/.test(x.t.join(' ')); }).sort(function (a, b) { return b.h - a.h; }).slice(0, 3).map(function (x) { return x.t.join(' '); }).join(' · ');
   }
   $('rt-analisar').addEventListener('click', function () {
+    if (X && Object.keys(X.dec).length && !confirm('Avaliar de novo apaga as respostas já dadas nesta avaliação. Continuar?')) return;
     var cat = $('rt-cat').value, forma = $('rt-forma').value, fila = [], lidas = [];
     [['frente', 'Frente'], ['verso', 'Verso'], ['tabela', 'Tabela'], ['lote', 'Lote e validade']].forEach(function (f) { [].forEach.call($('rt-' + f[0]).files, function (a, k, l) { fila.push([f[0], f[1] + (l.length > 1 ? ' ' + (k + 1) : ''), a]); }); });
     $('rt-analisar').disabled = true;
     $('rt-prog').classList.remove('rt-oculto');
     $('rt-barra').style.width = '5%';
     $('rt-alerta').classList.add('rt-oculto');
-    $('rt-saida').textContent = '';
-    $('rt-det').classList.add('rt-oculto');
-    $('rt-exp').classList.add('rt-oculto');
+    $('rt-segue').hidden = true; $('rt-volta').disabled = true;
     diz('Preparando o leitor…');
 
+    var imgs = [], mini = function (c, nome) { var k = Math.min(1, 1100 / Math.max(c.width, c.height)), m = document.createElement('canvas'); m.width = Math.round(c.width * k); m.height = Math.round(c.height * k); m.getContext('2d').drawImage(c, 0, 0, m.width, m.height); imgs.push({ nome: nome, src: m.toDataURL('image/jpeg', 0.72) }); m.width = m.height = 1; };
     OCR.inicia(function () {})
     .then(function () {
-      return fila.reduce(function (pr, f, k) { return pr.then(function () { $('rt-barra').style.width = (10 + 85 * k / fila.length) + '%'; return leFace(f[2], f[1], diz, f[0] === 'tabela').then(function (r) { lidas.push({ face: f[0], nome: f[1], r: r }); if (f[0] === 'frente' || f[0] === 'lote') r.foto = null; }); }); }, Promise.resolve());
+      return fila.reduce(function (pr, f, k) { return pr.then(function () { $('rt-barra').style.width = (10 + 85 * k / fila.length) + '%'; return leFace(f[2], f[1], diz, f[0] === 'tabela').then(function (r) { lidas.push({ face: f[0], nome: f[1], r: r }); try { mini(r.foto, f[1]); } catch (e) {} if (f[0] === 'frente' || f[0] === 'lote') r.foto = null; }); }); }, Promise.resolve());
     })
     .then(function () {
       var de = function (f) { return lidas.filter(function (x) { return x.face === f; }).map(function (x) { return x.r; }); };
@@ -1113,55 +1208,28 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
       var fx = null, foto = null; fontes.forEach(function (r) { if (fx || !r.foto) return; fx = RT.faixas(r.palavras); if (fx) foto = r.foto; });
       if (!foto && fontes[0]) foto = fontes[0].foto || null;
       var avisos = lidas.filter(function (x) { return !boa(x.r); }).map(function (x) { return 'Foto “' + x.nome + '” ruim para leitura' + (x.r.avisos.length ? ' (' + x.r.avisos.join(', ') + ')' : '') + ': refaça mais perto, de frente e sem reflexo.'; });
-      X = { cat: cat, forma: forma, local: $('rt-venda').value === 'local', faces: $('rt-faces').checked, partes: lidas.map(function (x) { return { face: x.face, texto: txt(x.r), boa: boa(x.r) }; }), maiores: maiores(de('frente')[0]), tab: tab, qt: qt, fx: fx, foto: foto, certo: {}, dec: {}, avisos: avisos, ver: '' };
-
-      var saida = $('rt-saida'), h = el('div'); h.id = 'rt-aval'; saida.appendChild(h);
-      if (tab.encontradas >= 1) renderTabela(saida);
-      else saida.appendChild(el('div', 'rt-alerta', 'A tabela nutricional não foi lida, e por isso as porcentagens não foram conferidas. Faça uma foto só da tabela, de frente e sem reflexo. O resto da avaliação continua valendo.'));
-      avalia();
+      X = { cat: cat, forma: forma, local: $('rt-venda').value === 'local', faces: $('rt-faces').checked, partes: lidas.map(function (x) { return { face: x.face, texto: txt(x.r), boa: boa(x.r) }; }), maiores: maiores(de('frente')[0]), tab: tab, qt: qt, fx: fx, foto: foto, certo: {}, dec: {}, avisos: avisos, ver: '', imgs: imgs, quando: Date.now() };
 
       $('rt-bruto').value = lidas.map(function (x) { return '=== ' + x.nome.toUpperCase() + ' ===\n' + x.r.texto; }).join('\n\n');
-      $('rt-det').classList.remove('rt-oculto');
-      estado = { categoria: cat, forma: forma, quantidades: qt, qualidade: lidas.map(function (x) { return { foto: x.nome, medidas: x.r.metricas, confianca: Math.round(x.r.confianca) }; }), analisadoEm: new Date().toISOString(), processamento: 'local' };
-      $('rt-exp').classList.remove('rt-oculto');
-      diz('Avaliação pronta.'); h.scrollIntoView({ block: 'start' });
+      if (tab.encontradas >= 1) renderTabela($('rt-p2')); else $('rt-p2').textContent = '';
+      $('rt-anterior').hidden = true; avalia(); vai(2);
     })
     .catch(function (e) { avisar(e && e.message ? e.message : 'Falha na análise.', true); diz(''); })
     .then(function () {
       $('rt-barra').style.width = '100%';
       setTimeout(function () { $('rt-prog').classList.add('rt-oculto'); $('rt-barra').style.width = '0'; }, 400);
-      $('rt-analisar').disabled = false;
+      $('rt-analisar').disabled = false; $('rt-volta').disabled = false; if (passo === 1) $('rt-segue').hidden = !X;
     });
   });
 
   $('rt-limpar').addEventListener('click', function () {
+    if (X && Object.keys(X.dec).length && !confirm('Apagar as fotos e a avaliação deste rótulo?')) return;
     ['frente', 'verso', 'tabela', 'lote'].forEach(function (f) { $('rt-' + f).value = ''; $('rt-' + f).dispatchEvent(new Event('change')); });
-    $('rt-faces').checked = false; $('rt-saida').textContent = ''; diz(''); estado = null; X = null;
-    $('rt-alerta').classList.add('rt-oculto');
-    $('rt-det').classList.add('rt-oculto');
-    $('rt-exp').classList.add('rt-oculto');
-    atualizaBotao();
+    $('rt-faces').checked = false; X = null; guarda(); $('rt-bruto').value = ''; $('rt-p2').textContent = ''; $('rt-aval').textContent = ''; $('rt-anterior').hidden = true;
+    $('rt-alerta').classList.add('rt-oculto'); atualizaBotao(); mostra(1);
   });
 
-  $('rt-copiar').addEventListener('click', function () {
-    if (!estado) return;
-    var txt = textoResultado(), b = $('rt-copiar');
-    var ok = function () { b.textContent = 'Resultado copiado'; setTimeout(function () { b.textContent = 'Copiar resultado'; }, 1500); };
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(txt).then(ok, function () { alert(txt); });
-    else alert(txt);
-  });
-
-  $('rt-baixar').addEventListener('click', function () {
-    if (!estado) return;
-    var blob = new Blob([JSON.stringify(paraGuardar(), null, 2)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'rotulagem-' + Date.now() + '.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  });
-
+  recupera(); mostra(1);
   window.addEventListener('pagehide', function () { OCR.encerra(); });
 })(window);
 </script>

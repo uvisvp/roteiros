@@ -1,8 +1,9 @@
 /* ——— Alimentos: rotulagem mais direta ———
-   1. Leitura por foto → formulário: o leitor do rótulo ganha “Usar no formulário”,
-      que leva o texto reconhecido, a lista de ingredientes, lote, validade, CNPJ,
-      registro e os valores da porção (açúcares adicionados, gordura saturada,
-      sódio) para os campos da análise. Só preenche campos vazios; a equipe confere.
+   1. Leitura por foto → formulário: o leitor anda por etapas (fotos, números,
+      resultado, conclusão) e, no fim, “Levar para a ficha” preenche o texto
+      reconhecido, a lista de ingredientes, lote, validade, CNPJ, registro e os
+      valores da porção. Só preenche campos vazios; a equipe confere. O “voltar”
+      do aparelho anda uma etapa e, na primeira, fecha o leitor.
    2. Busca inteligente: CNPJ, GTIN, processo e registro são reconhecidos e a
       consulta já é executada.
    3. Organização: subtítulos sem numeração antiga conflitante, identificação em
@@ -34,30 +35,58 @@
   if(troca('facts',f))feitos.push(av.confirmados.length+' constatação(ões) confirmada(s)');
   var vis={},n=[];av.confirmados.forEach(function(c){c.normas.forEach(function(x){if(!vis[x]){vis[x]=1;n.push('- '+x)}})});if(troca('legal',n))feitos.push('normas');
   var k=rec('conclusion');if(k&&av.confirmados.length&&(!k.value||k.value==='Dados insuficientes')&&setCampo(k,'Não conforme',true))feitos.push('conclusão “Não conforme”')}
- function usarNoFormulario(m){var fr=m.querySelector('iframe');var doc=fr&&fr.contentDocument;if(!doc)return;
-  var bruto=(doc.getElementById('rt-bruto')||{}).value||'';
-  if(!bruto.trim()){alert('Analise o rótulo primeiro: escolha as fotos e toque em “Avaliar rótulo”.');return}
-  var feitos=[];var ot=rec('originalText');
-  if(ot){if(!ot.value||confirm('Substituir o texto já registrado em “Texto original do rótulo” pelo texto desta leitura?')){setCampo(ot,bruto,true);feitos.push('texto do rótulo')}}
-  var d=extrai(bruto);
-  var ta=$('#rot-ingr');if(ta&&d.ingredientes&&(!ta.value.trim()||confirm('Substituir a lista de ingredientes já colada pela lista lida na foto?'))){ta.value=d.ingredientes;var det=ta.closest('details');if(det)det.open=true;feitos.push('lista de ingredientes')}
-  if(setCampo(rec('lot'),d.lote))feitos.push('lote');
-  if(setCampo(rec('expiry'),d.validade))feitos.push('validade');
-  if(setCampo(rec('cnpj'),d.cnpj))feitos.push('CNPJ');
-  if(setCampo(rec('registration'),d.registro))feitos.push('registro');
+ function usarNoFormulario(m){var fr=m.querySelector('iframe');var doc=fr&&fr.contentDocument;if(!doc)return false;
+  var bruto=(doc.getElementById('rt-bruto')||{}).value||'';if(!bruto.trim())return false;
+  var feitos=[],mantidos=[],ot=rec('originalText'),ta=$('#rot-ingr'),d=extrai(bruto),ja=[];
+  if(ot&&ot.value.trim()&&ot.value.trim()!==bruto.trim())ja.push('o texto do rótulo');
+  if(ta&&d.ingredientes&&ta.value.trim()&&ta.value.trim()!==d.ingredientes)ja.push('a lista de ingredientes');
+  var troca=!ja.length||confirm('A ficha já tem '+ja.join(' e ')+'. Substituir pelo que foi lido nestas fotos?');
+  if(ot&&(troca||!ot.value.trim())&&setCampo(ot,bruto,true))feitos.push('texto do rótulo');
+  if(ta&&d.ingredientes&&(troca||!ta.value.trim())){setCampo(ta,d.ingredientes,true);feitos.push('lista de ingredientes')}
+  function leva(c,v,nome){if(!c||v==null||v==='')return false;if(setCampo(c,v)){feitos.push(nome);return true}if(String(c.value).trim()!==String(v).trim())mantidos.push(nome+' (na ficha: '+c.value+'; na foto: '+v+')');return false}
+  leva(rec('lot'),d.lote,'lote');leva(rec('expiry'),d.validade,'validade');leva(rec('cnpj'),d.cnpj,'CNPJ');leva(rec('registration'),d.registro,'registro');
   var av=doc.defaultView.RotuloResultado&&doc.defaultView.RotuloResultado(),n=av&&av.nutricao||{};
-  if(setCampo($('#nt-porcao'),n.porcao)){feitos.push('porção');var u=$('#nt-unidade');if(u&&n.unidade&&u.value!==n.unidade){u.value=n.unidade;u.dispatchEvent(new Event('change',{bubbles:true}))}}
-  if(setCampo($('#nt-acucar'),n.acucar))feitos.push('açúcares adicionados');
-  if(setCampo($('#nt-gordura'),n.gordura))feitos.push('gorduras saturadas');
-  if(setCampo($('#nt-sodio'),n.sodio))feitos.push('sódio');
+  if(leva($('#nt-porcao'),n.porcao,'porção')){var u=$('#nt-unidade');if(u&&n.unidade&&u.value!==n.unidade){u.value=n.unidade;u.dispatchEvent(new Event('change',{bubbles:true}))}}
+  leva($('#nt-acucar'),n.acucar,'açúcares adicionados');leva($('#nt-gordura'),n.gordura,'gorduras saturadas');leva($('#nt-sodio'),n.sodio,'sódio');
   if(av)levaAvaliacao(av,feitos);
-  m.hidden=true;
-  var alvo=$('#food-evidencias');if(alvo){alvo.open=true;alvo.scrollIntoView({block:'start'})}
-  status(feitos.length?'Preenchido a partir da foto: '+feitos.join(', ')+'. Confira cada campo com o rótulo antes de concluir; campos já preenchidos não foram alterados.':'A leitura não trouxe dados novos para o formulário. Confira o texto reconhecido e preencha manualmente.')}
- function prepararModal(){var m=$('#food-ocr-modal');if(!m||m.querySelector('[data-rm-usar]'))return;var head=m.querySelector('.food-ocr-head');if(!head)return;
+  status('');resumo(feitos,mantidos);return true}
+ /* depois de levar: o que entrou, o que ficou como estava e para onde seguir */
+ function resumo(feitos,mantidos){var st=$('#food-record-status');if(!st)return;var c=$('#rm-foto-fim');if(!c){c=document.createElement('div');c.id='rm-foto-fim';c.setAttribute('role','status');c.tabIndex=-1;st.parentNode.insertBefore(c,st.nextSibling)}c.textContent='';
+  function p(t,b){var x=document.createElement(b?'b':'p');x.textContent=t;c.appendChild(x)}
+  p(feitos.length?'Avaliação levada para a ficha':'A foto não trouxe dados novos para a ficha',true);
+  if(feitos.length)p('Preenchido: '+feitos.join(', ')+'. Confira com o rótulo antes de concluir.');
+  if(mantidos.length)p('Ficou como estava na ficha: '+mantidos.join('; ')+'. Se for outro produto, use “Nova análise do produto” antes.');
+  var l=document.createElement('div');[['Conferir a identificação','food-identificacao'],['Ir para a conclusão e o relatório','food-conclusao'],['Voltar à avaliação da foto','']].forEach(function(x){var b=document.createElement('button');b.type='button';b.textContent=x[0];
+   b.onclick=function(){if(!x[1]){var o=$('#food-ocr');if(o)o.click();return}var a=document.getElementById(x[1]);if(a){a.open=true;solta();a.scrollIntoView({block:'start',behavior:'instant'})}};l.appendChild(b)});c.appendChild(l);
+  c.focus({preventScroll:true})}
+ /* sem animação: a volta no histórico interrompe a rolagem suave e a tela ficaria no meio da ficha */
+ /* o preenchimento dispara “change”, e campo/ancora.js seguraria a tela no campo preenchido */
+ function solta(){try{document.dispatchEvent(new CustomEvent('uvis-padrao:vai'))}catch(e){}}
+ function aoResumo(){var c=$('#rm-foto-fim');solta();if(c)c.scrollIntoView({block:'center',behavior:'instant'})}
+
+ /* leitor aberto por cima do módulo; cada etapa é uma entrada do histórico ({rt: pilha de etapas}) */
+ var pilha=[],chega=null;
+ function modal(){return $('#food-ocr-modal')}
+ function leitor(){var m=modal(),f=m&&m.querySelector('iframe');try{return f&&f.contentWindow&&f.contentWindow.RotuloPasso||null}catch(e){return null}}
+ function grava(nova,troca){try{history.scrollRestoration='manual';history[troca?'replaceState':'pushState']({rt:nova},'');pilha=nova;return true}catch(e){return false}}
+ function esconde(){var m=modal();if(m)m.hidden=true}
+ function abre(){var m=modal();if(!m)return;m.hidden=false;var l=leitor(),n=l?l.atual():1;if(!pilha.length)grava([n])}
+ function sai(){var k=pilha.length;pilha=[];esconde();if(k)try{history.go(-k)}catch(e){}}
+ window.RotuloFoto={
+  entra:function(n){return pilha.length?grava(pilha.concat(n)):false},
+  volta:function(n){if(!pilha.length)return false;var i=pilha.lastIndexOf(n,pilha.length-2);if(i<0){grava(pilha.slice(0,-1).concat(n),true);return false}try{history.go(i-pilha.length+1);return true}catch(e){return false}},
+  usa:function(){var m=modal();if(m&&usarNoFormulario(m)){chega=aoResumo;sai();aoResumo()}},
+  word:function(b){return window.RoteiroDocuments&&RoteiroDocuments.downloadBlocks(b,'Avaliacao_rotulo')}};
+ window.addEventListener('popstate',function(e){var r=e.state&&e.state.rt,m=modal();if(!m)return;
+  if(!r||!r.length){pilha=[];esconde();if(chega){var c=chega;chega=null;c();requestAnimationFrame(c)}return}pilha=r;m.hidden=false;var l=leitor();if(l)l.mostra(r[r.length-1])});
+ /* reabrir mostra a avaliação onde estava, em vez de recarregar o leitor */
+ document.addEventListener('click',function(e){if(e.target&&e.target.id==='food-ocr'&&modal()){e.preventDefault();e.stopImmediatePropagation();abre()}},true);
+ /* “Nova análise do produto” apaga também a avaliação guardada pelo leitor */
+ var nova=false;document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('button');if(b&&/^Nova análise do produto$/.test(b.textContent.trim()))nova=true},true);
+ window.addEventListener('pagehide',function(){try{if(nova&&localStorage.getItem('alimentos-ficha-v1')===null)localStorage.removeItem('alimentos-rotulo-foto-v1')}catch(e){}});
+ function prepararModal(){var m=modal();if(!m||m.dataset.rm)return;var head=m.querySelector('.food-ocr-head'),fechar=m.querySelector('#food-ocr-close');if(!head||!fechar)return;m.dataset.rm='1';
   var tt=head.querySelector('strong,b,h2,h3');if(tt&&/Leitura automática/.test(tt.textContent))tt.textContent='Rótulo por foto';
-  var b=document.createElement('button');b.type='button';b.setAttribute('data-rm-usar','');b.textContent='Usar no formulário';b.className='rm-usar';b.onclick=function(){usarNoFormulario(m)};
-  var fechar=head.querySelector('#food-ocr-close');head.insertBefore(b,fechar||null)}
+  fechar.onclick=sai;abre()}
  new MutationObserver(prepararModal).observe(document.body,{childList:true});
 
  /* ---------- 2. busca inteligente ---------- */
@@ -124,5 +153,5 @@
  document.addEventListener('change',function(e){if(e.target&&e.target.matches&&e.target.matches('[data-food-record="kind"]'))supl()});
  (function espera(n){if(organizar()||n>100)return;setTimeout(function(){espera(n+1)},100)})(0);
 
- document.head.insertAdjacentHTML('beforeend','<style id="rm-style">.rm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}.rm-fontes{margin:14px 0;border:1px solid #dce5e0;border-radius:12px;background:#fff;padding:0 14px}.rm-fontes>summary{cursor:pointer;padding:12px 0;font-weight:800;color:#28573e}.rm-fontes[open]{padding-bottom:10px}.rm-fontes .normas-rotulo{border:0;box-shadow:none;padding:0;margin:0}.food-ocr-head{gap:8px}.food-ocr-head b{flex:1}.rm-nomes{display:grid;gap:6px}.rm-nomes button{text-align:left;padding:10px 12px;border:1px solid #dce5e0;border-radius:10px;background:#fff;cursor:pointer;font:inherit}.rm-nomes button:hover{border-color:#1f7a4d}.rm-nomes b{display:block;color:#1c3d2c}.rm-nomes span{display:block;font-size:.8rem;color:#5c6b63}.food-ocr-head .rm-usar{border:0;border-radius:999px;background:#1f7a4d;color:#fff;font-weight:800;padding:8px 14px}</style>');
+ document.head.insertAdjacentHTML('beforeend','<style id="rm-style">.rm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 14px}.rm-fontes{margin:14px 0;border:1px solid #dce5e0;border-radius:12px;background:#fff;padding:0 14px}.rm-fontes>summary{cursor:pointer;padding:12px 0;font-weight:800;color:#28573e}.rm-fontes[open]{padding-bottom:10px}.rm-fontes .normas-rotulo{border:0;box-shadow:none;padding:0;margin:0}.food-ocr-head{gap:8px}.food-ocr-head b{flex:1}.rm-nomes{display:grid;gap:6px}.rm-nomes button{text-align:left;padding:10px 12px;border:1px solid #dce5e0;border-radius:10px;background:#fff;cursor:pointer;font:inherit}.rm-nomes button:hover{border-color:#1f7a4d}.rm-nomes b{display:block;color:#1c3d2c}.rm-nomes span{display:block;font-size:.8rem;color:#5c6b63}#food-evidencias label.b{display:block;margin:10px 0;padding:11px 14px;min-height:44px;box-sizing:border-box;text-align:center;border:1px solid #c5d3cb;border-radius:10px;background:#fff;color:#1c3d2c;font-weight:700;cursor:pointer}#food-ocr-close{min-height:44px;padding:7px 16px}@media(max-width:680px){.food-ocr-modal .food-ocr-box{height:100%;border-radius:0}}#rm-foto-fim{border:1px solid #cfe0d6;border-left:5px solid #1f7a4d;border-radius:10px;background:#fff;padding:12px 14px;margin:12px 0;outline:none}#rm-foto-fim b{font-size:1.05rem;color:#1c3d2c}#rm-foto-fim p{margin:6px 0 0}#rm-foto-fim div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#rm-foto-fim button{flex:1 1 200px;min-height:44px;border:1px solid #c5d3cb;border-radius:10px;background:#fff;color:#1c3d2c;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer}</style>');
 })();
