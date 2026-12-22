@@ -331,7 +331,7 @@ function completaReferencias(visa) {
     const norma = visa[r.arquivo], no = norma && norma.nos.filter(n => n.id === r.id);
     const base = norma && Object.values(refs).find(x => x.arquivo === r.arquivo && x.sha256_texto === norma.sha256_texto);
     if (!base || no.length !== 1 || !String(no[0].status_vigencia || '').startsWith('vigente')) throw Error('VISA_LOCAL: referência sem base validada: ' + r.id);
-    Object.assign(r, {sha256_texto: base.sha256_texto, validado_em: base.validado_em, fonte_oficial: r.fonte_oficial || base.fonte_oficial});
+    for (const k of ['sha256_texto', 'validado_em', 'fonte_oficial']) if (r[k] === undefined && base[k] !== undefined) r[k] = base[k];
   }
 }
 function aplica(visa) {
