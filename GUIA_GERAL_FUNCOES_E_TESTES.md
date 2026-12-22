@@ -87,12 +87,25 @@ Os quatro núcleos usam a mesma tela da drogaria e da manipulação (componente 
 
 - cabeçalho na cor do núcleo, com voltar, título centralizado e os botões Fotos e Salvas;
 - abas Roteiro, Infrações e Relatório;
-- faixa de seções (Todas + seções) e três níveis: lista de seções › grade de itens numerados (1.1, 1.2…) › tela do item, com a faixa de itens da seção;
+- roteiro em folha contínua: rolar passa por todos os itens e seções, na ordem; no alto, a barra da seção (toque abre o sumário, o assistente e “o que falta”) e a faixa de itens. A grade continua mostrando todas as seções;
 - rodapé fixo: ← anterior, limpar (item ou seção), grade (todas as seções), → próximo; o voltar do celular volta um nível e cada tela nova começa no topo;
 - respostas **Cumpre / Não cumpre / Não se aplica** (nos documentos dos serviços assistenciais: Apresentou / Não apresentou / Não se aplica); o texto do relatório não mudou;
 - foto, nota e fontes ficam recolhidas em “Foto, nota e fontes” / “Foto”;
 - a Seção 1 reúne identificação e perfil. **O perfil não esconde verificações**: o que depende de tipo, processo ou característica não marcada aparece com o aviso “Fora do perfil marcado” e pode ser marcado como “Não se aplica” (por pergunta, por item ou, em Odontologia, de uma vez no Perfil do serviço);
 - layout fluido para celular (6,1″ a 6,7″), tablet de 10,1″ e computador, sem rolagem horizontal e com botões de pelo menos 40 px.
+
+### Rolagem contínua, assistente e página inicial (todos os roteiros)
+
+- Drogaria, Atacadista e Farmácia com manipulação usam `roteiro-corrido/camada.js`; os demais, `padrao-uvis.js` com `roteiro-corrido/padrao.js`. Perguntas, respostas e relatório continuam sendo os de cada roteiro.
+- O assistente e a busca nas Infrações só localizam textos que já existem (perguntas, orientações, inventário, glossário), com o dicionário de termos do dia a dia.
+- A busca da página inicial usa `roteiro-corrido/indice.json`. Depois de mudar perguntas: `node scripts/roteiro-corrido-indice.cjs` e `bash scripts/repack-cadeia.sh`; a suíte acusa índice desatualizado.
+
+### Rotulagem: avaliação do rótulo por foto
+
+- Quatro fotos (frente, verso, tabela, lote e validade), com a qualidade de cada uma avaliada na hora. A leitura é feita no aparelho.
+- Regras em `rotulagem-avaliacao.js`. Cada requisito sai como “de acordo”, “em desacordo”, “conferir” ou “não se aplica”, com o que foi lido, o que conferir, a infração e a norma.
+- O que não foi lido nunca vira infração: vira “conferir”. As contas (porção, %VD, energia, arredondamento) só apontam desacordo depois que o inspetor confirma os números ao lado do recorte da foto.
+- Só o que o inspetor confirma vai para a ficha. Não avalia padrões de identidade e qualidade de cada produto.
 
 ### Alimentos e serviços de alimentação
 

@@ -39,6 +39,7 @@ function busca(){var t=inp.value.trim(),h='';and.hidden=t.length>1;if(t.length<2
   var linha=function(k){var x=g[k].x;return '<button type="button" data-vai="'+ROT.indexOf(x.r)+'" data-k="'+esc(x.e.k)+'" data-t="'+esc(x.t.id)+'" data-q="'+esc(g[k].q)+'"><small>'+esc(nomeDe(x.r))+' › '+esc(x.e.t)+'</small><b>'+esc(x.t.t)+'</b>'+(g[k].q?'<span>'+esc(g[k].q)+'</span>':'')+(x.t.p?'<small>Aparece conforme o tipo marcado na identificação</small>':'')+'</button>'};
   if(b.ex.length)h+='<p class="uvs-ex2">'+b.ex.map(function(x){return '“'+esc(x.termo)+'” também é procurado como: '+esc(acento(x.tecnico))}).join(' · ')+'</p>';
   if(o.length)h+='<h3>Nas perguntas dos roteiros</h3>';
+  if(o.length&&!$('uvs-busca-res').querySelector('button'))$('uvs-busca-res').innerHTML=''; /* “nenhum roteiro com esse nome” confunde quando há perguntas */
   /* primeiro o melhor tema de cada roteiro; depois os demais */
   var ja={},pri=o.filter(function(k){var c=k.split('§')[0];return !ja[c]&&(ja[c]=1)});o=pri.concat(o.filter(function(k){return pri.indexOf(k)<0})).slice(0,40);
   h+=o.slice(0,8).map(linha).join('');if(o.length>8)h+='<details class="uvs-mais"><summary>Mais '+(o.length-8)+' em outros temas e roteiros</summary>'+o.slice(8).map(linha).join('')+'</details>';
