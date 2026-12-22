@@ -610,7 +610,20 @@ blocoAltera('app--distribuidoras-transportadoras', s => trocaEm(s, "{C:'Cumpre',
 /* 7za. Drogaria — correções declaradas no VISA_LOCAL (scripts/drogaria/visa-local-correcoes.cjs),
    cada uma com motivo e data da autorização. */
 blocoAltera('app--drogaria', s => catalogoDrogaria(s, visa => require('./drogaria/visa-local-correcoes.cjs').aplica(visa)),
-  fs.readFileSync(path.join(__dirname, 'drogaria', 'visa-local-correcoes.cjs'), 'utf8'));
+  fs.readFileSync(path.join(__dirname, 'drogaria', 'visa-local-correcoes.cjs'), 'utf8') + fs.readFileSync(path.join(__dirname, 'drogaria', 'rdc-1000-2025.json'), 'utf8'));
+
+/* 7zb. SNCR (22/12/2026): etapa eletrônica em operação desde 30/09/2026 e art. 18 da RDC 1.000/2025 na
+   redação da RDC 1.046/2026. A exceção decide se há ou não irregularidade: fica
+   visível nos dois itens da Drogaria que ela afeta (campo ajuda, em visa-local-correcoes.cjs), na orientação
+   recolhida e no cartão da Manipulação. */
+const SNCR_EXC = 'Receita de Controle Especial e receita sujeita à retenção emitidas em meio eletrônico sem número do SNCR até 03/03/2027 são aceitas durante a validade';
+blocoAltera('app--drogaria', s => {
+  s = trocaEm(s, 'O cronograma da funcionalidade eletrônica foi prorrogado, então confirme a data vigente antes de exigir a numeração do sistema em receituário eletrônico.',
+    'O registro de uso de receituário eletrônico pela farmácia funciona desde 30/09/2026.","Exceção até 03/03/2027: ' + SNCR_EXC + '. Não é irregularidade a falta de número ou de registro nelas. A partir de 04/03/2027 o número é obrigatório. A exceção não vale para Notificação de Receita eletrônica. (RDC nº 1.000/2025, art. 18, redação da RDC nº 1.046/2026)', 'dica do SNCR');
+  return trocaEm(s, 'emitido nativamente em serviço de prescrição integrado ao SNCR — documento emitido', 'emitido nativamente em serviço de prescrição integrado ao SNCR, salvo a exceção do art. 18 (abaixo) — documento emitido', 'dica do SNCR: ressalva da exceção');
+}, SNCR_EXC);
+blocoAltera('app--farmacia-manipulacao', s => trocaEm(s, '"title":"Receituário eletrônico (SNCR)","sub":"Marque só o que foi constatado na amostragem."',
+  '"title":"Receituário eletrônico (SNCR)","sub":"Marque só o que foi constatado na amostragem. ' + SNCR_EXC + ', sem irregularidade; Notificação de Receita não tem essa exceção (RDC 1.000/2025, art. 18, redação da RDC 1.046/2026)."', 'exceção do SNCR na manipulação'), SNCR_EXC);
 
 fs.writeFileSync(FILE, h);
 console.log('Núcleo Medicamentos: ajustes do site Medicamentos aplicados; catálogo com Drogaria, Manipulação e Atacadista.');

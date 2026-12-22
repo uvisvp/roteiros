@@ -111,6 +111,30 @@ const CORRECOES = [
     de: 'Lei Municipal nº 13.725/2004, art. 50; RDC Anvisa nº 1.000/2025, art. 13, II e III, observada a.',
     para: 'Lei Municipal nº 13.725/2004, art. 50; RDC Anvisa nº 1.000/2025, art. 13, II e III.',
     motivo: 'Citação truncada (“observada a.”). A RDC nº 1.028/2026 só alterou o prazo de disponibilização do SNCR (art. 16 da RDC nº 1.000/2025), assunto do alerta do item, e não é dispositivo infringido.', autorizado: '2026-12-09'},
+  /* SNCR em operação desde 30/09/2026 (página do SNCR no portal da Anvisa, conferida em 22/12/2026) e art. 18
+     da RDC 1.000/2025 na redação da RDC 1.046/2026. */
+  {arquivo: 'roteiros/drogaria-inventario.json', item: 'eletr_sncr', campo: 'text',
+    de: 'Deixar de conferir a numeração e registrar integralmente a utilização do receituário eletrônico no SNCR, após a disponibilização operacional da funcionalidade.',
+    para: 'Deixar de conferir a numeração ou de registrar integralmente a utilização do receituário eletrônico no SNCR.',
+    motivo: 'A funcionalidade está disponível desde 30/09/2026: a condição deixou de fazer sentido no texto da infração.', autorizado: '2026-12-22'},
+  {arquivo: 'roteiros/drogaria-inventario.json', item: 'eletr_sncr', campo: 'alert',
+    de: 'Somente após a disponibilização operacional do SNCR e observada a regra de transição.',
+    para: 'Vale para dispensação a partir de 30/09/2026. Receita de Controle Especial ou sujeita à retenção emitida em meio eletrônico sem número do SNCR até 03/03/2027 é aceita durante a validade e não configura esta infração (RDC nº 1.000/2025, art. 18, caput e § 1º, redação da RDC nº 1.046/2026). A exceção não abrange a Notificação de Receita.',
+    motivo: 'Regra de transição do art. 18 na redação da RDC 1.046/2026.', autorizado: '2026-12-22'},
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'eletronico_numeracao', campo: 'ajuda', de: undefined,
+    para: 'Receita de Controle Especial ou sujeita à retenção emitida sem número do SNCR até 03/03/2027 é aceita durante a validade: não marque este item por isso. Notificação de Receita não tem essa exceção (RDC 1.000/2025, art. 18, redação da RDC 1.046/2026).',
+    motivo: 'Aviso visível no item: a exceção do art. 18 decide se há irregularidade.', autorizado: '2026-12-22'},
+  {arquivo: 'roteiros/drogaria.json', lista: 'perguntas', item: 'eletronico_registro', campo: 'ajuda', de: undefined,
+    para: 'Receita de Controle Especial ou sujeita à retenção emitida sem número do SNCR até 03/03/2027 é aceita durante a validade: não marque este item por isso. Notificação de Receita não tem essa exceção (RDC 1.000/2025, art. 18, redação da RDC 1.046/2026).',
+    motivo: 'Aviso visível no item: a exceção do art. 18 decide se há irregularidade.', autorizado: '2026-12-22'},
+  {arquivo: 'roteiros/drogaria-inventario.json', item: 'eletr_guarda', campo: 'text',
+    de: 'Não guardar os registros eletrônicos de utilização pelo prazo legal ou não os disponibilizar à fiscalização, após a implantação da funcionalidade.',
+    para: 'Não guardar os registros eletrônicos de utilização pelo prazo legal ou não os disponibilizar à fiscalização.',
+    motivo: 'Idem: funcionalidade disponível desde 30/09/2026.', autorizado: '2026-12-22'},
+  {arquivo: 'roteiros/drogaria-inventario.json', item: 'eletr_guarda', campo: 'alert',
+    de: 'Somente após a disponibilização operacional do SNCR.',
+    para: 'Vale para dispensação a partir de 30/09/2026, quando o registro de uso passou a existir no SNCR.',
+    motivo: 'Idem.', autorizado: '2026-12-22'},
   {arquivo: 'roteiros/drogaria-inventario.json', item: 'super_sep', campo: 'citation',
     de: 'Lei Municipal nº 13.725/2004, arts. 46 e 50; Lei Federal nº 5.991/1973, art. 6, §§ 2º e 5º, incluídos pela; Lei Federal nº 15.357/2026.',
     para: 'Lei Municipal nº 13.725/2004, arts. 46 e 50; Lei Federal nº 5.991/1973, art. 6, §§ 2º e 5º.',
@@ -268,7 +292,32 @@ const NOVOS = [
       citation: 'Lei Municipal nº 13.725/2004, arts. 46 e 50; RDC Anvisa nº 44/2009, art. 31, caput.',
       refs: ['lm46', 'lm50', 'r44_30_39'], scope: [], alert: ''}}
 ];
+/* Norma embutida trocada pela versão atual da base-vigilancia (dados/legislacao_v12/normas), com a
+   assinatura do texto nas referências do catálogo. `sncr`: a partir de que data da inspeção aparecem os
+   itens que dependem do SNCR (sncrActive); sem data, eles ficam escondidos. */
+const NORMAS = [
+  {arquivo: 'legislacao_v12/normas/rdc-1000-2025.json', fonte: './rdc-1000-2025.json',
+    de: 'bbc314e4814220129daafebdc8be487f9cebfbafaae9885cd4a80cfbdd35b195',
+    motivo: 'Art. 18 na redação da RDC 1.046/2026; texto inteiro conferido no AnvisaLegis.', validado: '2026-12-22', autorizado: '2026-12-22'}
+];
+const SNCR = {operacional_desde: '2026-09-30', prazo_disponibilizacao: '2026-09-30', dias_transicao: 0, emissao_sem_numero_ate: '2027-03-03', numeracao_obrigatoria_desde: '2027-03-04',
+  fonte_oficial: 'https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/inicio-de-nova-etapa-do-sncr-o-que-muda-a-partir-de-30-de-setembro'};
+function aplicaNormas(visa) {
+  const cat = visa['roteiros/drogaria.json'];
+  for (const c of NORMAS) {
+    const nova = require(c.fonte), atual = visa[c.arquivo];
+    if (!atual || ![c.de, nova.sha256_texto].includes(atual.sha256_texto)) throw Error('VISA_LOCAL: ' + c.arquivo + ' com texto inesperado');
+    visa[c.arquivo] = JSON.parse(JSON.stringify(nova));
+    for (const r of Object.values(cat.referencias)) if (r.arquivo === c.arquivo) {
+      if (!nova.nos.some(n => n.id === r.id)) throw Error('VISA_LOCAL: ' + r.id + ' não existe na versão atual da norma');
+      r.sha256_texto = nova.sha256_texto; r.validado_em = c.validado;
+    }
+  }
+  if (![null, SNCR.operacional_desde].includes(cat.sncr.operacional_desde)) throw Error('VISA_LOCAL: data do SNCR inesperada');
+  cat.sncr = Object.assign({}, SNCR);
+}
 function aplica(visa) {
+  aplicaNormas(visa);
   for (const c of CORRECOES) {
     const it = (visa[c.arquivo] && visa[c.arquivo][c.lista || 'itens'] || []).find(x => x.id === c.item);
     if (!it) throw Error('VISA_LOCAL: item ' + c.item + ' não localizado em ' + c.arquivo);
@@ -288,4 +337,4 @@ function aplica(visa) {
   }
   return visa;
 }
-module.exports = {CORRECOES, NOVOS, aplica};
+module.exports = {CORRECOES, NOVOS, NORMAS, SNCR, aplica};
