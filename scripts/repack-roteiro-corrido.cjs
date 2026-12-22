@@ -31,11 +31,11 @@ bloco('rec--glossario.json', JSON.stringify(JSON.parse(le('glossario.json'))));
 
 /* tela inicial: busca de perguntas, CNPJ e produto; em andamento e guardadas */
 bloco('rec--corrido-indice.json', le('indice.json'));
-{ const src = le('motor.js') + 'var INICIO_CSS=' + JSON.stringify(le('inicio.css')) + ';\n' + le('inicio.js'), tag = '<script id="uvs-inicio">(function(){' + src.replace(/<\/(script)/gi, '<\\/$1') + '})();</script>', re = /<script id="uvs-inicio">[\s\S]*?<\/script>/, a = '<script id="uvs-campo-uso">';
+{ const src = fs.readFileSync(path.join(root, 'leitor', 'bibliotecas.js'), 'utf8') + le('motor.js') + 'var INICIO_CSS=' + JSON.stringify(le('inicio.css')) + ';\n' + le('inicio.js'), tag = '<script id="uvs-inicio">(function(){' + src.replace(/<\/(script)/gi, '<\\/$1') + '})();</script>', re = /<script id="uvs-inicio">[\s\S]*?<\/script>/, a = '<script id="uvs-campo-uso">';
   if (re.test(html)) html = html.replace(re, () => tag); else { const i = html.indexOf('</script>', html.indexOf(a)) + 9; if (html.split(a).length !== 2) throw Error('âncora uvs-campo-uso'); html = html.slice(0, i) + '\n' + tag + html.slice(i); } }
 
 /* leitor de documentos no aparelho: a ponte entra em todos os roteiros e o módulo é aberto pela casca (que o service worker controla) */
-bloco('rec--leitor.js', fs.readFileSync(path.join(root, 'leitor', 'ponte.js'), 'utf8'));
+bloco('rec--leitor.js', ['ponte.js', 'conferencia.js'].map(f => fs.readFileSync(path.join(root, 'leitor', f), 'utf8')).join('\n'));
 /* aplicado depois da base comprimida e, por isso, antes dela no módulo; o trecho de repack-base-gz.cjs não muda */
 troca("    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--base-gz.js') + '</scr'+'ipt>'; });\n", "    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--leitor.js') + '</scr'+'ipt>'; });\n    window.__uvsLeitor = window.__uvsLeitor || function(){ return import(new URL('./leitor/1/leitor.js', location.href).href); };\n    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--base-gz.js') + '</scr'+'ipt>'; });\n", 'leitor de documentos');
 
@@ -43,6 +43,11 @@ troca("    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' +
 for (const [id, src] of blocks) { let t = src; if (!t || !t.includes('let qualityScore = 0;')) continue;
   for (const [de, para] of [["      let qualityScore = 0;\n", "      let qualityScore = 0, menorConfianca = 100;\n"], ["        qualityScore += r.quality.score;\n", "        qualityScore += r.quality.score; menorConfianca = Math.min(menorConfianca, r.confidence || 0);\n"], ["      if (!inspectFields(type, merged).missingRequired.length) break;\n", "      if (!inspectFields(type, merged).missingRequired.length) break;\n      // Leitor do aparelho com leitura segura: o campo que falta não está legível no documento, e repetir a mesma imagem não o traz.\n      if (window.Tesseract && window.Tesseract.ultimo === 'aparelho' && menorConfianca >= 88) break;\n"]]) { if (t.split(de).length !== 2) throw Error('leituras repetidas em ' + id); t = t.replace(de, () => para); }
   bloco(id, t); }
+
+/* a leitura documental e a tela de conferência vão copiadas dentro de alguns roteiros: todas as cópias seguem os arquivos-fonte */
+{ const fonte = f => fs.readFileSync(path.join(root, f), 'utf8').trim().replace(/\n\/\*med:\w+\*\/$/, ''), PARES = [['drogaria-ocr-tools.js', '/*\n * DROGARIA — leitura documental (OCR)', 'downloadPhotoBook })\n  });\n})();'], ['ocr-padrao.js', '/* ——— OCR padronizado do núcleo de Medicamentos ———', ' window.OcrPadrao={OCR:OCR,FICHAS:FICHAS,ler:ler,ficha:ficha,util:{brParaIso:brParaIso,isoParaBr:isoParaBr}};\n})();'], ['drogaria-review.js', null]];
+  for (const [f, ini, fim] of PARES) { const novo = fonte(f); if (!ini) { bloco('rec--' + f, fs.readFileSync(path.join(root, f), 'utf8')); continue; } if (!novo.startsWith(ini) || !novo.endsWith(fim)) throw Error('limites de ' + f);
+    for (const [id] of blocks) { const at = lz.decompressFromBase64((html.match(new RegExp('<script type="text/plain" id="' + id.replace(/[.]/g, '\\.') + '">([\\s\\S]*?)</script>')) || [])[1] || ''); if (!at) continue; const a = at.indexOf(ini); if (a < 0) continue; const z = at.indexOf(fim, a); if (z < 0 || at.indexOf(ini, a + 9) >= 0) throw Error('cópia de ' + f + ' em ' + id); const t = at.slice(0, a) + novo + at.slice(z + fim.length); if (t !== at) bloco(id, t); } } }
 
 /* 2 — portas */
 troca("var roteiroAnterior=roteiroView;\n", "var roteiroAnterior=roteiroView;window.__p2x={itens:itens,primeiro:conteudoPrimeiro,normal:conteudoNormal};\n", 'Atacadista: itens da seção');
@@ -70,5 +75,6 @@ troca("    if(app==='drogaria' || app==='distribuidoras-transportadoras'){\n    
 troca("app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido=", "app==='distribuidoras-transportadoras' || app==='farmacia-manipulacao' || padraoApps.includes(app)){\n      var corrido=", 'casca: roteiro corrido na Manipulação');
 troca("rec('rec--corrido.js').replace(", "rec(padraoApps.includes(app)?'rec--corrido-padrao.js':'rec--corrido.js').replace(", 'casca: camada de cada família');
 troca("    if(window.__p2&&__p2.ativo())return; /* o roteiro corrido mantém a posição sozinho */", "    if(window.__p2&&__p2.ativo()||window.UvisPadrao&&UvisPadrao.corrido&&UvisPadrao.corrido())return; /* o roteiro corrido mantém a posição sozinho */", 'casca: posição ao responder (componente padrão)');
+troca("      s = fimCorpo >= 0 ? s.slice(0,fimCorpo)+corrido+s.slice(fimCorpo) : s+corrido;\n    }\n    return s;\n", "      s = fimCorpo >= 0 ? s.slice(0,fimCorpo)+corrido+s.slice(fimCorpo) : s+corrido;\n    }\n    return window.__uvsLocal ? window.__uvsLocal(s) : s; /* bibliotecas da pasta do aplicativo */\n", 'casca: bibliotecas do aparelho');
 fs.writeFileSync(file, html);
 console.log('repack-roteiro-corrido: rolagem contínua, assistente e dicionário em todos os roteiros.');

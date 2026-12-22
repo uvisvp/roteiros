@@ -1,7 +1,7 @@
 /* Service worker — Inspeção Sanitária / UVIS */
 'use strict';
 
-const VERSAO = '20261222-5';
+const VERSAO = '20261222-6';
 /* Prefixo exclusivo dos Roteiros: o domínio uvisvp.github.io hospeda outras
    ferramentas (ex.: Manual da Praça), e o worker não pode apagar caches delas. */
 const PREFIXO = 'roteiros-';
@@ -13,10 +13,20 @@ const CACHE_LEITOR = PREFIXO + 'leitor';
 const PASTA_LEITOR = new URL('./leitor/1/', self.location.href).href;
 /* Bibliotecas externas com versão fixa no endereço (leitura de PDF, planilhas): guardadas após o primeiro uso. */
 const LIB_FIXA = /^https:\/\/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\/[^?]+@\d+\.\d+\.\d+\//;
+const ESCOPO = new URL('./', self.location.href).href;
+/* Cópias das bibliotecas de PDF, Word, código de barras e QR Code (cerca de 0,7 MB): guardadas na instalação, para
+   funcionarem sem internet desde o início. Quem as entrega aos roteiros é leitor/bibliotecas.js. */
+const PASTA_LIBS = ESCOPO + 'bibliotecas/';
+const LIBS = ['pdf-3.11.174.min.js', 'pdf.worker-3.11.174.min.js', 'jszip-3.10.1.min.js', 'jsqr-1.4.0.js', 'zxing-library-0.21.3.min.js', 'zxing-browser-0.1.5.min.js'];
+async function guardaLibs() {
+  const cache = await caches.open(CACHE_LEITOR);
+  await Promise.all(LIBS.map(async n => {
+    try { if (await cache.match(PASTA_LIBS + n)) return; const r = await fetch(PASTA_LIBS + n); if (r.ok && r.status === 200) await cache.put(PASTA_LIBS + n, r); } catch (_) {}
+  }));
+}
 /* Nomes usados pelos Roteiros até 20261125-2: migrados na ativação, sem varrer o domínio. */
 const LEGADO_APP = /^app-\d{8}-\d+$/;
 const LEGADO_DADOS = 'dados-v1';
-const ESCOPO = new URL('./', self.location.href).href;
 const INDEX = new URL('./index.html', self.location.href).href;
 const CHAVE_CONSULTAS = 'roteiros.consultas.versao';
 
@@ -80,6 +90,7 @@ self.addEventListener('install', event => {
       } catch (_) {}
     }
     await guardaIndex(cache);
+    await guardaLibs();
   })());
 });
 
@@ -104,7 +115,7 @@ self.addEventListener('activate', event => {
     await Promise.all(nomes.map(n =>
       ((n.startsWith(PREFIXO + 'app-') && n !== CACHE_APP) || LEGADO_APP.test(n)) ? caches.delete(n) : null));
     try { await migraDadosLegados(); } catch (_) {}
-    try { const l = await caches.open(CACHE_LEITOR); for (const q of await l.keys()) if (q.url.startsWith(ESCOPO + 'leitor/') && !q.url.startsWith(PASTA_LEITOR)) await l.delete(q); } catch (_) {}
+    try { const l = await caches.open(CACHE_LEITOR); for (const q of await l.keys()) if (LIB_FIXA.test(q.url) || q.url.startsWith(PASTA_LIBS) && !LIBS.includes(q.url.slice(PASTA_LIBS.length)) || q.url.startsWith(ESCOPO + 'leitor/') && !q.url.startsWith(PASTA_LEITOR)) await l.delete(q); } catch (_) {}
     await self.clients.claim();
   })());
 });
@@ -138,7 +149,7 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.href.startsWith(ESCOPO + 'leitor/') || LIB_FIXA.test(url.href)) {
+  if (url.href.startsWith(ESCOPO + 'leitor/') || url.href.startsWith(PASTA_LIBS) || LIB_FIXA.test(url.href)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_LEITOR), guardado = await cache.match(url.href);
       if (guardado) return guardado;

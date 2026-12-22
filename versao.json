@@ -1,6 +1,6 @@
 {
-  "versao": "20261222-5",
+  "versao": "20261222-6",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Todos os roteiros: rolagem contínua por itens e seções, com barra de temas, sumário, assistente e busca por termos do dia a dia nas Infrações. Página inicial: a busca acha perguntas de todos os roteiros, com “Continuar” no ponto em que parou. Leitor no próprio aparelho também na rotulagem. Rotulagem: avaliação do rótulo por foto, com a qualidade da foto, o que conferir, a infração e a norma de cada item, e as contas da tabela nutricional conferidas lado a lado com a imagem. É triagem: só vai para a ficha o que for confirmado."
+  "notas": "Leitura de documentos: cada dado mostra a página e o trecho de onde saiu, com conferência campo a campo; o QR Code do documento é lido; o aplicativo avisa quando o documento parece ser de outro tipo; PDF, Word, código de barras e QR Code funcionam sem internet desde a instalação. Página inicial mais limpa, com os núcleos acima das inspeções em andamento. Rotulagem: uma letra trocada na leitura não faz mais um item sair como “de acordo”."
 }

@@ -379,6 +379,10 @@
         for (let j = cnaeHit.i + 1; j < lines.length && j <= cnaeHit.i + 3; j++) { if (isLicLabel(lines[j]) || isLabelLine(lines[j])) break; parts.push(lines[j]); }
       }
       out.cnae = clean(parts.join(' '));
+    } else {
+      // sem o rótulo “CNAE”: o código tem formato próprio (0000-0/00)
+      const at = lines.map(l => ({ l, i: l.search(/\b\d{4}-\d\/\d{2}\b/) })).find(x => x.i >= 0);
+      if (at) out.cnae = clean(at.l.slice(at.i));
     }
 
     // Atividades licenciadas: linhas abaixo de "OBJETO LICENCIADO", sem o objeto em si.
@@ -936,6 +940,8 @@
       labels: Object.fromEntries(CATALOG[type].fields.map(k => [k, LABELS[k] || k.replaceAll('_', ' ')])),
       review,
       rawText: text(rawText),
+      qr: meta.qr || '',
+      tipoParece: window.LeitorConf ? window.LeitorConf.tipo(text(rawText), type) : null,
       source: {
         filename: meta.filename || '',
         method: meta.method || '',
@@ -1393,13 +1399,33 @@
     return best.text + (others.length ? '\n\n——— Leituras complementares (usadas só para completar campos) ———\n' + others.map(r => '[' + r.name + ']\n' + r.text).join('\n\n') : '');
   }
 
+  /* QR Code impresso no documento (certidão, licença, AVCB): só o conteúdo; quem abre o endereço é o inspetor */
+  async function leQr(canvas, progress) {
+    if (!window.LeitorConf) return '';
+    progress('Procurando QR Code…');
+    return window.LeitorConf.qr(canvas);
+  }
+  async function qrDoPdf(pages, progress) {
+    for (const p of pages.slice(0, 3)) {
+      let canvas = null;
+      try {
+        const v = p.page.getViewport({ scale: 1 });
+        canvas = await renderRegion(p.page, { x: 0, y: 0, w: v.width, h: v.height });
+        const t = await leQr(canvas, progress);
+        if (t) return t;
+      } catch (_) { /* sem QR não impede a leitura */ } finally { freeCanvas(canvas); }
+    }
+    return '';
+  }
+
   async function readImageFile(type, file, progress) {
     let nativeInfo = null;
-    const unit = { label: 'imagem', getCanvas: async () => { const r = await fileToCanvas(file); nativeInfo = r.native; return r.canvas; } };
+    let qr = '';
+    const unit = { label: 'imagem', getCanvas: async () => { const r = await fileToCanvas(file); nativeInfo = r.native; qr = await leQr(r.canvas, progress); return r.canvas; } };
     const { merged, readings } = await ocrUnits(type, [unit], pass => unit.texts[pass] || '', progress);
     const small = nativeInfo && Math.max(nativeInfo.w, nativeInfo.h) < 1400;
     return extract(type, composeRaw(readings), {
-      fields: merged, filename: file.name, readAt: new Date().toISOString(),
+      qr, fields: merged, filename: file.name, readAt: new Date().toISOString(),
       method: 'Foto: OCR com correção de iluminação' + (unit.rotation ? ', rotação ' + unit.rotation + '°' : '') + ' · ' + readings.length + ' leitura(s)' + (small ? ' · imagem de baixa resolução (' + nativeInfo.w + '×' + nativeInfo.h + ')' : ''),
       passes: readings.map(r => ({ name: r.name, found: r.found, quality: Math.round(r.quality) }))
     });
@@ -1408,7 +1434,7 @@
   async function readPdfFile(type, file, progress) {
     const { pdf, pages, total, semOcr, maxOcrPages } = await pdfPages(file, type, progress);
     try {
-      const ocrPages = pages.filter(p => p.region);
+      const ocrPages = pages.filter(p => p.region), qr = await qrDoPdf(pages, progress);
       const units = ocrPages.map(p => ({ label: 'página ' + p.number, pageNumber: p.number, getCanvas: () => renderRegion(p.page, p.region) }));
       const assemble = pass => pages.map(p => {
         const unit = units.find(u => u.pageNumber === p.number);
@@ -1417,7 +1443,7 @@
       }).join('\n\n');
       const cut = (total > pages.length ? ' · lidas ' + pages.length + ' de ' + total + ' páginas' : '') + (semOcr && semOcr.length ? ' · sem OCR (limite de ' + maxOcrPages + ' páginas de imagem por documento): página' + (semOcr.length > 1 ? 's ' : ' ') + semOcr.join(', ') + ' — confira essas páginas no documento' : '');
       if (!units.length) {
-        return extract(type, assemble(0), { filename: file.name, readAt: new Date().toISOString(), method: 'PDF: texto digital' + cut });
+        return extract(type, assemble(0), { qr, filename: file.name, readAt: new Date().toISOString(), method: 'PDF: texto digital' + cut });
       }
       let result;
       try { result = await ocrUnits(type, units, assemble, progress); }
@@ -1426,13 +1452,13 @@
         const partial = pages.map(p => p.textLayer).join('\n\n');
         const fields = safeExtract(type, partial);
         if (!inspectFields(type, fields).missingRequired.length) {
-          return extract(type, partial, { filename: file.name, readAt: new Date().toISOString(), method: 'PDF: texto digital — OCR da imagem indisponível (' + error.message + ')' + cut });
+          return extract(type, partial, { qr, filename: file.name, readAt: new Date().toISOString(), method: 'PDF: texto digital — OCR da imagem indisponível (' + error.message + ')' + cut });
         }
         throw new Error('O documento contém imagem e o reconhecimento de texto não pôde ser executado (' + error.message + '). Na primeira utilização o leitor precisa de internet para ser baixado.');
       }
       const withText = pages.some(p => p.textLayer.replace(/\s/g, '').length >= 25);
       return extract(type, composeRaw(result.readings), {
-        fields: result.merged, filename: file.name, readAt: new Date().toISOString(),
+        qr, fields: result.merged, filename: file.name, readAt: new Date().toISOString(),
         method: 'PDF: ' + (withText ? 'texto digital + ' : '') + 'OCR da imagem (' + units.map(u => u.label + (u.rotation ? ' girada ' + u.rotation + '°' : '')).join(', ') + ') · ' + result.readings.length + ' leitura(s)' + cut,
         passes: result.readings.map(r => ({ name: r.name, found: r.found, quality: Math.round(r.quality) }))
       });
