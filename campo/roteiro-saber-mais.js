@@ -104,6 +104,7 @@
  var SERV = ((window.__QS || location.search || '').match(/servico=([a-z]+)/) || [])[1] || '';
  var vale = function(x){ return !x || !SERV || x.indexOf(SERV) >= 0; };
  var R = (S[window.__uvsApp] || []).filter(function(r){ return vale(r.serv); }).map(function(r){ return Object.assign({}, r, {l: r.l.filter(function(x){ return vale(x[2]); })}); }).filter(function(r){ return r.l.length; });
+ window.__uvsSaber = R; /* também para o assistente */
  if(!R.length) return;
  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); }
  function caixa(r){ return '<details class="pu-mais uvs-sm" data-uvs-sm="' + r.id + '"><summary>📘 Para saber mais — ' + esc(r.tit) + '</summary>'
@@ -113,9 +114,12 @@
  function poe(){
   if(!document.getElementById('uvs-sm-css')){ var st = document.createElement('style'); st.id = 'uvs-sm-css'; st.textContent = CSS; document.head.appendChild(st); }
   try { if(!(window.UvisPadrao && UvisPadrao.estado && UvisPadrao.estado().aba === 'roteiro')) return; } catch(e){ return; }
-  var qs = document.querySelectorAll('#pu-conteudo .pu-q');
+  document.querySelectorAll('.pu-main .pu-conteudo').forEach(poeEm); /* todos os itens da folha corrida */
+ }
+ function poeEm(c){
+  var qs = c.querySelectorAll('.pu-q');
   R.forEach(function(r){
-   if(document.querySelector('#pu-conteudo [data-uvs-sm="' + r.id + '"]')) return;
+   if(c.querySelector('[data-uvs-sm="' + r.id + '"]')) return;
    for(var i = 0; i < qs.length; i++){ var tx = (qs[i].querySelector('.pu-q-texto') || qs[i].firstElementChild || qs[i]).textContent;
     if(r.re.test(tx)){ qs[i].insertAdjacentHTML('beforeend', caixa(r)); break; } }
   });

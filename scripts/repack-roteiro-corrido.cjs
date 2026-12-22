@@ -16,10 +16,16 @@ function bloco(id, src) {
   if (re.test(html)) html = html.replace(re, () => tag);
   else { const ancora = '<script type="text/plain" id="rec--uvis-layout.css">'; if (html.split(ancora).length !== 2) throw Error('âncora rec--uvis-layout.css'); html = html.replace(ancora, () => tag + '\n' + ancora); }
 }
-function troca(de, para, rot) { if (html.includes(para)) return; if (html.split(de).length !== 2) throw Error('Trecho não localizado de forma única: ' + rot); html = html.replace(de, () => para); }
+/* trechos que uma troca posterior deste mesmo arquivo volta a alterar */
+const FEITAS = {
+  'casca: posição ao responder': 'if(window.__p2&&__p2.ativo()||window.UvisPadrao&&UvisPadrao.corrido',
+  'casca: injeção do roteiro corrido': "app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido="
+};
+function troca(de, para, rot) { if (html.includes(para) || FEITAS[rot] && html.includes(FEITAS[rot])) return; if (html.split(de).length !== 2) throw Error('Trecho não localizado de forma única: ' + rot); html = html.replace(de, () => para); }
 
 /* 1 */
-bloco('rec--corrido.js', le('motor.js') + 'window.__p2Motor=Motor;window.__p2Css=' + JSON.stringify(le('camada.css')) + ';\n' + le('camada.js'));
+bloco('rec--corrido.js', le('motor.js') + 'window.__p2Motor=Motor;window.__p2Css=' + JSON.stringify(le('camada.css')) + ';\n' + le('painel.js') + le('camada.js'));
+bloco('rec--corrido-padrao.js', le('motor.js') + 'window.__p2Motor=Motor;window.__p2Css=' + JSON.stringify(le('camada.css') + le('padrao.css')) + ';\n' + le('painel.js') + le('padrao.js'));
 bloco('rec--glossario.json', JSON.stringify(JSON.parse(le('glossario.json'))));
 
 /* tela inicial: busca de perguntas, CNPJ e produto; em andamento e guardadas */
@@ -55,5 +61,9 @@ troca("    return s.indexOf('</head>') >= 0 ? s.replace('</head>', cab + '</head
   const de = "\n function decora(){\n  const tela=document.querySelector('.dist-section-screen');if(!tela)return;";
   const para = "\n function decora(){window.__p2?__p2.cada(decora1):decora1()}\n function decora1(){\n  const tela=window.__p2?__p2.tela('.dist-section-screen'):document.querySelector('.dist-section-screen');if(!tela)return;";
   if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('Atacadista: orientações do POP 23'); bloco(ID, app.replace(de, () => para)); } }
+/* demais roteiros, no componente padrão: a folha é do componente; aqui entram o painel e as buscas */
+troca("    if(app==='drogaria' || app==='distribuidoras-transportadoras'){\n      var corrido=", "    if(app==='drogaria' || app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido=", 'casca: roteiro corrido nos demais');
+troca("rec('rec--corrido.js').replace(", "rec(padraoApps.includes(app)?'rec--corrido-padrao.js':'rec--corrido.js').replace(", 'casca: camada de cada família');
+troca("    if(window.__p2&&__p2.ativo())return; /* o roteiro corrido mantém a posição sozinho */", "    if(window.__p2&&__p2.ativo()||window.UvisPadrao&&UvisPadrao.corrido&&UvisPadrao.corrido())return; /* o roteiro corrido mantém a posição sozinho */", 'casca: posição ao responder (componente padrão)');
 fs.writeFileSync(file, html);
 console.log('repack-roteiro-corrido: rolagem contínua, assistente e dicionário na Drogaria e no Atacadista.');

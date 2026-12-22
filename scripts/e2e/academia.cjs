@@ -42,9 +42,9 @@ const ok=(c,m)=>{if(c)console.log('ok  '+m);else T.falha(m)};
  await f.click('[data-rs-r="placa|nc"]');await f.click('[data-rs-r="parq_aplic|c"]');await p.waitForTimeout(200);
  ok(await f.evaluate(()=>!!document.querySelector('.rs-orient')),'orientação técnica no item');
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:'pratica',item:'dea'}));await p.waitForTimeout(300);
- const pil=await f.evaluate(()=>document.querySelector('.rs-orient')?.textContent||'');ok(/1\.000 sócios/.test(pil),'pílula do DEA (1.000 sócios)');
+ const pil=await f.evaluate(()=>document.querySelector('#pu-conteudo .rs-orient')?.textContent||'');ok(/1\.000 sócios/.test(pil),'pílula do DEA (1.000 sócios)');
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:'piscina',item:'agua_pisc'}));await p.waitForTimeout(300);
- const pil2=await f.evaluate(()=>document.querySelector('.rs-orient')?.textContent||'');ok(/NBR 10818.*conferir na norma/.test(pil2),'pílula ABNT marcada “conferir na norma”');
+ const pil2=await f.evaluate(()=>document.querySelector('#pu-conteudo .rs-orient')?.textContent||'');ok(/NBR 10818.*conferir na norma/.test(pil2),'pílula ABNT marcada “conferir na norma”');
  // citação
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:'saude',item:'parq'}));await p.waitForTimeout(300);
  await f.evaluate(()=>[...document.querySelectorAll('[data-legal]')].find(b=>/2º-C/.test(b.textContent)).click());await p.waitForTimeout(800);

@@ -1,7 +1,8 @@
 'use strict';
 /* Núcleos no Padrão UVIS: navegação e respostas.
    Uso: node scripts/e2e/padrao.cjs <núcleo> <app> <título> [qs]
-   Verifica: → percorre todos os itens na ordem e ← volta; cada grupo de resposta (.pu-resp)
+   Verifica: → percorre todos os itens na ordem, leva ao Relatório no fim, e ← volta; a folha corrida
+   tem todas as seções e itens na ordem e a rolagem passa por todos, até o último; cada grupo de resposta (.pu-resp)
    de cada item altera o relatório (prévia); voltar do celular volta um nível; sem rolagem
    horizontal nem botões < 40 px nas larguras 375/430/800/1280; sem erro de página. */
 const T=require('./lib.cjs');
@@ -16,16 +17,22 @@ const ok=(c,m)=>{if(c)console.log('ok  '+m);else T.falha(m)};
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:null,item:null}));await p.waitForTimeout(300);
  const vis=[];for(let k=0;k<itens.length+lista.length+3;k++){await f.evaluate(()=>{const b=document.querySelector('[data-pu-nav=prox]');if(b&&!b.disabled)b.click()});await p.waitForTimeout(150);const e=await f.evaluate(()=>UvisPadrao.estado());if(e.item&&(!vis.length||vis[vis.length-1]!==e.secao+'|'+e.item))vis.push(e.secao+'|'+e.item)}
  ok(vis.length===itens.length&&vis.every((v,i)=>v===itens[i].secao+'|'+itens[i].item),`→ percorre os ${itens.length} itens na ordem (${vis.length})`);
- ok(await f.evaluate(()=>document.querySelector('[data-pu-nav=prox]').disabled),'→ desabilitado no último item');
+ const fim=await f.evaluate(()=>UvisPadrao.estado().aba);ok(fim==='relatorio','→ no último item leva ao Relatório');
+ // folha corrida: tudo numa página, e a rolagem passa por todos os itens na ordem
+ await f.evaluate(([s])=>UvisPadrao.vai({aba:'roteiro',secao:s,item:null}),[itens[0].secao]);await p.waitForTimeout(400);
+ const folha=await f.evaluate(()=>UvisPadrao.temas().map(t=>t.secao+'|'+t.item));ok(folha.join()===itens.map(i=>i.secao+'|'+i.item).join(),'folha corrida: todos os '+itens.length+' itens na ordem');
+ const rol=await f.evaluate(async()=>{const v=[],anota=()=>{const e=UvisPadrao.estado(),c=e.secao+'|'+e.item;if(v[v.length-1]!==c)v.push(c)};window.scrollTo(0,0);await new Promise(r=>setTimeout(r,120));anota();for(let k=0;k<900;k++){const y=scrollY;window.scrollBy({top:220,behavior:'instant'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));anota();if(scrollY===y)break}return v});
+ const pos=rol.map(c=>folha.indexOf(c));ok(pos.every((n,i)=>!i||n>pos[i-1])&&pos[pos.length-1]===folha.length-1&&itens.every(i=>rol.some(c=>c.split('|')[0]===i.secao)),'rolagem: passa por todas as seções na ordem, do primeiro ao último item ('+rol.length+')');
+ await f.evaluate(([s,i])=>UvisPadrao.vai({aba:'roteiro',secao:s,item:i}),[itens[itens.length-1].secao,itens[itens.length-1].item]);await p.waitForTimeout(300);
  await f.evaluate(()=>document.querySelector('[data-pu-nav=ant]').click());await p.waitForTimeout(200);
  const e1=await f.evaluate(()=>UvisPadrao.estado());const pen=itens[itens.length-2];
  ok(e1.item===pen.item||(!e1.item&&e1.secao===itens[itens.length-1].secao),'← volta ao item anterior da seção (ou à seção)');
  // voltar do celular
  await f.evaluate(()=>UvisPadrao.vai({aba:'roteiro',secao:null,item:null}));await p.waitForTimeout(200);
  await f.evaluate(s=>UvisPadrao.vai({secao:s}),itens[0].secao);await p.waitForTimeout(200);
- await f.evaluate(i=>UvisPadrao.vai({item:i}),itens[0].item);await p.waitForTimeout(300);
+ const mesmo=itens.filter(i=>i.secao===itens[0].secao),outro=mesmo[1]||itens[1];await f.evaluate(i=>UvisPadrao.vai({secao:i.secao,item:i.item}),outro);await p.waitForTimeout(300);
  await f.evaluate(()=>history.back());await p.waitForTimeout(500);
- const e2=await f.evaluate(()=>UvisPadrao.estado());ok(e2.secao===itens[0].secao&&!e2.item,'voltar do celular: do item para a seção');
+ const e2=await f.evaluate(()=>UvisPadrao.estado());ok(e2.secao===itens[0].secao&&e2.item===itens[0].item,'voltar do celular: do item para o começo da seção');
  await f.evaluate(()=>history.back());await p.waitForTimeout(500);
  const e3=await f.evaluate(()=>UvisPadrao.estado());ok(!e3.secao,'voltar do celular: da seção para a lista');
  // respostas → relatório
