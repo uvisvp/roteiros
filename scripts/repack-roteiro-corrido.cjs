@@ -1,0 +1,59 @@
+'use strict';
+/* Roteiro corrido (Drogaria e Atacadista de medicamentos): rolagem contínua por todas as etapas,
+   barra de temas, assistente e busca por dicionário. Idempotente. Uso: node scripts/repack-roteiro-corrido.cjs
+   1. blocos rec--corrido.js (motor de busca + camada + estilo) e rec--glossario.json;
+   2. casca: portas para a camada (as funções do roteiro não mudam) e a injeção nos dois roteiros;
+   Fontes: roteiro-corrido/. As orientações por item (saber mais, POP 23, transporte) ficam nos seus próprios arquivos. */
+const fs = require('node:fs'), path = require('node:path');
+const {unpack} = require('./integrated-html.cjs');
+const root = path.join(__dirname, '..'), file = path.join(root, 'index.html');
+const le = f => fs.readFileSync(path.join(root, 'roteiro-corrido', f), 'utf8');
+let {html, lz, blocks} = unpack(file);
+function bloco(id, src) {
+  const enc = lz.compressToBase64(src); if (lz.decompressFromBase64(enc) !== src) throw Error('round-trip ' + id);
+  const tag = '<script type="text/plain" id="' + id + '">' + enc + '</script>';
+  const re = new RegExp('<script type="text/plain" id="' + id.replace(/[.]/g, '\\.') + '">[\\s\\S]*?</script>');
+  if (re.test(html)) html = html.replace(re, () => tag);
+  else { const ancora = '<script type="text/plain" id="rec--uvis-layout.css">'; if (html.split(ancora).length !== 2) throw Error('âncora rec--uvis-layout.css'); html = html.replace(ancora, () => tag + '\n' + ancora); }
+}
+function troca(de, para, rot) { if (html.includes(para)) return; if (html.split(de).length !== 2) throw Error('Trecho não localizado de forma única: ' + rot); html = html.replace(de, () => para); }
+
+/* 1 */
+bloco('rec--corrido.js', le('motor.js') + 'window.__p2Motor=Motor;window.__p2Css=' + JSON.stringify(le('camada.css')) + ';\n' + le('camada.js'));
+bloco('rec--glossario.json', JSON.stringify(JSON.parse(le('glossario.json'))));
+
+/* tela inicial: busca de perguntas, CNPJ e produto; em andamento e guardadas */
+bloco('rec--corrido-indice.json', le('indice.json'));
+{ const src = le('motor.js') + 'var INICIO_CSS=' + JSON.stringify(le('inicio.css')) + ';\n' + le('inicio.js'), tag = '<script id="uvs-inicio">(function(){' + src.replace(/<\/(script)/gi, '<\\/$1') + '})();</script>', re = /<script id="uvs-inicio">[\s\S]*?<\/script>/, a = '<script id="uvs-campo-uso">';
+  if (re.test(html)) html = html.replace(re, () => tag); else { const i = html.indexOf('</script>', html.indexOf(a)) + 9; if (html.split(a).length !== 2) throw Error('âncora uvs-campo-uso'); html = html.slice(0, i) + '\n' + tag + html.slice(i); } }
+
+/* leitor de documentos no aparelho: a ponte entra em todos os roteiros e o módulo é aberto pela casca (que o service worker controla) */
+bloco('rec--leitor.js', fs.readFileSync(path.join(root, 'leitor', 'ponte.js'), 'utf8'));
+/* aplicado depois da base comprimida e, por isso, antes dela no módulo; o trecho de repack-base-gz.cjs não muda */
+troca("    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--base-gz.js') + '</scr'+'ipt>'; });\n", "    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--leitor.js') + '</scr'+'ipt>'; });\n    window.__uvsLeitor = window.__uvsLeitor || function(){ return import(new URL('./leitor/1/leitor.js', location.href).href); };\n    s = s.replace(/<head[^>]*>/i, function(h){ return h + '<scr'+'ipt>' + rec('rec--base-gz.js') + '</scr'+'ipt>'; });\n", 'leitor de documentos');
+
+/* drogaria-ocr-tools.js vai copiado dentro de outros roteiros: uma leitura segura do aparelho dispensa as repetições */
+for (const [id, src] of blocks) { let t = src; if (!t || !t.includes('let qualityScore = 0;')) continue;
+  for (const [de, para] of [["      let qualityScore = 0;\n", "      let qualityScore = 0, menorConfianca = 100;\n"], ["        qualityScore += r.quality.score;\n", "        qualityScore += r.quality.score; menorConfianca = Math.min(menorConfianca, r.confidence || 0);\n"], ["      if (!inspectFields(type, merged).missingRequired.length) break;\n", "      if (!inspectFields(type, merged).missingRequired.length) break;\n      // Leitor do aparelho com leitura segura: o campo que falta não está legível no documento, e repetir a mesma imagem não o traz.\n      if (window.Tesseract && window.Tesseract.ultimo === 'aparelho' && menorConfianca >= 88) break;\n"]]) { if (t.split(de).length !== 2) throw Error('leituras repetidas em ' + id); t = t.replace(de, () => para); }
+  bloco(id, t); }
+
+/* 2 — portas */
+troca("var roteiroAnterior=roteiroView;\n", "var roteiroAnterior=roteiroView;window.__p2x={itens:itens,primeiro:conteudoPrimeiro,normal:conteudoNormal};\n", 'Atacadista: itens da seção');
+troca("var cardOriginal=card;\n", "var cardOriginal=card;window.__p2x={descritores:descritores,preparar:prepararHtml,original:cardOriginal};\n", 'Drogaria: itens da seção');
+troca("var tela=document.querySelector('#content .drg-item-screen');\n          /* o nome do item aberto está no botão marcado da barra (o h2 saiu da tela; sem isso a pergunta sumia) */\n          var titulo=nrm(document.querySelector('#content .drg-level-head [aria-current=\"step\"]')?.textContent);\n          if(tela &&",
+  "/* o nome do item aberto está no botão marcado da barra; no roteiro corrido, em cada tema da etapa */\n          var marcado=document.querySelector('#content .drg-level-head [aria-current=\"step\"]');\n          document.querySelectorAll('#content .drg-item-screen').forEach(function(tela){\n          var titulo=nrm(tela.dataset.p2Tit||marcado?.textContent);\n          if(", 'Drogaria: complemento de Controlados por item');
+troca("d2.innerHTML=uf;tela.appendChild(d2)\n          }\n", "d2.innerHTML=uf;tela.appendChild(d2)\n          }\n          });\n", 'Drogaria: complemento de Controlados (fim)');
+troca("document.querySelectorAll('#content details.drg-hint').forEach(function(h){var k=h.textContent", "document.querySelectorAll('#content details.drg-hint').forEach(function(h){var tm=h.closest('.p2-tema'),k=(tm?tm.dataset.p2Tema:'')+h.textContent", 'Drogaria: orientação repetida por item');
+troca("  function guardar(e){\n    var t=e.target;if(!t||!t.closest)return;", "  function guardar(e){\n    if(window.__p2&&__p2.ativo())return; /* o roteiro corrido mantém a posição sozinho */\n    var t=e.target;if(!t||!t.closest)return;", 'casca: posição ao responder');
+troca("document.addEventListener('click',agendar);document.addEventListener('change',agendar);document.addEventListener('input',agendar);\n        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);", "window.__p2evid=aplicar;document.addEventListener('click',agendar);document.addEventListener('change',agendar);document.addEventListener('input',agendar);\n        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);", 'Atacadista: evidência recolhida');
+troca("function iniciar(){estilo();compactar();document", "function iniciar(){window.__p2comp=compactar;estilo();compactar();document", 'Atacadista: pergunta compacta');
+/* a camada entra depois de tudo o que o roteiro define */
+troca("    return s.indexOf('</head>') >= 0 ? s.replace('</head>', cab + '</head>') : cab + s;\n  }", "    s = s.indexOf('</head>') >= 0 ? s.replace('</head>', cab + '</head>') : cab + s;\n    if(app==='drogaria' || app==='distribuidoras-transportadoras'){\n      var corrido='<scr'+'ipt>window.__p2Dados='+rec('rec--glossario.json').replace(/</g,'\\\\u003c')+'</scr'+'ipt><scr'+'ipt>'+rec('rec--corrido.js').replace(/<\\/(script)/gi,'<\\\\/$1')+'</scr'+'ipt>', fimCorpo=s.lastIndexOf('</body>');\n      s = fimCorpo >= 0 ? s.slice(0,fimCorpo)+corrido+s.slice(fimCorpo) : s+corrido;\n    }\n    return s;\n  }", 'casca: injeção do roteiro corrido');
+/* Atacadista: orientações do POP 23 em cada item da tela. O trecho vem de distribuidora-pop23.js, mas o bloco publicado
+   recebeu correções posteriores de outros scripts: aqui só a função muda, sem reinjetar os documentos. */
+{ const ID = 'app--distribuidoras-transportadoras', re = new RegExp('<script type="text/plain" id="' + ID + '">([\\s\\S]*?)</script>'), app = lz.decompressFromBase64(html.match(re)[1].trim());
+  const de = "\n function decora(){\n  const tela=document.querySelector('.dist-section-screen');if(!tela)return;";
+  const para = "\n function decora(){window.__p2?__p2.cada(decora1):decora1()}\n function decora1(){\n  const tela=window.__p2?__p2.tela('.dist-section-screen'):document.querySelector('.dist-section-screen');if(!tela)return;";
+  if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('Atacadista: orientações do POP 23'); bloco(ID, app.replace(de, () => para)); } }
+fs.writeFileSync(file, html);
+console.log('repack-roteiro-corrido: rolagem contínua, assistente e dicionário na Drogaria e no Atacadista.');

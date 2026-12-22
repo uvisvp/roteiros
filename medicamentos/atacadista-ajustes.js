@@ -28,13 +28,14 @@
       if(novo !== v) n.nodeValue = novo;
     }
   }
-  function trilha(){
+  function trilha(){ window.__p2 ? __p2.cada(trilha1) : trilha1(); }
+  function trilha1(){
     var t = temTransporte();
     [].forEach.call(document.querySelectorAll('[data-path^="meta.transp"],[data-checks^="meta.transp"]'), function(e){
       var cx = e.closest('.grid > *') || e.closest('label') || e.parentElement;
       if(cx && cx.hidden === t) cx.hidden = !t;
     });
-    var chip = document.querySelector('[data-dist-section][aria-current="step"]'), tela = document.querySelector('.dist-section-screen');
+    var chip = window.__p2 ? __p2.chip() : document.querySelector('[data-dist-section][aria-current="step"]'), tela = window.__p2 ? __p2.tela('.dist-section-screen') : document.querySelector('.dist-section-screen');
     var corpo = tela && (tela.querySelector('.sectionbody') || tela), box = corpo && corpo.querySelector(':scope > .med-orient-transp');
     var aqui = !!(chip && chip.dataset.distSection === 't1-estabelecimento' && t);
     if(!aqui){ if(box) box.remove(); return; }

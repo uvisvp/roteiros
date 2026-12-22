@@ -24,6 +24,8 @@ const LISTA={atualizado_na_fonte:'24/07/2024',total:3,categorias:[
  ok(await f.evaluate(()=>!!document.querySelector('[data-mode="naoreg"]')),'botão do modo “DM não regularizado”');
  let t=await busca('centrifuga');
  ok(/Centrífuga, exceto indicada para uso em laboratório clínico/.test(t)&&/Categoria 2/.test(t)&&/Leia a exceção/.test(t)&&/bancos de sangue/.test(t),'centrífuga sem acento: item, categoria, subitem e aviso da exceção');
+ /* depois da primeira busca a Central pergunta, uma vez, se guarda as bases: responde antes de seguir, senão a pergunta abre no meio da digitação */
+ await f.waitForFunction(()=>document.querySelector('#cacheDialog').open,null,{timeout:10000});await f.evaluate(()=>document.querySelector('#cacheDialog .opt[data-ttl="0"]').click());
  ok(await f.evaluate(()=>document.querySelector('#q').inputMode==='text'),'teclado de texto no modo');
  t=await busca('balança laboratório');
  ok(/Balança para laboratório/.test(t)&&!/Leia a exceção/.test(t),'duas palavras: item sem exceção, sem aviso');

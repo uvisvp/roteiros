@@ -81,6 +81,8 @@
   'use strict';
   function aplicar(){
     if(!window.SaberMais)return;
+    /* roteiro corrido: há vários temas na tela, e cada um recebe a sua caixa */
+    if(window.__p2&&__p2.saber())return;
     var alvo=document.querySelector('#content .drg-item-screen')||document.querySelector('#content .sd-panel')||document.querySelector('#content .fb-panel');
     if(!alvo||alvo.querySelector(':scope > .sm-box'))return;
     var chip=document.querySelector('#content .lvl-chips [aria-current="step"]'),aba=document.querySelector('button[data-card][aria-current="page"]');

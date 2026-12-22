@@ -24,7 +24,7 @@ jobs:
       - name: Sintaxe dos scripts do site
         run: |
           set -e
-          for arquivo in *.js campo/*.js roteiro-simples/*.js; do
+          for arquivo in *.js campo/*.js roteiro-simples/*.js roteiro-corrido/*.js leitor/*.js leitor/1/*.js scripts/pacote/*.js; do
             node --check "$arquivo"
           done
       - name: Regras do app (Lei 13.725, Para saber mais, cache do PWA e versão)

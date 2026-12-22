@@ -21,9 +21,7 @@ const rota=p=>p.route(/brasilapi\.com\.br\/api\/cnpj\/v1\//,r=>r.fulfill({status
   ok(!/Licença sanitária específica/.test(t),'drogaria: vacinação/EAC em “Não” não saem no relatório');
   /* amostragem de controlados */
   await f.evaluate(()=>{const s=DrogariaAPI.getState();s.fields.products=['controlado'];s.fields.rx_categories=['controlado'];s.answers.rx_sample='sim';s.answers.rx_all='nao';DrogariaAPI.setState(s)});
-  await f.evaluate(()=>DrogariaAPI.changeView('roteiro',0));await p.waitForTimeout(400);
-  await f.evaluate(()=>document.querySelector('.ui-card-grid [data-card="4"]').click());await p.waitForTimeout(500);
-  await f.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/Dispensa/.test(x.textContent)&&/Abrir/.test(x.textContent)).click());await p.waitForTimeout(500);
+  await T.tema(f,p,4,'^Dispensação');
   await f.evaluate(()=>{const l=[...document.querySelectorAll('label')].find(x=>x.textContent.trim()==='A1');l.querySelector('input').click()});await p.waitForTimeout(600);
   const d=await f.evaluate(()=>{const g=document.querySelector('details.drg-achados');return g?{open:g.open,n:g.querySelectorAll('[data-finding]').length,s:g.querySelector('summary').textContent}:null});
   ok(d&&!d.open&&d.n>5&&/Lista A1/.test(d.s),'drogaria: irregularidades da amostragem recolhidas por lista ('+(d&&d.s)+')');
@@ -74,8 +72,7 @@ const rota=p=>p.route(/brasilapi\.com\.br\/api\/cnpj\/v1\//,r=>r.fulfill({status
   await p.close()}
  /* Drogaria: responder não move a tela (âncora de rolagem) */
  {const {p,f}=await T.abre('Medicamentos','drogaria','Drogaria','',{browser:b,viewport:{width:400,height:800}});
-  await f.evaluate(()=>document.querySelector('.ui-card-grid [data-card="2"]').click());await p.waitForTimeout(600);
-  await f.evaluate(()=>[...document.querySelectorAll('button')].find(x=>/Dispensação/.test(x.textContent)&&/Abrir/.test(x.textContent)).click());await p.waitForTimeout(700);
+  await T.tema(f,p,2,'^Área de Dispensação');
   const S='[data-af-answer="area_dispensacao|mips|sim"]';
   await f.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}),S);await p.waitForTimeout(300);
   const y0=await f.evaluate(s=>Math.round(document.querySelector(s).getBoundingClientRect().top),S);await f.evaluate(s=>document.querySelector(s).click(),S);await p.waitForTimeout(1300);

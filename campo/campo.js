@@ -99,6 +99,7 @@
  window.__uvsNomeEstab=nomeEstab; /* checklist de documentos (documentos.js) */
  /* item aberto na tela: {titulo} ou null */
  function itemAtual(){
+  try{if(window.__p2&&__p2.titulo())return {titulo:limpa(__p2.titulo())}}catch(e){}
   try{if(window.UvsPrevia){var l=UvsPrevia.itens();if(l&&l[0]&&l[0].titulo)return {titulo:limpa(l[0].titulo)}}}catch(e){}
   try{if(motor()==='rs'){var n=UvisPadrao.estado();if(n.item){var s=ROTEIRO.secoes.filter(function(x){return x.id===n.secao})[0],it=s&&s.itens.filter(function(x){return x.id===n.item})[0];if(it)return {titulo:it.titulo}}}}catch(e){}
   var chip=document.querySelector('[data-man-item][aria-current="step"],[data-man-item].on,[data-man-item].active,[data-man-item][aria-pressed="true"]');

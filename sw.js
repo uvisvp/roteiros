@@ -1,12 +1,18 @@
 /* Service worker — Inspeção Sanitária / UVIS */
 'use strict';
 
-const VERSAO = '20261222-3';
+const VERSAO = '20261222-4';
 /* Prefixo exclusivo dos Roteiros: o domínio uvisvp.github.io hospeda outras
    ferramentas (ex.: Manual da Praça), e o worker não pode apagar caches delas. */
 const PREFIXO = 'roteiros-';
 const CACHE_APP = PREFIXO + 'app-' + VERSAO;
 const CACHE_DADOS = PREFIXO + 'dados-v1';
+/* Leitor de documentos: baixado no primeiro uso e guardado à parte, para não ser baixado de novo a cada versão.
+   A pasta leva o número do leitor; ao trocar de número, o anterior sai deste cache. */
+const CACHE_LEITOR = PREFIXO + 'leitor';
+const PASTA_LEITOR = new URL('./leitor/1/', self.location.href).href;
+/* Bibliotecas externas com versão fixa no endereço (leitura de PDF, planilhas): guardadas após o primeiro uso. */
+const LIB_FIXA = /^https:\/\/(cdn\.jsdelivr\.net\/npm|unpkg\.com)\/[^?]+@\d+\.\d+\.\d+\//;
 /* Nomes usados pelos Roteiros até 20261125-2: migrados na ativação, sem varrer o domínio. */
 const LEGADO_APP = /^app-\d{8}-\d+$/;
 const LEGADO_DADOS = 'dados-v1';
@@ -98,6 +104,7 @@ self.addEventListener('activate', event => {
     await Promise.all(nomes.map(n =>
       ((n.startsWith(PREFIXO + 'app-') && n !== CACHE_APP) || LEGADO_APP.test(n)) ? caches.delete(n) : null));
     try { await migraDadosLegados(); } catch (_) {}
+    try { const l = await caches.open(CACHE_LEITOR); for (const q of await l.keys()) if (q.url.startsWith(ESCOPO + 'leitor/') && !q.url.startsWith(PASTA_LEITOR)) await l.delete(q); } catch (_) {}
     await self.clients.claim();
   })());
 });
@@ -131,6 +138,17 @@ self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.href.startsWith(ESCOPO + 'leitor/') || LIB_FIXA.test(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_LEITOR), guardado = await cache.match(url.href);
+      if (guardado) return guardado;
+      /* com CORS para saber se veio certo: uma página de erro não pode ficar guardada como se fosse a biblioteca */
+      const r = url.origin === self.location.origin ? await fetch(req) : await fetch(url.href, { mode: 'cors', credentials: 'omit' }).catch(() => fetch(req));
+      if (r && r.ok && r.status === 200) event.waitUntil(cache.put(url.href, r.clone()).catch(() => {}));
+      return r;
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (semCache(url.pathname)) {

@@ -1344,7 +1344,7 @@
     let merged = null;
     for (let pass = 0; pass < PLAN.length; pass++) {
       const step = PLAN[pass];
-      let qualityScore = 0;
+      let qualityScore = 0, menorConfianca = 100;
       for (let u = 0; u < units.length; u++) {
         const unit = units[u];
         if (!unit.base) {
@@ -1369,7 +1369,7 @@
         }
         unit.texts = unit.texts || [];
         unit.texts[pass] = r.text;
-        qualityScore += r.quality.score;
+        qualityScore += r.quality.score; menorConfianca = Math.min(menorConfianca, r.confidence || 0);
       }
       const docText = assemble(pass);
       const fields = safeExtract(type, docText);
@@ -1377,6 +1377,8 @@
       readings.push({ pass, name: step.name, text: docText, fields, quality: qualityScore + found * 60, found });
       merged = mergeFields(type, readings);
       if (!inspectFields(type, merged).missingRequired.length) break;
+      // Leitor do aparelho com leitura segura: o campo que falta não está legível no documento, e repetir a mesma imagem não o traz.
+      if (window.Tesseract && window.Tesseract.ultimo === 'aparelho' && menorConfianca >= 88) break;
       // Leitura sem nenhum texto útil após a 2ª passagem: não insistir.
       if (pass >= 1 && readings.every(x => x.quality < 30)) break;
     }

@@ -60,7 +60,7 @@ const ok = (c, m) => c ? console.log('ok  ' + m) : T.falha(m);
     let r = await f.evaluate(() => ({todas: !!document.querySelector('.dist-faixa [data-dist-todas].on'), botoes: [...document.querySelectorAll('.dockin button')].filter(x => getComputedStyle(x).display !== 'none').map(x => x.id),
       grade: document.getElementById('distTodas') && document.getElementById('distTodas').disabled}));
     ok(r.todas, 'atacadista: faixa “Todas + etapas” na grade de etapas');
-    ok(r.botoes.join(',') === 'dockBack,distClear,distTodas,dockNext', 'atacadista: barra inferior ←, limpar, todas, → (' + r.botoes.join(',') + ')');
+    ok(r.botoes.join(',') === 'dockBack,distClear,distTodas,p2-lupa,dockNext', 'atacadista: barra inferior ←, limpar, todas, assistente, → (' + r.botoes.join(',') + ')');
     ok(r.grade === true, 'atacadista: “Todas as seções” desativado na própria grade');
     await f.evaluate(() => document.querySelector('.dist-card-menu [data-dist-card="2"]').click()); await p.waitForTimeout(700);
     await f.evaluate(() => { const i = document.querySelector('.dist-subitem-menu .card'); if (i) i.click(); }); await p.waitForTimeout(700);

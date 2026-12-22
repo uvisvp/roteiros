@@ -66,7 +66,7 @@
 
  /* ---------- foco e tela de trás inerte ---------- */
  var origem=null,primeira=true;
- document.addEventListener('click',function(e){var c=e.target&&e.target.closest&&e.target.closest('.nucleus-card,.rot-card,#uvs-busca-res button');if(c)origem=c},true);
+ document.addEventListener('click',function(e){var c=e.target&&e.target.closest&&e.target.closest('.nucleus-card,.rot-card,#uvs-busca button');if(c)origem=c},true);
  function estado(){var main=document.querySelector('main.app'),lista=$('tela-lista'),app=$('tela-app');if(!main||!lista||!app)return;
   var lOn=lista.classList.contains('on'),aOn=app.classList.contains('on');
   main.inert=lOn||aOn;if(main.inert)main.setAttribute('aria-hidden','true');else main.removeAttribute('aria-hidden');
@@ -88,6 +88,7 @@
   var a=it[0],z=it[it.length-1];if(!f.contains(document.activeElement)){e.preventDefault();a.focus();return}
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
 
+ window.__uvsUso={indice:indice,rascunho:rascunho,quandoTxt:quandoTxt}; /* para a tela inicial (roteiro-corrido/inicio.js) */
  function inicia(){busca();exemplos();observa();estado()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inicia);else inicia();
 })();
