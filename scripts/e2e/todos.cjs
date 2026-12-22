@@ -14,6 +14,7 @@ const PASSOS=[
  ['drogaria: respostas no relatório',['drogaria-relatorio.cjs']],
  ['drogaria: Receita, atividades, vacinação/EAC e amostragem de controlados',['drogaria-ajustes.cjs']],
  ['drogaria: SNGPC com fichas próprias e correção que substitui o registro',['drogaria-sngpc.cjs']],
+ ['drogaria: pendente só na pergunta tocada, receitas de outra UF e citações do art. 86',['drogaria-pendentes-citacoes.cjs']],
  ['SNCR: transição do art. 18 da RDC 1.000/2025 nos roteiros e no banco',['sncr-transicao.cjs']],
  ['manipulação: respostas no relatório',['varredura.cjs','Medicamentos','farmacia-manipulacao','Farmácia com manipulação','',"document.querySelector('#cardGrid button, .ui-card-grid button')?.click();;document.querySelector('.man-item-card,[data-man-item]')?.click()"]],
  ['Produtos: um rascunho por trilha (fabricante, atacadista, transportador), migração e nome do Word',['produtos-trilhas.cjs']],

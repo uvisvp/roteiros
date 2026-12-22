@@ -34,7 +34,11 @@
  /* ---------------- estado ---------------- */
  var C;
  function carrega(){try{C=JSON.parse(localStorage.getItem(CH)||'{}')||{}}catch(e){C={}}
-  C.pend=C.pend||{};C.lemb=C.lemb||[];C.achados=C.achados||[];C.verif=C.verif||[];C.fotos=C.fotos||{};C.cons=C.cons||{local:'',itens:'',verbo:'verificou-se'}}
+  C.pend=C.pend||{};migraPend();C.lemb=C.lemb||[];C.achados=C.achados||[];C.verif=C.verif||[];C.fotos=C.fotos||{};C.cons=C.cons||{local:'',itens:'',verbo:'verificou-se'}}
+ /* até 22/12/2026 a chave incluía drgRot (rótulo de exibição, igual em várias perguntas da Drogaria): uma marca
+    acendia todas. A marca antiga sem outro dado que diga qual é a pergunta continua na lista de pendências, com o texto. */
+ function migraPend(){Object.keys(C.pend).forEach(function(k){if(!/(^|&)drgRot=/.test(k))return;var p=C.pend[k];delete C.pend[k];
+  C.pend[k.split('&').filter(function(x){return x.indexOf('drgRot=')!==0}).join('&')||'t:'+String(p.rotulo||'').slice(0,120)]=p})}
  function grava(){C.alterado=agora();try{localStorage.setItem(CH,JSON.stringify(C))}catch(e){aviso('Não foi possível gravar no aparelho (espaço cheio?).')}}
  function temConteudo(){return Object.keys(C.pend).length||C.lemb.length||C.achados.length||C.verif.length}
  /* inspeção apagada por Salvas / Nova inspeção: a chave some e o estado recomeça */
@@ -124,7 +128,7 @@
  function grupos(){var g=[];[].forEach.call(document.querySelectorAll('button'),function(b){if(b.closest('#cmp-painel,#cmp-modal'))return;if(!RESP.test(b.textContent.trim()))return;var p=b.parentElement;if(p&&g.indexOf(p)<0)g.push(p)});
   return g.filter(function(p){return [].filter.call(p.children,function(x){return x.tagName==='BUTTON'&&RESP.test(x.textContent.trim())}).length>=2})}
  function chaveGrupo(p){var bs=[].filter.call(p.children,function(x){return x.tagName==='BUTTON'&&RESP.test(x.textContent.trim())});
-  var pares=function(b,corta){return Object.keys(b.dataset).map(function(k){var v=b.dataset[k];if(corta&&v.indexOf('|')>=0)v=v.slice(0,v.lastIndexOf('|'));return k+'='+v})};
+  var pares=function(b,corta){return Object.keys(b.dataset).filter(function(k){return k!=='drgRot'}).map(function(k){var v=b.dataset[k];if(corta&&v.indexOf('|')>=0)v=v.slice(0,v.lastIndexOf('|'));return k+'='+v})};
   for(var corta=0;corta<2;corta++){var com=pares(bs[0],corta);bs.slice(1).forEach(function(b){var o=pares(b,corta);com=com.filter(function(x){return o.indexOf(x)>=0})});if(com.length)return com.sort().join('&')}
   return 't:'+rotuloGrupo(p).slice(0,120)}
  function caixaGrupo(p){return p.closest('.q,.req,.rs-q,.qmain,.pu-q')||p.parentElement}

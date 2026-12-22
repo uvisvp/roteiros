@@ -1,6 +1,6 @@
 {
-  "versao": "20261222-2",
+  "versao": "20261222-3",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Receituário eletrônico: o art. 18 da RDC 1.000/2025 foi atualizado com a redação da RDC 1.046/2026. Receita de Controle Especial e receita sujeita à retenção eletrônicas emitidas sem número do SNCR até 03/03/2027 são aceitas durante a validade; a partir de 04/03/2027 o número é obrigatório. A regra não vale para Notificação de Receita. Em Drogaria, os quatro itens do SNCR (numeração, registro de uso, guarda e reutilização), que estavam ocultos à espera do sistema, passam a aparecer nas inspeções a partir de 30/09/2026, data em que a Anvisa abriu a etapa eletrônica. Orientações atualizadas também em Manipulação e Atacadista."
+  "notas": "Drogaria: marcar uma pergunta como pendente não marca mais as outras. Em Controlados, voltam a pergunta sobre receitas de outra unidade federativa e o botão de ler mapas e balanços. As citações dos incisos do art. 86 da RDC 44/2009 abrem o texto. “Não” nas perguntas dos arts. 43 a 45 da RDC 44/2009 sai como irregularidade no relatório, e não mais como enquadramento pendente."
 }

@@ -1,6 +1,6 @@
 # Publicar o aplicativo
 
-Versão 20261222-2, publicada no GitHub Pages (branch main).
+Versão 20261222-3, publicada no GitHub Pages (branch main).
 
 Para publicar uma mudança: abra um pull request para a `main`. O GitHub roda “Validar módulos JavaScript” e a “Suíte de ponta a ponta” (todos os roteiros, num navegador real). Com as duas verificações aprovadas, faça o merge: o Pages publica o que está na `main`.
 
