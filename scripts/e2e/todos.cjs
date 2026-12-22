@@ -1,6 +1,6 @@
 'use strict';
-/* Executa a suíte de ponta a ponta. Uso: node scripts/e2e/todos.cjs */
-const {execFileSync}=require('node:child_process'),path=require('node:path');
+/* Executa a suíte de ponta a ponta. Uso: node scripts/e2e/todos.cjs [--parte i/n] [--juntos k] */
+const {execFile}=require('node:child_process'),path=require('node:path');
 const D=__dirname,ROOT=path.join(D,'..','..');
 const PASSOS=[
  ['funções comuns (salvas, apagar, retorno)',['funcoes.cjs']],
@@ -75,5 +75,23 @@ const PASSOS=[
  ['saber mais e orientações não escondem perguntas (distribuidora)',['saber-mais.cjs','Medicamentos','distribuidoras-transportadoras','Atacadista de medicamentos']],
  ['distribuidora: respostas no relatório',['varredura.cjs','Medicamentos','distribuidoras-transportadoras','Atacadista de medicamentos'],{PERMITIDOS:'^Conformidade do conteúdo||^Descrição das não conformidades||^Categorização das não conformidades||^Classificação final adotada'}]
 ];
-let falhas=0;for(const [nome,args,env] of PASSOS){process.stdout.write('\n▶ '+nome+'\n');try{const out=execFileSync('node',[path.join(D,args[0]),...args.slice(1)],{cwd:ROOT,env:{...process.env,...(env||{})},encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:1800000});process.stdout.write(out.split('\n').filter(l=>/FALHA|SEM EFEITO|SOME|\| perguntas|\| telas|controles|^ok/.test(l)).slice(-40).join('\n')+'\n')}catch(e){falhas++;process.stdout.write(String(e.stdout||'')+String(e.stderr||'').slice(-2000)+'\n✗ falhou\n')}}
-console.log('\n'+(falhas?falhas+' passo(s) com falha':'SUÍTE OK'));process.exitCode=falhas?1:0;
+/* As varreduras da drogaria são longas: cada seção é um passo próprio, para caber em execução paralela. */
+const i0=PASSOS.findIndex(x=>x[1][0]==='drogaria-relatorio.cjs');
+PASSOS.splice(i0,1,...['1','2','4','5','7','6','8'].map(s=>['drogaria: respostas no relatório (seção '+s+')',['drogaria-relatorio.cjs',s]]));
+/* Opções: --parte i/n roda só a fatia i de n (1 a n); --juntos k roda k passos ao mesmo tempo;
+   --limite s encerra o passo que passar de s segundos (padrão 1200). */
+const op=n=>{const i=process.argv.indexOf('--'+n);return i<0?'':process.argv[i+1]};
+const [parte,partes]=(op('parte')||'1/1').split('/').map(Number),juntos=+op('juntos')||1,limite=(+op('limite')||1200)*1000;
+if(!(parte>=1&&parte<=partes))throw new Error('--parte inválida: use i/n, com i de 1 a n');
+const fila=PASSOS.filter((_,i)=>i%partes===parte-1),total=fila.length;
+let falhas=0;const tempos=[];
+function roda([nome,args,env]){return new Promise(ok=>{const t0=Date.now();
+ execFile('node',[path.join(D,args[0]),...args.slice(1)],{cwd:ROOT,env:{...process.env,...(env||{})},encoding:'utf8',timeout:limite,maxBuffer:64*1024*1024},(e,out,err)=>{
+  const s=Math.round((Date.now()-t0)/1000);tempos.push([s,nome]);
+  let t='\n▶ '+nome+' ('+s+' s)\n';
+  if(e){falhas++;t+=out+String(err).slice(-2000)+(e.killed?'\n✗ passou do limite de '+limite/1000+' s':'')+'\n✗ falhou\n'}
+  else t+=out.split('\n').filter(l=>/FALHA|SEM EFEITO|SOME|\| perguntas|\| telas|controles|^ok|: OK/.test(l)).slice(-40).join('\n')+'\n';
+  process.stdout.write(t);ok()})})}
+(async()=>{await Promise.all(Array.from({length:juntos},async()=>{while(fila.length)await roda(fila.shift())}));
+ console.log('\nMais demorados: '+tempos.sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[0]+' s '+x[1].slice(0,60)).join(' | '));
+ console.log('\n'+total+' passo(s); '+(falhas?falhas+' com falha':'SUÍTE OK'));process.exitCode=falhas?1:0})();
