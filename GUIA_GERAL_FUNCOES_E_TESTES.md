@@ -143,7 +143,7 @@ Os quatro núcleos usam a mesma tela da drogaria e da manipulação (componente 
 14. Confira no celular a faixa inferior, os botões de foto e a caixa de citação.
 15. Em Produtos, Alimentos, Odontologia e Serviços assistenciais, percorra os itens com **→** até o fim, volte com **←** e com o voltar do celular, e confira que cada resposta aparece na prévia “Como sai no relatório”.
 
-Suíte automatizada: `node scripts/e2e/todos.cjs` (funções comuns, relatórios de Medicamentos e navegação padrão dos quatro núcleos); por núcleo, `node scripts/e2e/padrao.cjs <núcleo> <app> <título> [qs]`.
+Suíte automatizada: `node scripts/e2e/todos.cjs --juntos 4` (em partes: `--parte 1/6`) (funções comuns, relatórios de Medicamentos e navegação padrão dos quatro núcleos); por núcleo, `node scripts/e2e/padrao.cjs <núcleo> <app> <título> [qs]`.
 
 ## Varredura automatizada realizada
 

@@ -40,11 +40,13 @@
    var f=new File([b],nome,{type:tipo});var ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
    if(ok)caixa(f);else baixa(b,nome)}).catch(function(){});
   return true}
+ /* Word do relatório gerado: a casca lembra de guardar a cópia da inspeção (inspecoes-salvas.js) */
+ function gerou(a){var c=window.__cascaAtual,n=a.getAttribute('download')||'';if(!c||!c.app||!aberto())return;setTimeout(function(){if(window.UvisSalvas&&UvisSalvas.lembraCopia)UvisSalvas.lembraCopia(c.app,n)},900)}
  function liga(w){var d;try{d=w.document}catch(e){return}if(!d||d.__uvsRetorno)return;d.__uvsRetorno=true;
-  d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!ehArquivo(a))return;
+  d.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a||!ehArquivo(a))return;gerou(a);
    if(entrega(a.getAttribute('href'),a.getAttribute('download'))){e.preventDefault();return}marca()},true);
   /* âncora criada e clicada sem entrar no documento */
-  try{var P=w.HTMLAnchorElement.prototype,clk=P.click;P.click=function(){if(!this.isConnected&&ehArquivo(this)&&entrega(this.getAttribute('href'),this.getAttribute('download')))return;return clk.apply(this,arguments)}}catch(e){}
+  try{var P=w.HTMLAnchorElement.prototype,clk=P.click;P.click=function(){if(!this.isConnected&&ehArquivo(this))gerou(this);if(!this.isConnected&&ehArquivo(this)&&entrega(this.getAttribute('href'),this.getAttribute('download')))return;return clk.apply(this,arguments)}}catch(e){}
   try{var abre=w.open;w.open=function(u){if(/^(blob|data):/i.test(String(u||''))){if(entrega(u,'arquivo'))return null;marca()}return abre.apply(this,arguments)}}catch(e){}}
  function inicia(){
   var q=document.getElementById('quadro');if(q)q.addEventListener('load',function(){liga(q.contentWindow)});
