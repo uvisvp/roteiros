@@ -316,8 +316,27 @@ function aplicaNormas(visa) {
   if (![null, SNCR.operacional_desde].includes(cat.sncr.operacional_desde)) throw Error('VISA_LOCAL: data do SNCR inesperada');
   cat.sncr = Object.assign({}, SNCR);
 }
+/* Referências do catálogo (22/12/2026): os incisos I, III, V, VII e VIII do art. 86 da RDC 44/2009 são
+   citados na tela dos POPs e não estavam no catálogo (a janela dizia “não foi possível individualizar”).
+   Outras estavam sem a impressão digital do texto, e o app as tratava como “versão divergente”: a
+   irregularidade ia para “enquadramento pendente”. A impressão digital vem de outra referência validada da
+   mesma norma, e só quando é a da cópia embutida e o dispositivo existe e está vigente. */
+const REFERENCIAS = [['i', 'I'], ['iii', 'III'], ['v', 'V'], ['vii', 'VII'], ['viii', 'VIII']]
+  .map(([n, r]) => ({id: 'rdc-44-2009::artigo::86::inciso::' + n, norma: 'RDC 44/2009', dispositivo: 'Art. 86, inciso ' + r, arquivo: 'legislacao_v12/normas/rdc-44-2009.json', status: 'validado'}));
+function completaReferencias(visa) {
+  const refs = visa['roteiros/drogaria.json'].referencias;
+  for (const r of REFERENCIAS) refs[r.id] ??= {...r};
+  for (const r of Object.values(refs)) {
+    if (r.sha256_texto) continue;
+    const norma = visa[r.arquivo], no = norma && norma.nos.filter(n => n.id === r.id);
+    const base = norma && Object.values(refs).find(x => x.arquivo === r.arquivo && x.sha256_texto === norma.sha256_texto);
+    if (!base || no.length !== 1 || !String(no[0].status_vigencia || '').startsWith('vigente')) throw Error('VISA_LOCAL: referência sem base validada: ' + r.id);
+    Object.assign(r, {sha256_texto: base.sha256_texto, validado_em: base.validado_em, fonte_oficial: r.fonte_oficial || base.fonte_oficial});
+  }
+}
 function aplica(visa) {
   aplicaNormas(visa);
+  completaReferencias(visa);
   for (const c of CORRECOES) {
     const it = (visa[c.arquivo] && visa[c.arquivo][c.lista || 'itens'] || []).find(x => x.id === c.item);
     if (!it) throw Error('VISA_LOCAL: item ' + c.item + ' não localizado em ' + c.arquivo);
@@ -337,4 +356,4 @@ function aplica(visa) {
   }
   return visa;
 }
-module.exports = {CORRECOES, NOVOS, NORMAS, SNCR, aplica};
+module.exports = {CORRECOES, NOVOS, NORMAS, SNCR, REFERENCIAS, aplica};

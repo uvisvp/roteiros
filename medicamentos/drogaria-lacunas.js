@@ -13,7 +13,7 @@ function __medLacunasDrogaria(catalog){
   for(var i = 0; i < p.length; i += 2){ var t = p[i], v = p[i + 1];
    if(t === 'artigo') out.push('Art. ' + v); else if(t === 'paragrafo') out.push(v === 'unico' ? 'parágrafo único' : '§ ' + v + 'º'); else if(t === 'inciso') out.push('inciso ' + v.toUpperCase()); else out.push(t + ' ' + v); }
   return out.join(', '); }
- function ref(id){ if(!R[id]) R[id] = {id: id, norma: 'RDC 44/2009', dispositivo: rot(id), arquivo: base.arquivo || 'legislacao_v12/normas/rdc-44-2009.json', status: 'validado', fonte_oficial: base.fonte_oficial || ''}; return id; }
+ function ref(id){ if(!R[id]) R[id] = {id: id, norma: 'RDC 44/2009', dispositivo: rot(id), arquivo: base.arquivo || 'legislacao_v12/normas/rdc-44-2009.json', status: 'validado', sha256_texto: base.sha256_texto, validado_em: base.validado_em, fonte_oficial: base.fonte_oficial || ''}; return id; }
  var A = function(n){ return 'rdc-44-2009::artigo::' + n; }, PG = function(n, p){ return A(n) + '::paragrafo::' + p; };
  /* redação positiva (20/10/2026): perguntas do catálogo embutido escritas como ausência do erro. O catálogo
     (VISA_LOCAL) é protegido e não se reescreve; a troca é feita aqui, na carga. */
