@@ -10,6 +10,7 @@
      renomeia: [[de, para, meta]]            — o mesmo texto com outro id (e a marca, ex. {r: rótulo});
      sumario: true                           — itens de sumário gravados como itens (nK) saem, e o texto
            real (nKb, nKb-x) fica com o número do item (nK, nK-x);
+     vd: 'AAAA-MM-DD'                — data da conferência, quando o texto inteiro da norma foi conferido;
      vigente: [[id, texto, meta?]...]        — a norma inteira, só com a redação vigente; o banco marca
            a norma com unico: 1 (cada rótulo tem um só dispositivo; o sufixo b é só a letra do
            dispositivo: art. 8º-A = a8b, art. 18-B = a18bb; meta.r traz o rótulo quando o id não basta).
@@ -29,6 +30,14 @@ const P2619 = 'Portaria SMS nº 2.619/2011, legislacao.prefeitura.sp.gov.br';
 const {FONTES} = require('./vigente/fontes.cjs');
 
 const CORRECOES = [
+  {norma: 'rdc-anvisa-1000-2025', fonte: 'RDC 1.000/2025, texto consolidado no AnvisaLegis, conferido em 22/12/2026',
+   motivo: 'Art. 18 na redação da RDC 1.046/2026 (DOU de 03/11/2026): a aceitação por 30 dias após o início do SNCR deu lugar à emissão sem numeração até 03/03/2027.',
+   vd: '2026-12-22',
+   poe: [
+     ['a18', 'As Receitas de Controle Especial e as Receitas sujeitas à retenção poderão ser emitidas eletronicamente sem a numeração do SNCR até 3 de março de 2027. (Redação dada pela Resolução da Diretoria Colegiada Anvisa nº 1.046, de 29/10/2026)', null, null],
+     ['a18p1', 'Os receituários emitidos nos termos do caput poderão ser aceitos pelos estabelecimentos dispensadores durante o respectivo prazo de validade, observadas as disposições da Portaria SVS/MS nº 344, de 12 de maio de 1998, da RDC nº 471, de 23 de fevereiro de 2021, ou de normas que vierem a substituí-las. (Incluído pela Resolução da Diretoria Colegiada Anvisa nº 1.046, de 29/10/2026)', null, 'a18'],
+     ['a18p2', 'A partir de 4 de março de 2027, as Receitas de Controle Especial e as Receitas sujeitas à retenção emitidas em meio eletrônico deverão conter, obrigatoriamente, a numeração fornecida pelo SNCR. (Incluído pela Resolução da Diretoria Colegiada Anvisa nº 1.046, de 29/10/2026)', null, 'a18p1']
+   ]},
   {norma: 'portaria-sms-2619-2011', fonte: P2619,
    motivo: 'Item 16.1 trazia o texto revogado do 16.1.2; 16.1.4 e 9.9 tinham a redação antiga ao lado da vigente; ' +
      'os incisos do 9.9.2 estavam pendurados no item 9 e os do 9.24 (alimentos quentes e frios) num inciso do item 9.',
@@ -168,6 +177,7 @@ function aplica(B, parcial) {
       if (d < 0) throw Error(c.norma + ': ' + id + ' deveria entrar depois de ' + depois + ', que não existe');
       L.n.splice(d + 1, 0, novo); mudou++;
     }
+    if (c.vd && L.vd !== c.vd) { L.vd = c.vd; mudou++; }
   }
   for (const g of Object.keys(B.g)) for (const L of B.g[g]) {
     if (L.unico) continue;
