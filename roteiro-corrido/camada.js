@@ -1,11 +1,11 @@
-/* ——— Roteiro corrido (Drogaria e Atacadista): rolagem contínua por todas as etapas, barra de temas e assistente ———
+/* ——— Roteiro corrido (Drogaria, Atacadista e Farmácia com manipulação): rolagem contínua por todas as etapas, barra de temas e assistente ———
    Só apresentação: perguntas, respostas, textos e relatório continuam sendo os do roteiro. Cada etapa é desenhada
    pela função do próprio app, sozinha, num espaço fora da vista (o “palco”), e entra na folha como um bloco; por isso
    as regras do app que olham “a seção aberta” continuam valendo sem mudança. As etapas vizinhas são montadas nos
    intervalos em que a pessoa não está rolando nem digitando.
    Inserido no index.html por scripts/repack-roteiro-corrido.cjs. */
 (function(){'use strict';
-var APP=document.documentElement.dataset.uvisApp,D=APP==='drogaria',X=window.__p2x;if(!X||window.__p2)return;
+var APP=document.documentElement.dataset.uvisApp,D=APP==='drogaria',MA=APP==='farmacia-manipulacao',QS=MA?'.req':'.q',QID=MA?'rid':'question',X=window.__p2x;if(!X||window.__p2)return;
 var PAI=null;try{PAI=window.parent!==window?window.parent:null;void PAI.document}catch(e){PAI=null}
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
 var esc2=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -14,7 +14,7 @@ var SEMTEMA=[5,6,8];
 
 /* ---------- as duas pontes com o app ---------- */
 var A=D?{
- etapas:function(){return catalog.cards.filter(function(c){return DrogariaEngine.cardVisible(c.id,state)}).map(function(c){return {k:c.id,t:semN(c.titulo)}})},
+ poe:function(k){active=k},etapas:function(){return catalog.cards.filter(function(c){return DrogariaEngine.cardVisible(c.id,state)}).map(function(c){return {k:c.id,t:semN(c.titulo)}})},
  atual:function(){return tab==='roteiro'?Number(active)||0:0},
  tela:function(){return tab==='roteiro'?(active?'etapa':'inicio'):tab==='relatorio'?'relatorio':'infracoes'},
  ir:function(k){changeView('roteiro',k)},relatorio:function(){changeView('relatorio',0)},infracoes:function(){changeView('achados',0)},
@@ -24,8 +24,19 @@ var A=D?{
  redesenha:function(){render()},titulo:function(q){return $('.q-title',q)},citas:'.cite',
  salvo:function(){return ($('#saved')||{}).textContent||''},
  nome:function(){return state.meta.fantasia||state.meta.razao||''},cnpj:function(){return state.meta.cnpj||''}
+}:MA?{
+ poe:function(k){state.openCard=k},etapas:function(){return Object.keys(APP_DATA.cards).map(function(n){return {k:+n,t:semN(APP_DATA.cards[n].title)}})},
+ atual:function(){return state.activeTab==='roteiro'?Number(state.openCard)||0:0},
+ tela:function(){return state.activeTab==='roteiro'?(state.openCard?'etapa':'inicio'):state.activeTab==='relatorio'?'relatorio':'infracoes'},
+ ir:function(k){if(!k){$('#pharmacyDock [data-med-all]').click();return}if(A.tela()==='etapa'&&inicioDe(k)){alinha(k);save();return}if(state.activeTab!=='roteiro'){state.openCard=null;setTab('roteiro')}renderCard(k);save();alinha(k)},
+ relatorio:function(){setTab('relatorio');window.scrollTo(0,0)},infracoes:function(){setTab('infracoes');window.scrollTo(0,0)},
+ raiz:function(){return document.getElementById('cardPanel')},
+ itens:function(k){return X.itens(k).map(function(x){return {id:x.id,t:limpa(x.title),h:X.conteudo(x)}})},
+ redesenha:function(){if(state.activeTab==='roteiro'&&state.openCard)renderCard(state.openCard);else depois()},titulo:function(q){return $('.req-text',q)},citas:'.med-ref',
+ salvo:function(){return ''},
+ nome:function(){return state.identity.fantasia||state.identity.razao||''},cnpj:function(){return state.identity.cnpj||''}
 }:{
- etapas:function(){return DIST_CARDS.map(function(c,i){return {k:i+1,t:c[0]}})},
+ poe:function(k){state.activeCard=k},etapas:function(){return DIST_CARDS.map(function(c,i){return {k:i+1,t:c[0]}})},
  atual:function(){return state.view==='inspection'&&state.itab==='roteiro'?Number(state.activeCard||0):0},
  tela:function(){return state.view==='closing'?'relatorio':state.itab==='roteiro'?(state.activeCard?'etapa':'inicio'):'infracoes'},
  ir:function(k){if(k&&A.tela()==='etapa'&&inicioDe(k)){alinha(k);save();return}state.view='inspection';state.itab='roteiro';state.activeCard=k||null;state.activeSection=null;save();renderInspection();if(k)alinha(k);else window.scrollTo(0,0)},
@@ -44,6 +55,8 @@ var querTema='',querQ=null,querK=0;
 if(D){
  card=function(){var k=Number(active);if(SEMTEMA.indexOf(k)>=0)return X.original();
   return X.descritores().map(function(x){return '<section class="panel drg-item-screen p2-tema" data-p2-tema="'+esc2(x.id)+'" data-p2-tit="'+esc2(semN(x.title))+'" data-p2-chip="'+esc2(x.title)+'"><div class="p2-h" role="heading" aria-level="2">'+esc2(semN(x.title))+'</div>'+X.preparar(x.html)+'</section>'}).join('')}
+}else if(MA){
+ X.folha=function(k,l){return l.map(function(x){return '<section class="panel man-item-screen p2-tema" data-p2-tema="'+esc2(x.id)+'" data-p2-tit="'+esc2(limpa(x.title))+'"><div class="p2-h" role="heading" aria-level="2"><small class="p2-num">'+esc2(x.num)+'</small> '+esc2(limpa(x.title))+'</div>'+X.conteudo(x)+'</section>'}).join('')}
 }else{
  /* a tela de abertura da etapa pode trazer quadros próprios (ex.: enquadramento da importação, etapa 8), postos por funções que
     embrulham roteiroView depois desta: a folha fica sempre por fora delas e leva os quadros para antes do primeiro item */
@@ -61,8 +74,8 @@ function temasEm(raiz){var l=$$('.p2-tema',raiz);if(l.length)return l.map(functi
   var t=semN(h.textContent);if(!t||v[t])return;v[t]=1;h.dataset.p2Cab='1';r.push({id:'t:'+t,t:t,el:h.tagName==='SUMMARY'?d:h})});
  if(!r.length)r.push({id:'t:0',t:'Início',el:p});return r}
 var temas=[],atual=0,abertas={};
-function perguntasEm(e){return $$('.q',e).filter(function(q){return !q.parentElement.closest('.q')&&$('[aria-pressed]:not(.cmp-pbtn)',q)&&A.titulo(q)})}
-function resposta(q){var b=$$('[aria-pressed="true"]:not(.cmp-pbtn)',q)[0];return b?limpa(b.textContent):''}
+function perguntasEm(e){return $$(QS,e).filter(function(q){return !q.parentElement.closest(QS)&&$(MA?'[data-status]':'[aria-pressed]:not(.cmp-pbtn)',q)&&A.titulo(q)})}
+function resposta(q){var b=$$(MA?'[data-status].on':'[aria-pressed="true"]:not(.cmp-pbtn)',q)[0];return b?limpa(b.textContent):''}
 function porTema(raiz,ts){var qs=perguntasEm(raiz),r=ts.map(function(){return []});qs.forEach(function(q){var i=-1;ts.forEach(function(t,j){if(t.el.contains(q)||t.el.compareDocumentPosition(q)&4&&!t.el.classList.contains('p2-tema'))i=j});if(i<0)i=0;if(r[i])r[i].push(q)});return r}
 
 /* ---------- complementos que o app põe “no item aberto”: aqui, em cada tema ---------- */
@@ -130,9 +143,10 @@ var anc=null;
 /* destino de um salto (etapa, tema, pergunta): vale como referência até a pessoa rolar ou tocar, porque as etapas de cima
    ainda podem estar entrando */
 var fixo=null;['wheel','touchmove','pointerdown','keydown','click'].forEach(function(n){addEventListener(n,function(){fixo=null},{passive:true,capture:true})});
-function ancora(el){if(nav.hidden){anc=null;return}if(fixo&&(!fixo.e.isConnected||performance.now()-fixo.t>8000))fixo=null;var e=el||fixo&&fixo.e||null;if(!e){var t=temas[atual];if(!t||!t.el.isConnected){anc=null;return}var lim=topo()-2,c=[t.el].concat($$('.p2-h,.q,.box,.uvs-previa',t.el)),p=temas[atual+1];if(p)c.push(p.el);e=c.filter(function(x){var r=x.getBoundingClientRect();return r.height&&r.top>=lim})[0]||t.el}
+function ancora(el){if(nav.hidden){anc=null;return}if(fixo&&(!fixo.e.isConnected||performance.now()-fixo.t>8000))fixo=null;var e=el||fixo&&fixo.e||null;if(!e){var t=temas[atual];if(!t||!t.el.isConnected){anc=null;return}var lim=topo()-2,c=[t.el].concat($$('.p2-h,'+QS+',.box,.v2-box,.uvs-previa',t.el)),p=temas[atual+1];if(p)c.push(p.el);e=c.filter(function(x){var r=x.getBoundingClientRect();return r.height&&r.top>=lim})[0]||t.el}
  anc={e:e,y:e.getBoundingClientRect().top,s:pageYOffset}}
-function noDestino(){return fixo&&fixo.e.isConnected&&performance.now()-fixo.t<8000&&fixo.e!==raiz().firstElementChild&&pageYOffset>0}
+function noDestino(){if(fixo&&Math.abs(pageYOffset-fixo.y)>200)fixo=null; /* a tela já foi levada a outro lugar */
+ return fixo&&fixo.e.isConnected&&performance.now()-fixo.t<8000&&fixo.e!==raiz().firstElementChild&&pageYOffset>0}
 function corrige(){if(noDestino()&&Math.abs(fixo.e.getBoundingClientRect().top-topo()-(fixo.f||8))>2){leva(fixo.e,fixo.f,fixo.t);return true}if(!anc||!anc.e.isConnected||nav.hidden)return false;var d=anc.e.getBoundingClientRect().top-(anc.y-(pageYOffset-anc.s));if(Math.abs(d)>1){var y=pageYOffset;window.scrollBy({top:d,behavior:'instant'});anc.s+=pageYOffset-y;esc0=pageYOffset;if(fixo)fixo.y=pageYOffset}return true}
 var ro=window.ResizeObserver?new ResizeObserver(function(){if(!montando)corrige()}):null;
 var rq=0,parado=0,dedo=false;addEventListener('scroll',function(){parado=performance.now();if(rq)return;rq=requestAnimationFrame(function(){rq=0;if(fixo&&Math.abs(pageYOffset-fixo.y)>200)fixo=null; /* outra rotina levou a tela a outro lugar */
@@ -141,35 +155,39 @@ addEventListener('touchstart',function(){dedo=true},{passive:true,capture:true})
 function leva(el,folga,desde){cab();var y=el.getBoundingClientRect().top+pageYOffset,desce=y>pageYOffset;sob=desce&&y>alt();document.body.classList.toggle('p2-sobe',sob);var alvo=Math.max(0,y-topo()-(folga||8));esc0=alvo;window.scrollTo({top:alvo,behavior:'instant'});esc0=pageYOffset;trava=null;marca();fixo={e:el,f:folga,t:desde||performance.now(),y:pageYOffset};ancora(el)}
 function irTema(i){if(temas[i])leva(i&&temas[i-1].k===temas[i].k?temas[i].el:inicioDe(temas[i].k)||temas[i].el)}
 function inicioDe(k){return B[k]&&B[k].isConnected?B[k]:null}
-function tq(q){var c=A.titulo(q).cloneNode(true);$$('.q-na-auto,small,button',c).forEach(function(x){x.remove()});return limpa(c.textContent)}
+function tq(q){var c=A.titulo(q).cloneNode(true);$$('.q-na-auto,small,button,.req-num',c).forEach(function(x){x.remove()});return limpa(c.textContent)}
 function norm2(s){return limpa(s).toLowerCase()}
-function chega(){var ok=false,b=B[querK]||B[A.atual()];if(b&&(querTema||querQ)){if(querQ){var alvo=/^#/.test(querQ)?$('[data-question="'+CSS.escape(querQ.slice(1))+'"]',b)||$('[data-question="'+CSS.escape(querQ.slice(1))+'"]'):perguntasEm(b).filter(function(q){return norm2(tq(q))===norm2(querQ)})[0];if(alvo){leva(alvo,14);trava=pageYOffset;foco(+alvo.closest('.p2-bloco').dataset.p2K);alvo.classList.add('p2-alvo');setTimeout(function(){alvo.classList.remove('p2-alvo')},2600);ok=true}}
+function chega(){var ok=false,b=B[querK]||B[A.atual()];if(b&&(querTema||querQ)){if(querQ){var alvo=/^#/.test(querQ)?$('[data-'+QID+'="'+CSS.escape(querQ.slice(1))+'"]',b)||$('[data-'+QID+'="'+CSS.escape(querQ.slice(1))+'"]'):perguntasEm(b).filter(function(q){return norm2(tq(q))===norm2(querQ)})[0];if(alvo){leva(alvo,14);trava=pageYOffset;foco(+alvo.closest('.p2-bloco').dataset.p2K);alvo.classList.add('p2-alvo');setTimeout(function(){alvo.classList.remove('p2-alvo')},2600);ok=true}}
   if(!ok&&querTema){var i=temas.findIndex(function(t){return t.id===querTema&&(!querK||t.k===querK)});if(i>=0){irTema(i);ok=true}}}querTema='';querQ=null;querK=0;return ok}
 function vai(k,tema,q){fechaP();if(!inicioDe(k)||A.tela()!=='etapa')A.ir(k);querTema=tema||'';querQ=q||null;querK=k;if(!chega())alinha(k)}
 function alinha(k){var b=inicioDe(k);if(!b)return;foco(k);vista=k;if(b===raiz().firstElementChild){sob=false;esc0=0;window.scrollTo({top:0,behavior:'instant'});cab();trava=null;marca(true);fixo={e:b,t:performance.now(),y:pageYOffset};ancora(b)}else leva(b)}
 
 /* ---------- folha: uma etapa por bloco, na ordem do roteiro ---------- */
-var B={},SG={},vista=0,montando=0,trava=null,CID=D?'content':'inspectionContent';
+var B={},SG={},vista=0,montando=0,trava=null,CID=D?'content':MA?'cardPanel':'inspectionContent';
 function raiz(){return document.getElementById(CID)}
 function ordem(){return A.etapas().map(function(e){return e.k})}
 /* seção aberta para o app = a da pergunta tocada; sem toque, a que está na tela */
-function foco(k){if(!k||A.atual()===k||A.tela()!=='etapa')return;if(D){active=k;if(!montando){$$('#sectionNav [data-card]').forEach(function(b){if(+b.dataset.card===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var h=document.getElementById('sectionHeading'),c=catalog.cards.find(function(c){return c.id===k});if(h&&c)h.textContent=c.titulo}}else state.activeCard=k}
+function foco(k){if(!k||A.atual()===k||A.tela()!=='etapa')return;if(D){active=k;if(!montando){$$('#sectionNav [data-card]').forEach(function(b){if(+b.dataset.card===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});var h=document.getElementById('sectionHeading'),c=catalog.cards.find(function(c){return c.id===k});if(h&&c)h.textContent=c.titulo}}else A.poe(k)}
 ['pointerdown','mousedown','focusin','keydown','click','input','change'].forEach(function(n){window.addEventListener(n,function(e){var t=e.target,b=t&&t.closest&&t.closest('.p2-bloco');if(!b||montando)return;foco(+b.dataset.p2K);trava=pageYOffset;if(n==='click'||n==='pointerdown')ancora(t.closest('button,summary,label,input,select,textarea,a')||t);if(n==='click'||n==='input'||n==='change'){var tm=t.closest('.p2-tema');ultimoTema=tm?{k:+b.dataset.p2K,id:tm.dataset.p2Tema}:null;mexeu(+b.dataset.p2K)}},true)});
-function comFoco(k,fn){var a=A.atual();if(D)active=k;else state.activeCard=k;try{return fn()}finally{if(D)active=a;else state.activeCard=a}}
+function comFoco(k,fn){var a=A.atual();A.poe(k);try{return fn()}finally{A.poe(a)}}
 /* o que está recolhido ou aberto não conta como mudança */
 function semAberto(h){return h.replace(/ open(?:="")?(?=[ >])/g,'')}
-function assina(k){if(!D)garante();return comFoco(k,function(){return D?[['',semAberto(card())]]:[['',quadrosDe()]].concat(X.itens(k).map(function(x){return [x.id,semAberto((k===1?X.primeiro:X.normal)(x))]}))})}
+function assina(k){if(!D&&!MA)garante();return comFoco(k,function(){return MA?X.itens(k).map(function(x){return [x.id,semAberto(X.conteudo(x))]}):D?[['',semAberto(card())]]:[['',quadrosDe()]].concat(X.itens(k).map(function(x){return [x.id,semAberto((k===1?X.primeiro:X.normal)(x))]}))})}
 /* o app desenha a etapa k no palco; devolve o bloco pronto ou null se ele abriu outra tela */
 function desenha(k,fn){var real=raiz(),p=real.cloneNode(false),ant=A.atual(),b=null;real.id=CID+'-folha';p.classList.add('p2-palco');real.parentNode.insertBefore(p,real);
- if(D)active=k;else state.activeCard=k;montando++;
- try{fn();if(A.tela()==='etapa'&&A.atual()===k){if(ant){if(D)active=ant;else state.activeCard=ant}
+ A.poe(k);montando++;
+ try{fn();if(A.tela()==='etapa'&&A.atual()===k){if(ant)A.poe(ant)
   b=document.createElement('div');b.className='p2-bloco';b.dataset.p2K=k;b.innerHTML='<div class="p2-cabe" role="heading" aria-level="2"><small data-p2-cabn></small><span>'+esc2(nomeEtapa(k))+'</span></div>';while(p.firstChild)b.appendChild(p.firstChild)}}
  finally{montando--;real.id=CID;p.remove()}
  if(!b)return null;
  if(D)$$('details.ui-subsection',b).forEach(function(d){var c=d.dataset.uiFold||limpa(d.textContent).slice(0,40);if(!abertas[c]){abertas[c]=1;d.open=true}});
  var t=$('.ui-tools',b);if(t)t.insertAdjacentHTML('beforebegin',fim());else b.insertAdjacentHTML('beforeend',fim());
  saberDe(b);$$('.p2-tema',b).forEach(function(t){$$('h3,h4,.ui-subsection>summary',t).some(function(h){if(h.closest('.sm-box,dialog'))return false;if(semN(h.textContent).toLowerCase()===t.dataset.p2Tit.toLowerCase())h.classList.add('p2-dup');return true})});
+ if(MA&&B[k])reabre(B[k],b);
  reagrupa(b);SG[k]=assina(k);if(B[k]&&ro)ro.unobserve(B[k]);B[k]=b;if(ro)ro.observe(b);return b}
+/* o que estava aberto (checklists, anotações) continua aberto depois do redesenho da etapa */
+function marcasDe(b){var v={};return $$('details',b).map(function(d){var t=d.closest('.p2-tema'),q=d.closest(QS),s=d.querySelector('summary'),c=(t?t.dataset.p2Tema:'')+'|'+(q?q.dataset[QID]:'')+'|'+(d.dataset.v2k||d.dataset.uiFold||limpa((s&&(s.querySelector('b')||s).textContent)||'').slice(0,60)),n=v[c]=(v[c]||0)+1;return [d,c+'|'+n]})}
+function reabre(de,para){var m={};marcasDe(de).forEach(function(x){m[x[1]]=x[0].open});marcasDe(para).forEach(function(x){if(m[x[1]]&&!x[0].open)x[0].open=true})}
 /* põe na página o trecho contínuo de etapas prontas em volta de k; as que ficarem soltas esperam a vizinha */
 function compoe(k){var o=ordem(),i=o.indexOf(k),a=i,z=i;Object.keys(B).forEach(function(x){if(o.indexOf(+x)<0)delete B[x]});while(a>0&&B[o[a-1]])a--;while(z<o.length-1&&B[o[z+1]])z++;
  var quer=o.slice(a,z+1).map(function(x){return B[x]}),r=raiz();[].slice.call(r.childNodes).forEach(function(n){if(quer.indexOf(n)<0)r.removeChild(n)});
@@ -177,7 +195,7 @@ function compoe(k){var o=ordem(),i=o.indexOf(k),a=i,z=i;Object.keys(B).forEach(f
  var t0=temas[atual],id=t0&&t0.id,k0=t0&&t0.k;temas=[].concat.apply([],quer.map(function(b){return b.__t}));var n=temas.findIndex(function(t){return t.id===id&&t.k===k0});atual=n<0?Math.max(0,temas.findIndex(function(t){return t.k===k})):n}
 function solta(){B={};SG={};temas=[];atual=0;vista=0;trava=null;anc=null;tocadas={};clearTimeout(tb);tb=0}
 /* troca um ou mais blocos sem mexer no que está sendo lido */
-function mantem(fn){var t=temas[atual],y=t&&t.el.isConnected?t.el.getBoundingClientRect().top:null,q=anc&&anc.e.isConnected&&anc.e.closest('.q'),g=q&&lugar(q),qy=q?q.getBoundingClientRect().top:null;fn();
+function mantem(fn){var t=temas[atual],y=t&&t.el.isConnected?t.el.getBoundingClientRect().top:null,q=anc&&anc.e.isConnected&&anc.e.closest(QS),g=q&&lugar(q),qy=q?q.getBoundingClientRect().top:null;fn();
  if(anc&&anc.e.isConnected)corrige();else{var e=g&&achaLugar(g),y0=qy;if(!e){e=t&&(temas.filter(function(x){return x.k===t.k&&x.id===t.id})[0]||{}).el;y0=y}
   if(e&&y0!==null){var d=e.getBoundingClientRect().top-y0;if(Math.abs(d)>1)window.scrollBy({top:d,behavior:'instant'})}anc=null}
  /* a lista de temas mudou: o tema da vez passa a ter outra posição, e a referência de leitura continua a mesma */
@@ -185,8 +203,8 @@ function mantem(fn){var t=temas[atual],y=t&&t.el.isConnected?t.el.getBoundingCli
  if(noDestino())return leva(fixo.e,fixo.f,fixo.t);
  esc0=pageYOffset;ancora(anc&&anc.e.isConnected?anc.e:null)}
 /* a mesma pergunta depois do redesenho: pelo identificador ou pela ordem dentro do tema */
-function lugar(q){var b=q.closest('.p2-bloco'),t=q.closest('.p2-tema')||b;return b&&{k:b.dataset.p2K,id:q.dataset.question,t:t.dataset.p2Tema||'',n:$$('.q',t).indexOf(q)}}
-function achaLugar(g){var b=B[g.k];if(!b)return null;if(g.id)return $('[data-question="'+CSS.escape(g.id)+'"]',b);var t=g.t?$('.p2-tema[data-p2-tema="'+CSS.escape(g.t)+'"]',b):b;return t&&$$('.q',t)[g.n]||null}
+function lugar(q){var b=q.closest('.p2-bloco'),t=q.closest('.p2-tema')||b;return b&&{k:b.dataset.p2K,id:q.dataset[QID],t:t.dataset.p2Tema||'',n:$$(QS,t).indexOf(q)}}
+function achaLugar(g){var b=B[g.k];if(!b)return null;if(g.id)return $('[data-'+QID+'="'+CSS.escape(g.id)+'"]',b);var t=g.t?$('.p2-tema[data-p2-tema="'+CSS.escape(g.t)+'"]',b):b;return t&&$$(QS,t)[g.n]||null}
 
 /* ---------- montagem das vizinhas e conferência do que mudou ---------- */
 var tb=0,tocadas={},base=null;
@@ -204,7 +222,7 @@ function mexeu(k){var o=ordem();o.forEach(function(x){if(x!==k&&!tocadas[x])toca
 /* uma etapa por vez: se a resposta dada em outra mudou o que ela mostra, é redesenhada */
 function confere(){var o=ordem(),mudou=Object.keys(B).some(function(x){return o.indexOf(+x)<0});if(mudou){mantem(function(){compoe(vista)});pintaNav();pintaBlocos()}
  var k=+Object.keys(tocadas)[0],m=tocadas[k];delete tocadas[k];if(!B[k]||o.indexOf(k)<0)return;var n=assina(k),v=SG[k],dif=n.length!==v.length||n.some(function(x,i){return x[0]!==v[i][0]||x[1]!==v[i][1]});if(!dif)return;
- if(m===2&&D){SG[k]=n;return}
+ if(m===2&&(D||MA)){SG[k]=n;return}
  if(m===2){/* Atacadista: o tema tocado já está certo na tela; os outros da mesma etapa podem depender dele */
   var dono=ultimoTema&&ultimoTema.k===k?ultimoTema.id:null,mesmos=n.length===v.length&&n.every(function(x,i){return x[0]===v[i][0]&&(x[1]===v[i][1]||x[0]===dono)});if(mesmos){SG[k]=n;return}}
  refaz(k,m,n,v)}
@@ -213,10 +231,10 @@ var ultimoTema=null;
 
 /* ---------- depois de cada desenho do app ---------- */
 function depois(){if(!raiz())return;if(A.tela()==='etapa'){pintaBlocos();complementos()}else temas=[];pintaNav();cab();marca(true);dock();fecha()}
-function comFolha(orig){base=orig;return function(){var s=this,a=arguments;if(!D)garante();if(montando)return orig.apply(s,a);var r;
+function comFolha(orig){base=orig;return function(){var s=this,a=arguments;if(!D&&!MA)garante();if(montando)return orig.apply(s,a);var r;
  if(A.tela()!=='etapa'){solta();r=orig.apply(s,a);depois();return r}
  var k=A.atual(),ja=inicioDe(k),b=null;
- if(!D&&state.activeSection){querTema=state.activeSection;querK=k;state.activeSection=null}
+ if(!D&&!MA&&state.activeSection){querTema=state.activeSection;querK=k;state.activeSection=null}
  var faz=function(){b=desenha(k,function(){r=orig.apply(s,a)});if(b){if(!ja)vista=k;compoe(ja?vista:k);pintaBlocos();complementos()}};
  if(ja)mantem(faz);else faz();
  if(!b){solta();r=orig.apply(s,a);depois();return r}
@@ -227,14 +245,22 @@ if(D){render=comFolha(render);
  /* “Limpar” lê os campos da tela: a folha tem todas as etapas, então só a que está sendo lida fica visível para ele */
  var uc=window.UvisCardClear;if(uc)window.UvisCardClear=function(){if(A.tela()!=='etapa')return uc.apply(this,arguments);foco(vista);var r=raiz(),b=B[vista];r.id=CID+'-folha';b.id=CID;try{return nomeando(uc,this,arguments)}finally{b.removeAttribute('id');r.id=CID}};
  document.addEventListener('click',function(e){var l=e.target.closest&&e.target.closest('[data-locate]');if(l){querQ='#'+l.dataset.locate;querK=0;setTimeout(chega,60)}},true)}
+else if(MA){
+ var rc1=renderCard,pd=pharmacyDock,st0=setTab,saiu=null;pharmacyDock=function(){if(montando)return;pd();if(A.tela()==='etapa'){if(B[vista]){pintaNav();dock()}}else{if(temas.length||Object.keys(B).length)solta();depois()}};
+ var rc2=comFolha(function(n){return rc1(n||state.openCard)});
+ renderCard=function(n){state.openCard=Number(n);if(state.activeTab!=='roteiro'){$('#cardPanel').innerHTML='';$('#cardGrid').hidden=true;return}$('#cardGrid').hidden=true;var r=rc2(n);pd();dock();return r};
+ /* ao voltar de Infrações ou do Relatório, o roteiro reabre no tema em que estava */
+ setTab=function(n){var antes=A.tela();if(antes==='etapa'&&n!=='roteiro')saiu={k:vista||state.openCard,id:(temas[atual]||{}).id};var r=st0(n);if(n!=='roteiro'){$('#cardPanel').innerHTML='';if(antes==='etapa')window.scrollTo(0,0);return r}if(state.openCard&&!B[state.openCard]){var v=saiu;if(v&&v.k===Number(state.openCard)){querTema=v.id||'';querK=v.k}renderCard(state.openCard)}saiu=null;return r};
+ v2Rerender=function(){if(state.openCard)renderCard(state.openCard)};
+ var pc=pharmacyClear;pharmacyClear=function(){if(A.tela()==='etapa')foco(vista);return A.tela()==='etapa'?nomeando(pc,this,arguments):pc.apply(this,arguments)}}
 else{var dd0=distDock;distDock=function(){dd0.apply(this,arguments);dock()};renderITab=comFolha(renderITab);var dc=distClear;distClear=function(){if(A.tela()!=='etapa')return dc.apply(this,arguments);foco(vista);return nomeando(dc,this,arguments)};var ct=renderCTab;renderCTab=function(){var r=ct.apply(this,arguments);depois();return r};var rc=renderClosing;renderClosing=function(){var r=rc.apply(this,arguments);depois();return r}}
 
 /* a pergunta de confirmação diz qual etapa será limpa */
 function nomeando(fn,s,a){var cf=window.confirm;window.confirm=function(m){return cf.call(window,'Etapa “'+nomeEtapa(vista)+'”. '+m)};try{return fn.apply(s,a)}finally{window.confirm=cf}}
 
 /* ---------- barra inferior: ← → andam por tema; botão do assistente ---------- */
-function dock(){if(montando)return;var b=document.getElementById(D?'back':'dockBack'),n=document.getElementById(D?'next':'dockNext');if(!b||!n)return;
- if(!document.getElementById('p2-lupa')){var l=document.createElement('button');l.type='button';l.id='p2-lupa';l.dataset.p2='assistente';l.className=D?'ui-all':'btn';l.setAttribute('aria-label','Assistente: buscar no roteiro, no glossário e nas infrações');l.title='Assistente';l.innerHTML=ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3M8.5 11h5M11 8.500v5"/>');n.parentElement.insertBefore(l,n);n.parentElement.classList.add('p2-dock')}
+function dock(){if(montando)return;var b=document.getElementById(D?'back':'dockBack')||$('#pharmacyDock [data-med-back]'),n=document.getElementById(D?'next':'dockNext')||$('#pharmacyDock [data-med-next]');if(!b||!n)return;
+ if(!document.getElementById('p2-lupa')){var l=document.createElement('button');l.type='button';l.id='p2-lupa';l.dataset.p2='assistente';l.className=D||MA?'ui-all':'btn';l.setAttribute('aria-label','Assistente: buscar no roteiro, no glossário e nas infrações');l.title='Assistente';l.innerHTML=ic('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3M8.5 11h5M11 8.500v5"/>');n.parentElement.insertBefore(l,n);n.parentElement.classList.add('p2-dock')}
  if(A.tela()!=='etapa')return;
  b.disabled=false;n.disabled=false;b.title='Tema anterior';b.setAttribute('aria-label','Tema anterior');n.title='Próximo tema';n.setAttribute('aria-label','Próximo tema');
  b.onclick=function(){var t=temas[atual];if(!t)return;var o=ordem(),i=o.indexOf(t.k);if(t.el.getBoundingClientRect().top<-40)irTema(atual);else if(atual>0)irTema(atual-1);else if(i>0)A.ir(o[i-1]);else A.ir(0)};
@@ -243,8 +269,8 @@ function segue(i){var o=ordem(),t=temas[i];if(!t)return;var p=o[o.indexOf(t.k)+1
 
 /* no Atacadista a resposta não redesenha a etapa: as contagens acompanham o toque */
 function reconta(){if(A.tela()!=='etapa'||!temas.length||!temas[0].el.isConnected)return;var b=B[A.atual()];if(b){b.__g=porTema(b,b.__t);b.__t.forEach(function(t,i){var s=$('.dist-section-title small',t.el);if(!s||!/^\d+\/\d+/.test(s.textContent))return;var n=b.__g[i].length,r=b.__g[i].map(resposta).filter(Boolean),nc=r.filter(function(x){return /^não$/i.test(x)}).length,resto=s.textContent.replace(/^\d+\/\d+(?: · \d+ NC)?/,''),novo=r.length+'/'+n+(nc?' · '+nc+' NC':'')+resto;if(s.textContent!==novo)s.textContent=novo})}pintaNav();pintaBlocos()}
-['click','change'].forEach(function(n){document.addEventListener(n,function(e){if(e.target.closest&&e.target.closest('.q'))setTimeout(reconta,60)})});
-addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.q'))setTimeout(reconta,120)},true);
+['click','change'].forEach(function(n){document.addEventListener(n,function(e){if(e.target.closest&&e.target.closest(QS))setTimeout(reconta,60)})});
+addEventListener('click',function(e){if(e.target.closest&&e.target.closest(QS))setTimeout(reconta,120)},true);
 
 /* ---------- leitura do roteiro inteiro (sumário, assistente, pendências) ---------- */
 function varre(){return A.etapas().map(function(e){var raiz=document.createElement('template'),its=A.itens(e.k),ts;
@@ -255,18 +281,19 @@ function guarda(){if(!vista)return;try{localStorage.setItem('uvis-onde-'+APP,JSO
 var tg=0;addEventListener('scroll',function(){clearTimeout(tg);tg=setTimeout(function(){if(A.tela()==='etapa')guarda()},600)},{passive:true});
 
 /* ---------- painel: sumário, assistente e o que falta (painel.js) ---------- */
-function avisos(){var l=[];try{if(D){if(!A.nome())l.push('Nome do estabelecimento não informado.');if(!A.cnpj())l.push('CNPJ não informado.');var r=DrogariaAPI.report();if((r.pending||[]).length)l.push(r.pending.length+' documento(s) pendente(s).');if((r.legalPending||[]).length)l.push(r.legalPending.length+' enquadramento(s) pendente(s).');if(!state.risk)l.push('Avaliação de risco da equipe não informada.')}else l=DistributorAPI.issues().filter(function(x){return !/perguntas aplicáveis/.test(x)})}catch(e){}return l}
-function invent(){if(!D)return DATA.inventory.reduce(function(a,g){return a.concat(g.itens.map(function(i){return {id:i.id,g:g.tema,t:limpa(i.i),c:i.n}}))},[]);
+function avisos(){var l=[];try{if(MA){if(!A.nome())l.push('Nome do estabelecimento não informado.');if(!A.cnpj())l.push('CNPJ não informado.')}else if(D){if(!A.nome())l.push('Nome do estabelecimento não informado.');if(!A.cnpj())l.push('CNPJ não informado.');var r=DrogariaAPI.report();if((r.pending||[]).length)l.push(r.pending.length+' documento(s) pendente(s).');if((r.legalPending||[]).length)l.push(r.legalPending.length+' enquadramento(s) pendente(s).');if(!state.risk)l.push('Avaliação de risco da equipe não informada.')}else l=DistributorAPI.issues().filter(function(x){return !/perguntas aplicáveis/.test(x)})}catch(e){}return l}
+function invent(){if(MA)return APP_DATA.infractions.map(function(x){return {id:x.n,g:limpa((APP_DATA.cards[x.block]||{}).title),t:limpa(x.description),c:infraCitacao(x)}});if(!D)return DATA.inventory.reduce(function(a,g){return a.concat(g.itens.map(function(i){return {id:i.id,g:g.tema,t:limpa(i.i),c:i.n}}))},[]);
  return (inventoryData||[]).map(function(i){return {id:i.id,g:i.group,t:limpa(i.text),c:i.citation}})}
-function saberTudo(){var o=(window.SaberMais&&SaberMais.dados||{})[D?'drog':'dist'],r=[];if(!o)return r;(Array.isArray(o)?o:Object.keys(o).map(function(k){return [k,o[k]]})).forEach(function(p){(p[1]||[]).forEach(function(l){r.push({t:l[0],d:l[1]})})});
- if(!D){var or=window.__ORIENT_TRANSP||{};Object.keys(or).forEach(function(k){(or[k]||[]).forEach(function(o){r.push({t:'Orientação técnica — transporte',d:o.t+(o.f?' Fonte: '+o.f:'')})})})}
+function saberTudo(){var o=(window.SaberMais&&SaberMais.dados||{})[D?'drog':MA?'manip':'dist'],r=[];if(!o)return r;(Array.isArray(o)?o:Object.keys(o).map(function(k){return [k,o[k]]})).forEach(function(p){(p[1]||[]).forEach(function(l){r.push({t:l[0],d:l[1]})})});
+ if(MA){var hs=typeof MED_HINTS==='object'?MED_HINTS:{};Object.keys(hs).forEach(function(k){(hs[k]||[]).forEach(function(t){r.push({t:'Orientação técnica',d:t})})})}
+ else if(!D){var or=window.__ORIENT_TRANSP||{};Object.keys(or).forEach(function(k){(or[k]||[]).forEach(function(o){r.push({t:'Orientação técnica — transporte',d:o.t+(o.f?' Fonte: '+o.f:'')})})})}
  var v={};return r.filter(function(x){var k=x.t+x.d;return !v[k]&&(v[k]=1)})}
-var PN=window.__p2Painel({varre:varre,vai:vai,inventario:invent,saber:saberTudo,avisos:avisos,nomes:'etapas',nomeInf:D?'Inventário de infrações':'Não conformidades (Anexo II)',
+var PN=window.__p2Painel({varre:varre,vai:vai,inventario:invent,saber:saberTudo,avisos:avisos,nomes:'etapas',nomeInf:D||MA?'Inventário de infrações':'Não conformidades (Anexo II)',
  atual:function(){var t=temas[atual];return t?{k:t.k||vista,id:t.id,t:t.t}:{k:vista||A.atual()}},etapas:function(){return A.etapas().map(function(e){return e.t})},
- sugestoes:D?['geladeira','vencido','receita retida','responsável técnico','caixa coletora','venda remota']:['geladeira','veículo','recolhimento','controlados','cross-docking','qualificação térmica'],
+ sugestoes:MA?['balança','água purificada','capela','rótulo','matéria-prima','controle de qualidade','hormônios']:D?['geladeira','vencido','receita retida','responsável técnico','caixa coletora','venda remota']:['geladeira','veículo','recolhimento','controlados','cross-docking','qualificação térmica'],
  abre:function(refaz){if(!D)return;try{inventorySelected=new Set(state.meta.infracoes_sel||[])}catch(e){}if(!inventoryData)Promise.resolve(loadInventory()).then(refaz)},
- infracao:function(x){return D?'<article><small>'+esc2(x.g)+'</small><label><input type="checkbox" data-inventory-pick="'+esc2(x.id)+'"'+(inventorySelected.has(x.id)?' checked':'')+'> <span>'+esc2(x.t)+'</span></label><small>'+esc2(x.c)+'</small></article>':'<article><small>'+esc2(x.g)+'</small><p>'+esc2(x.t)+'</p><small>'+esc2(x.c)+'</small><div class="p2-ac">'+botaoNC(x)+'</div></article>'},
- notaInf:D?'Marcar aqui é o mesmo que marcar na aba Infrações.':'“Incluir como NC” abre uma NC manual na aba Não conformidades, com o texto e o dispositivo; a evidência é da equipe.'}),
+ infracao:function(x){return MA?'<article><small>'+esc2(x.g)+'</small><p>'+esc2(x.t)+'</p><small>'+esc2(x.c)+'</small><div class="p2-ac"><button type="button" class="p2-b" data-pin-infra="'+esc2(x.id)+'">'+(state.selectedInfra.includes(x.id)?'Retirar seleção':'Selecionar para consulta')+'</button></div></article>':D?'<article><small>'+esc2(x.g)+'</small><label><input type="checkbox" data-inventory-pick="'+esc2(x.id)+'"'+(inventorySelected.has(x.id)?' checked':'')+'> <span>'+esc2(x.t)+'</span></label><small>'+esc2(x.c)+'</small></article>':'<article><small>'+esc2(x.g)+'</small><p>'+esc2(x.t)+'</p><small>'+esc2(x.c)+'</small><div class="p2-ac">'+botaoNC(x)+'</div></article>'},
+ notaInf:MA?'Selecionar aqui é o mesmo que selecionar na aba Infrações.':D?'Marcar aqui é o mesmo que marcar na aba Infrações.':'“Incluir como NC” abre uma NC manual na aba Não conformidades, com o texto e o dispositivo; a evidência é da equipe.'}),
  fechaP=PN.fecha,abreP=PN.abre,achaInfracoes=PN.acha,tambem=PN.tambem,noRoteiro=PN.noRoteiro,mais=PN.mais,ncQ='';
 
 /* ---------- aba Infrações / Não conformidades: a busca do inventário também entende os termos do dicionário ----------
@@ -277,6 +304,16 @@ if(D){var linhas0=inventoryRows;inventoryRows=function(){var q=limpa(inventoryQu
   return tambem(r.ex)+'<p class="p2-res" role="status">'+(l.length?l.length+(l.length>1?' infrações encontradas':' infração encontrada')+', das mais próximas para as mais distantes.':'Nenhuma infração do inventário para “'+esc2(q)+'”'+(inventoryGroup?' neste assunto':'')+'.')+'</p>'
    +g.map(function(n){var it=l.filter(function(x){return x.group===n});return '<details class="uvis-inventory" open><summary>'+esc(n)+' · '+it.length+' itens · '+it.filter(function(x){return inventorySelected.has(x.id)}).length+' selecionados</summary><div>'+it.map(function(x){return '<div class="box"><label class="check"><input type="checkbox" data-inventory-pick="'+esc(x.id)+'"'+(inventorySelected.has(x.id)?' checked':'')+'><strong>'+esc(x.text)+'</strong></label><div>'+UvisUI.textButton(x.citation)+'</div>'+(x.alert?'<small>'+esc(x.alert)+'</small>':'')+'</div>'}).join('')+'</div></details>'}).join('')+noRoteiro(q)};
  var inv0=inventory;inventory=function(){return inv0().replace('Buscar no inventário<input','Buscar por palavra ou termo do dia a dia<input placeholder="ex.: geladeira, vencido, art. 43"')}}
+else if(MA){
+ /* a lista é montada pelo próprio app: a busca só escolhe quais itens entram */
+ var ri=renderInfra;renderInfra=function(){ri();var cx=$('#infraSearch'),q=limpa(cx&&cx.value);if(q.length<2)return;
+  var todas=APP_DATA.infractions,ids=achaInfracoes(q).l.map(function(x){return x.id}),r=achaInfracoes(q);$$('#infraList [data-pin-infra]').forEach(function(b){if(ids.indexOf(+b.dataset.pinInfra)<0)ids.push(+b.dataset.pinInfra)});
+  var v=cx.value;APP_DATA.infractions=todas.filter(function(x){return ids.indexOf(x.n)>=0});cx.value='';try{ri()}finally{APP_DATA.infractions=todas;cx.value=v}
+  $$('#infraList>details').forEach(function(d){d.open=true});$('#infraCount').textContent=$$('#infraList article').length+' de '+todas.length+' itens';
+  $('#infraList').insertAdjacentHTML('afterbegin',tambem(r.ex));$('#infraList').insertAdjacentHTML('beforeend',noRoteiro(q))};
+ var cb=$('#infraSearch');if(cb){cb.removeEventListener('input',ri);cb.addEventListener('input',function(){renderInfra()});cb.placeholder='Buscar por palavra ou termo do dia a dia: balança, vencido, 5.20'}
+ ['showSelectedInfra','showAllInfra'].forEach(function(i){var b=document.getElementById(i),o=b&&b.onclick;if(o)b.onclick=function(){o();renderInfra()}});
+ document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#p2-painel [data-pin-infra]'))setTimeout(function(){PN.busca()},0)})}
 else{var a20=anexo2View;anexo2View=function(){var h=a20(),i=h.indexOf('</div></div>'),c='<div class="panel p2-ncb"><h3>Buscar no inventário de infrações</h3><label class="field">Palavra ou termo do dia a dia<input id="p2-ncq" type="search" autocomplete="off" placeholder="ex.: veículo, vencido, art. 12" value="'+esc2(ncQ)+'"></label><div id="p2-ncr">'+ncRes()+'</div></div>';return i<0?h+c:h.slice(0,i+12)+c+h.slice(i+12)};
  document.addEventListener('input',function(e){if(e.target.id!=='p2-ncq')return;ncQ=e.target.value;clearTimeout(ncRes.t);ncRes.t=setTimeout(function(){var r=$('#p2-ncr');if(r)r.innerHTML=ncRes()},120)})}
 function incluida(x){return (state.manualNC||[]).some(function(m){return limpa(m.text)===x.t})}
@@ -286,9 +323,9 @@ function ncRes(){var q=limpa(ncQ);if(q.length<2)return '<p class="mini">Mostra a
 function incluiNC(id){var x=invent().filter(function(y){return y.id===id})[0];if(!x||incluida(x))return;state.manualNC=state.manualNC||[];state.manualNC.push({text:x.t,legal:x.c,evidence:''});save();if(PN.aberto()==='assistente')PN.busca();if(state.view==='inspection'&&state.itab==='anexo2'){var y=pageYOffset;renderITab();window.scrollTo(0,y)}}
 
 /* ---------- fechamento: conferir, gerar, guardar (chama os botões do próprio app) ---------- */
-function fecha(){if(A.tela()!=='relatorio')return;var r=D?A.raiz():document.getElementById('closingContent');if(!r||$('.p2-fecha',r)||(!D&&state.ctab!=='report'))return;
+function fecha(){if(A.tela()!=='relatorio')return;var r=D?A.raiz():MA?document.getElementById('view-relatorio'):document.getElementById('closingContent');if(!r)return;var fc=$('.p2-fecha',r);if(fc&&MA)fc.remove();else if(fc)return;if(!D&&!MA&&state.ctab!=='report')return;
  var v=varre(),n=0,f=0;v.forEach(function(e){e.temas.forEach(function(t){n+=t.q.length;f+=t.q.filter(function(q){return !q.r}).length})});var ng=PN.negativas(v),a=avisos();
- r.insertAdjacentHTML('afterbegin','<section class="panel p2-fecha no-print"><h2>Fechar a inspeção</h2><ol><li><b>Conferir</b><p>'+(n-f)+' de '+n+' perguntas respondidas · '+ng+' resposta'+(ng===1?'':'s')+' “Não”'+(a.length?' · '+a.length+' aviso'+(a.length>1?'s':''):'')+'</p><button type="button" class="p2-b" data-p2="falta">Ver o que falta</button> <button type="button" class="p2-b" data-p2="infracoes">'+(D?'Infrações':'Não conformidades')+'</button></li><li><b>Gerar</b><p>Mesmo relatório do aplicativo. '+(D?'As demais saídas (HTML, tabela) continuam abaixo.':'Prévia, rascunhos, plano de ação, revisão por par e fluxo SNVS continuam abaixo.')+'</p>'+(D?'<button type="button" class="p2-b pri" data-p2-usa="[data-action=word]">Baixar Word</button> <button type="button" class="p2-b" data-p2-usa="[data-action=print]">Imprimir / PDF</button>':'<button type="button" class="p2-b pri" data-p2-usa="[data-dd-prevdoc]">Baixar prévia (Word)</button> <button type="button" class="p2-b" data-p2-usa="[data-dd-prev]">Ver prévia</button>')+'</li><li><b>Guardar</b><p>Respostas e fotos ficam só neste aparelho. A cópia em arquivo é a segurança contra perda.</p><button type="button" class="p2-b" data-p2="copia">Exportar cópia com fotos</button> <button type="button" class="p2-b" data-p2="salvas">Salvar e começar outra</button></li></ol></section>')}
+ r.insertAdjacentHTML('afterbegin','<section class="panel p2-fecha no-print"><h2>Fechar a inspeção</h2><ol><li><b>Conferir</b><p>'+(n-f)+' de '+n+' perguntas respondidas · '+ng+' resposta'+(ng===1?'':'s')+' “Não”'+(a.length?' · '+a.length+' aviso'+(a.length>1?'s':''):'')+'</p><button type="button" class="p2-b" data-p2="falta">Ver o que falta</button> <button type="button" class="p2-b" data-p2="infracoes">'+(D||MA?'Infrações':'Não conformidades')+'</button></li><li><b>Gerar</b><p>Mesmo relatório do aplicativo. '+(MA?'Os dados do relatório, a prévia e as demais saídas continuam abaixo.':D?'As demais saídas (HTML, tabela) continuam abaixo.':'Prévia, rascunhos, plano de ação, revisão por par e fluxo SNVS continuam abaixo.')+'</p>'+(MA?'<button type="button" class="p2-b pri" data-p2-usa="#downloadWord">Baixar Word</button> <button type="button" class="p2-b" data-p2-usa="#printReport">Imprimir / PDF</button>':D?'<button type="button" class="p2-b pri" data-p2-usa="[data-action=word]">Baixar Word</button> <button type="button" class="p2-b" data-p2-usa="[data-action=print]">Imprimir / PDF</button>':'<button type="button" class="p2-b pri" data-p2-usa="[data-dd-prevdoc]">Baixar prévia (Word)</button> <button type="button" class="p2-b" data-p2-usa="[data-dd-prev]">Ver prévia</button>')+'</li><li><b>Guardar</b><p>Respostas e fotos ficam só neste aparelho. A cópia em arquivo é a segurança contra perda.</p><button type="button" class="p2-b" data-p2="copia">Exportar cópia com fotos</button> <button type="button" class="p2-b" data-p2="salvas">Salvar e começar outra</button></li></ol></section>')}
 
 /* ---------- toques ---------- */
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-p2],[data-p2-ir],[data-p2-vai],[data-p2-segue],[data-p2-sug],[data-p2-usa],[data-p2-nc],[data-p2-ajuda]');if(!t)return;e.preventDefault();e.stopImmediatePropagation();var d=t.dataset;

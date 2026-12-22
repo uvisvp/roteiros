@@ -19,7 +19,8 @@ function bloco(id, src) {
 /* trechos que uma troca posterior deste mesmo arquivo volta a alterar */
 const FEITAS = {
   'casca: posição ao responder': 'if(window.__p2&&__p2.ativo()||window.UvisPadrao&&UvisPadrao.corrido',
-  'casca: injeção do roteiro corrido': "app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido="
+  'casca: injeção do roteiro corrido': " || padraoApps.includes(app)){\n      var corrido=",
+  'casca: roteiro corrido nos demais': " || app==='farmacia-manipulacao' || padraoApps.includes(app)){\n      var corrido="
 };
 function troca(de, para, rot) { if (html.includes(para) || FEITAS[rot] && html.includes(FEITAS[rot])) return; if (html.split(de).length !== 2) throw Error('Trecho não localizado de forma única: ' + rot); html = html.replace(de, () => para); }
 
@@ -50,6 +51,9 @@ troca("var tela=document.querySelector('#content .drg-item-screen');\n          
   "/* o nome do item aberto está no botão marcado da barra; no roteiro corrido, em cada tema da etapa */\n          var marcado=document.querySelector('#content .drg-level-head [aria-current=\"step\"]');\n          document.querySelectorAll('#content .drg-item-screen').forEach(function(tela){\n          var titulo=nrm(tela.dataset.p2Tit||marcado?.textContent);\n          if(", 'Drogaria: complemento de Controlados por item');
 troca("d2.innerHTML=uf;tela.appendChild(d2)\n          }\n", "d2.innerHTML=uf;tela.appendChild(d2)\n          }\n          });\n", 'Drogaria: complemento de Controlados (fim)');
 troca("document.querySelectorAll('#content details.drg-hint').forEach(function(h){var k=h.textContent", "document.querySelectorAll('#content details.drg-hint').forEach(function(h){var tm=h.closest('.p2-tema'),k=(tm?tm.dataset.p2Tema:'')+h.textContent", 'Drogaria: orientação repetida por item');
+troca("var renderCardOriginal=renderCard;\n", "var renderCardOriginal=renderCard;window.__p2x={itens:itens,conteudo:conteudo,folha:null};\n", 'Manipulação: itens da seção');
+troca("$('#cardPanel').innerHTML=item?mostrar(", "$('#cardPanel').innerHTML=__p2x.folha?__p2x.folha(Number(n),lista):item?mostrar(", 'Manipulação: etapa inteira');
+troca("evidencia();if(changed)manRolar()};", "evidencia();if(changed&&!__p2x.folha)manRolar()};", 'Manipulação: posição ao abrir a etapa');
 troca("  function guardar(e){\n    var t=e.target;if(!t||!t.closest)return;", "  function guardar(e){\n    if(window.__p2&&__p2.ativo())return; /* o roteiro corrido mantém a posição sozinho */\n    var t=e.target;if(!t||!t.closest)return;", 'casca: posição ao responder');
 troca("document.addEventListener('click',agendar);document.addEventListener('change',agendar);document.addEventListener('input',agendar);\n        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);", "window.__p2evid=aplicar;document.addEventListener('click',agendar);document.addEventListener('change',agendar);document.addEventListener('input',agendar);\n        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',aplicar);", 'Atacadista: evidência recolhida');
 troca("function iniciar(){estilo();compactar();document", "function iniciar(){window.__p2comp=compactar;estilo();compactar();document", 'Atacadista: pergunta compacta');
@@ -63,7 +67,8 @@ troca("    return s.indexOf('</head>') >= 0 ? s.replace('</head>', cab + '</head
   if (!app.includes(para)) { if (app.split(de).length !== 2) throw Error('Atacadista: orientações do POP 23'); bloco(ID, app.replace(de, () => para)); } }
 /* demais roteiros, no componente padrão: a folha é do componente; aqui entram o painel e as buscas */
 troca("    if(app==='drogaria' || app==='distribuidoras-transportadoras'){\n      var corrido=", "    if(app==='drogaria' || app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido=", 'casca: roteiro corrido nos demais');
+troca("app==='distribuidoras-transportadoras' || padraoApps.includes(app)){\n      var corrido=", "app==='distribuidoras-transportadoras' || app==='farmacia-manipulacao' || padraoApps.includes(app)){\n      var corrido=", 'casca: roteiro corrido na Manipulação');
 troca("rec('rec--corrido.js').replace(", "rec(padraoApps.includes(app)?'rec--corrido-padrao.js':'rec--corrido.js').replace(", 'casca: camada de cada família');
 troca("    if(window.__p2&&__p2.ativo())return; /* o roteiro corrido mantém a posição sozinho */", "    if(window.__p2&&__p2.ativo()||window.UvisPadrao&&UvisPadrao.corrido&&UvisPadrao.corrido())return; /* o roteiro corrido mantém a posição sozinho */", 'casca: posição ao responder (componente padrão)');
 fs.writeFileSync(file, html);
-console.log('repack-roteiro-corrido: rolagem contínua, assistente e dicionário na Drogaria e no Atacadista.');
+console.log('repack-roteiro-corrido: rolagem contínua, assistente e dicionário em todos os roteiros.');

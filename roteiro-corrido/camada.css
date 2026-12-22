@@ -23,7 +23,7 @@
 .p2-fim{margin:8px 0 20px;padding:16px;border:1px solid var(--p2-li);border-radius:14px;background:var(--p2-bg);color:var(--p2-tx)}.p2-fim p{margin:0 0 12px;font-size:.94rem}.p2-fim>div{display:flex;flex-wrap:wrap;gap:8px}
 button.p2-b{min-height:44px;padding:9px 14px;border:1px solid #A9BCCB;border-radius:10px;background:#fff;color:#1B3F73;font-family:inherit;font-weight:700;font-size:.9rem;line-height:1.25;cursor:pointer;text-align:left;width:auto}button.p2-b.pri{background:var(--p2-az);border-color:var(--p2-az);color:#fff}
 .dockin.p2-dock{grid-template-columns:repeat(5,minmax(44px,1fr))!important;max-width:560px}.dockin.p2-dock>#dockInfo{display:none!important}
-#drogariaDock.p2-dock{grid-template-columns:repeat(5,minmax(44px,1fr))!important}
+#drogariaDock.p2-dock,#pharmacyDock.p2-dock{grid-template-columns:repeat(5,minmax(44px,1fr))!important}
 #p2-lupa{background:#FFF4D9!important;border:1px solid #D9A93A!important;color:#6A4700!important}
 .p2-painel{overflow:hidden}
 #p2-painel{position:fixed;inset:0;z-index:2147483100}#p2-painel.p2-atras{z-index:50;visibility:hidden}
@@ -56,3 +56,4 @@ html.p2-corre,html.p2-corre body{overflow-anchor:none}
 .p2-bloco+.p2-bloco{margin-top:34px;padding-top:22px;border-top:3px solid var(--p2-az)}
 .p2-bloco:not(:last-child)>.ui-tools,.p2-bloco:not(:last-child) .p2-seg{display:none!important}
 .p2-ncb .p2-g article{background:#FBFCFD}.p2-ac .med-ref{max-width:100%;white-space:normal;text-align:left}
+.p2-num{font-size:.82em;font-weight:700;color:var(--p2-mu);margin-right:4px}.man-item-screen.p2-tema:has(.v2-head.na)>.p2-h{display:block!important}

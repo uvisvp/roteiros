@@ -39,6 +39,9 @@ var PN=window.__p2Painel({varre:varre,vai:vai,inventario:inventario,saber:saber,
  sugestoes:SUG[APP]||['licença','responsável técnico','resíduos','geladeira','limpeza','registro'],
  infracao:function(x){return '<article><small>'+esc(x.g)+'</small><p>'+esc(x.t)+'</p><small>'+esc(x.c)+'</small><div class="p2-ac"><button type="button" class="p2-b" data-p2-inf="'+esc(x.id)+'">Ver na aba Infrações</button></div></article>'},
  notaInf:'A marcação é feita na aba Infrações; nada é marcado pela busca.'});
+/* o que vem da tela inicial pode depender do tipo ou da modalidade ainda não marcados: abre onde se marca e diz por quê */
+function chega(z){var l=U.cfg().secoes().filter(function(x){return x&&x.itens&&x.itens.length}),s=l.filter(function(x){return x.id===z.k})[0];if(s&&(!z.tema||s.itens.some(function(i){return i.id===z.tema})))return vai(z.k,z.tema,z.q);if(!z.tit||!l[0])return;
+ var i=l[0].itens.filter(function(x){return /^(perfil|tipo|servico)$/.test(x.id)})[0]||l[0].itens[0];U.vai({aba:'roteiro',secao:l[0].id,item:i.id});var a=document.createElement('div');a.className='p2-aviso no-print';a.setAttribute('role','status');a.innerHTML='<span>“'+esc(z.tit)+'” aparece no roteiro depois de marcar aqui o tipo que se aplica.</span><button type="button" aria-label="Fechar aviso">×</button>';a.querySelector('button').onclick=function(){a.remove()};document.body.appendChild(a);setTimeout(function(){a.remove()},12000)}
 window.__p2pu={varre:varre,vai:vai,painel:PN,inventario:inventario};
 
 /* aba Infrações: busca por palavra do dia a dia, sobre a lista do próprio núcleo */
@@ -78,6 +81,6 @@ if(prv){var ch=function(t){return 'pu:'+t.secao+'|'+t.item};prv.itens=function()
  var tp=0;addEventListener('scroll',function(){clearTimeout(tp);tp=setTimeout(function(){try{window.UvsPrevia&&U.corrido()&&UvsPrevia.pinta()}catch(e){}},250)},{passive:true})}
 var st=document.createElement('style');st.id='p2-css';st.textContent=window.__p2Css||'';document.head.appendChild(st);document.documentElement.classList.add('p2');
 function inicia(){if(!U.cfg())return setTimeout(inicia,60);tela();
- try{var z=PAI&&PAI.__uvsAlvo;if(z&&z.app===APP){PAI.__uvsAlvo=null;if(z.rel)U.vai({aba:'relatorio'});else if(z.k)vai(z.k,z.tema,z.q)}}catch(e){}}
+ try{var z=PAI&&PAI.__uvsAlvo;if(z&&z.app===APP){PAI.__uvsAlvo=null;if(z.rel)U.vai({aba:'relatorio'});else if(z.k)chega(z)}}catch(e){}}
 inicia();
 })();

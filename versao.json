@@ -1,6 +1,6 @@
 {
-  "versao": "20261222-4",
+  "versao": "20261222-5",
   "banco": "13.1",
   "correcoes": 0,
-  "notas": "Drogaria e Atacadista de medicamentos: o roteiro passa a rolar sem interrupção por todos os itens e seções, com barra de temas no alto. Assistente e busca por termos do dia a dia, também na aba Infrações (Não conformidades, no Atacadista). Página inicial: busca por pergunta, CNPJ ou produto e inspeções em andamento, com “Continuar” no ponto em que parou. Leitor de documentos no próprio aparelho: baixado uma vez (6,5 MB), funciona sem internet. Aplicativo com cerca de um terço do tamanho anterior."
+  "notas": "Todos os roteiros: rolagem contínua por itens e seções, com barra de temas, sumário, assistente e busca por termos do dia a dia nas Infrações. Página inicial: a busca acha perguntas de todos os roteiros, com “Continuar” no ponto em que parou. Leitor no próprio aparelho também na rotulagem. Rotulagem: avaliação do rótulo por foto, com a qualidade da foto, o que conferir, a infração e a norma de cada item, e as contas da tabela nutricional conferidas lado a lado com a imagem. É triagem: só vai para a ficha o que for confirmado."
 }

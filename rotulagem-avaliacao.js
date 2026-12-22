@@ -126,7 +126,7 @@
       o.ausencia = prova; return add(id, titulo, prova ? 'desacordo' : 'conferir', o);
     }
     var ing = null, onde = null; P.forEach(function (p) { var l = lista(p.texto); if (l && (!ing || l.n.length > ing.n.length)) { ing = l; onde = p; } });
-    var temIng = !!ing && ing.n.length > 5, achaIng = function (re) { var m = temIng && re.exec(ing.n); return m ? ing.txt.slice(m.index, m.index + m[0].length).replace(/^[,;.:( ]+/, '') || m[0] : null; };
+    var temIng = !!ing && /[a-z]{3}/.test(ing.n), achaIng = function (re) { var m = temIng && re.exec(ing.n); return m ? ing.txt.slice(m.index, m.index + m[0].length).replace(/^[,;.:( ]+/, '') || m[0] : null; };
     /* o trecho logo depois da lista também foi lido: é onde a norma manda pôr as advertências */
     var viuDepois = temIng && onde.boa && ing.fechou && ing.depois.replace(/\W/g, '').length >= 10;
     var semLista = 'Lista de ingredientes não lida: sem ela não dá para saber se o dizer é exigido. Aproxime a foto da lista ou leia na embalagem.';
@@ -143,6 +143,7 @@
 
     /* ingredientes e aditivos */
     if (temIng) add('ingredientes', 'Lista de ingredientes', 'ok', { grupo: 'Composição', achado: ing.txt.slice(0, 160) + (ing.txt.length > 160 ? '…' : ''), n: ['r11'], conferir: 'A ordem decrescente de proporção depende da formulação do fabricante; não dá para avaliar pela foto.' });
+    else if (ctx.cat === 'ovos') add('ingredientes', 'Lista de ingredientes', 'na', { grupo: 'Composição', n: ['r7'], conferir: 'Alimento de ingrediente único não precisa da lista (art. 7º, § 1º).' });
     else falta('ingredientes', 'Lista de ingredientes', { grupo: 'Composição', n: ['r7', 'r11'], conferir: 'a expressão “Ingredientes:” (ou “ingr.:”) com a relação. Não é exigida em alimento de ingrediente único.', fato: 'Expor à venda alimento embalado sem lista de ingredientes.' });
     if (temIng) {
       var fu = achaIng(FUNCAO);
@@ -227,11 +228,13 @@
     /* validade e lote */
     var lugar = /\b(?:vide|ver|veja|verificar|impress[oa]s?|gravad[oa]s?|indicad[oa]s?)\b[^.\n]{0,50}/, val = null, vl = null, vd = null;
     P.forEach(function (p) { var n = pl(p.texto), re = /\b(?:consumir\s*(?:preferencialmente\s*)?(?:antes\s*de|ate)|valido\s*ate|validade|val\s*[.:]|val\b(?=\s*\d)|vence\b|vencimento|vto\s*[.:]|venc\s*[.:]?|fim\s*de)/g, m; while ((m = re.exec(n))) { var seg = n.slice(m.index + m[0].length, m.index + m[0].length + 42), dt = leData(seg), a = { m: m[0], t: String(p.texto).slice(m.index, m.index + m[0].length + 34).replace(/\s+/g, ' ').trim(), p: p, seg: seg }; if (!val) val = a; if (!vl && lugar.test(n.slice(m.index, m.index + 90))) vl = a; if (dt && !/fab|embal|prod/.test(seg.slice(0, seg.search(/\d/)))) { if (!vd || dt.fim > vd.d.fim) vd = { d: dt, a: a }; } } });
+    var solta = null; P.forEach(function (p) { if (solta || val) return; var re = new RegExp(DATA.source, 'g'), n = pl(p.texto), m; while ((m = re.exec(n))) if (/\/|\d{4}|[a-z]/.test(m[0]) && leData(m[0])) { solta = { t: String(p.texto).slice(Math.max(0, m.index - 12), m.index + m[0].length).replace(/\s+/g, ' ').trim() }; break; } });
     var T31 = 'Prazo de validade';
     if (vd && vd.d.fim < hoje) add('validade', T31, vd.a.p.boa ? 'desacordo' : 'conferir', { grupo: 'Identificação', achado: vd.a.t, n: ['r31'], mun: 'm46', vencido: true, conferir: 'A data lida (' + vd.d.txt + ') já passou. Confira os números impressos na embalagem.', fato: 'Expor à venda alimento com prazo de validade expirado (' + vd.d.txt + ').' });
     else if (vd) add('validade', T31, 'ok', { grupo: 'Identificação', achado: vd.a.t, n: ['r31'], conferir: vd.d.dia ? null : 'Só mês e ano: vale para produto com prazo superior a três meses.' });
     else if (vl) add('validade', T31, 'conferir', { grupo: 'Identificação', achado: vl.t, n: ['r31'], conferir: 'O rótulo indica onde está a data. Vá até esse ponto da embalagem e veja se ela está legível e no prazo.', fato: F13 + 'sem prazo de validade no local indicado.' });
     else if (val) add('validade', T31, 'conferir', { grupo: 'Identificação', achado: val.t, n: ['r31'], conferir: 'A palavra foi lida, mas não uma data. Expressão como “validade 12 meses” não basta: procure a data impressa.', fato: F13 + 'sem a data do prazo de validade.' });
+    else if (solta) add('validade', T31, 'conferir', { grupo: 'Identificação', achado: solta.t, n: ['r31'], conferir: 'Foi lida uma data, mas não a expressão antes dela (“validade”, “val:”, “venc:”, “consumir até”…). Veja se é a validade ou a fabricação e se a expressão está no rótulo.', fato: F13 + 'com data sem expressão que identifique o prazo de validade.' });
     else falta('validade', T31, { grupo: 'Identificação', n: ['r7', 'r31'], conferir: 'a data impressa (tampa, fundo, solda). Alguns alimentos são isentos: Anexo I da RDC 727 (vinagre, açúcar sólido, frutas frescas, vinhos e outros).', fato: F13 + 'sem prazo de validade.' });
     var lt = null; P.forEach(function (p) { if (lt) return; var n = pl(p.texto), re = /\b(?:lote|lot|l)\s*[.:]?\s*(?=[a-z0-9\/-]*\d)([a-z0-9][a-z0-9\/-]{1,19})/g, m; while ((m = re.exec(n))) { if (/^l\s*[.:]?\s*$/.test(m[0].slice(0, m[0].length - m[1].length)) && !/[.:]/.test(m[0]) && p.face !== 'lote' && !/^l\s?\d{3}/.test(m[0])) continue; if (/^\d+\s*(?:g|ml|kg)$/.test(m[1])) continue; lt = String(p.texto).slice(m.index, m.index + m[0].length).replace(/\s+/g, ' ').trim(); break; } });
     var lw = acha(/\blote\b[^\n]{0,60}/), fab = acha(/\b(?:fab(?:ricacao|ricado\s*em)?|embalado\s*em|data\s*de\s*(?:fabricacao|embalagem))\s*[.:]?\s*\d{1,2}\s*[\/.\-]\s*\d{1,2}/);

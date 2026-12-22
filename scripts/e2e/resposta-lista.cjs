@@ -13,7 +13,7 @@ async function vaiAte(f,p,sel){const lista=await f.evaluate(()=>UvisPadrao.lista
  for(const s of lista)for(const i of s.itens){await f.evaluate(([a,b])=>UvisPadrao.vai({aba:'roteiro',secao:a,item:b}),[s.id,i.id]);await p.waitForTimeout(250);if(await f.evaluate(q=>!!document.querySelector(q),sel))return true}
  return false}
 /* clica com o mouse (sem a rolagem automática da ferramenta) e mede o deslocamento do controle */
-async function clicaEMede(f,p,sel){await f.evaluate(q=>document.querySelector(q).scrollIntoView({block:'center'}),sel);await p.waitForTimeout(300);
+async function clicaEMede(f,p,sel){await f.evaluate(q=>document.querySelector(q).scrollIntoView({block:'center',behavior:'instant'}),sel);await p.waitForTimeout(300);
  const topo=()=>f.evaluate(q=>{const e=document.querySelector(q);return e?Math.round(e.getBoundingClientRect().top):null},sel);
  const t0=await topo(),bb=await (await f.$(sel)).boundingBox();await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2);
  const med=[];for(const ms of [150,350,500]){await p.waitForTimeout(ms);med.push(await topo())}
@@ -104,7 +104,7 @@ const marcados=(f,pre,v)=>f.evaluate(([pre,v])=>[...document.querySelectorAll('[
    const a=await LegisV12.texto({law:'RDC nº 67/2007',device:'Anexo VII · Item 5.6'});return {n:refs.length,falha,ex:a&&a[0].texto}});
   if(r.rede)console.log('aviso: banco de legislação inacessível neste ambiente; citações da Manipulação não conferidas');
   else{ok(!r.sem&&r.n>100&&!r.falha.length,'manipulação: citações sem texto que não abrem — '+(r.falha||[]).slice(0,5).join(' | '));ok(/^5\.6\. As balanças.*\(imprescindível\)$/.test(r.ex||''),'manipulação: item 5.6 do Anexo VII — '+r.ex)}
-  await f.evaluate(()=>document.querySelector('[data-open-card="1"]').click());await p.waitForTimeout(400);await f.evaluate(()=>document.querySelector('[data-man-item="i1.2"]').click());await p.waitForTimeout(500);
+  await f.evaluate(()=>document.querySelector('[data-open-card="1"]').click());await p.waitForTimeout(400);await f.evaluate(()=>__p2.vai(1,'i1.2'));await p.waitForTimeout(500);
   const S='[data-char-scalar="bases"]';await f.evaluate(s=>document.querySelector(s).scrollIntoView({block:'center'}),S);await p.waitForTimeout(300);
   const topo=()=>f.evaluate(s=>Math.round(document.querySelector(s).getBoundingClientRect().top),S);const t0=await topo();await (await f.$(S)).focus();await p.keyboard.press('ArrowDown');await p.waitForTimeout(500);const t1=await topo();
   ok(Math.abs(t1-t0)<=4,'manipulação: a lista suspensa saiu do lugar ('+t0+' → '+t1+')');

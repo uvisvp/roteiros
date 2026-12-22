@@ -141,7 +141,8 @@
   if(!anc.e.isConnected){var g=anc.g,n=g&&g.k&&g.t.c.querySelectorAll(g.k)[g.n];if(!n){ancora();return}anc.e=n}
   var d=anc.e.getBoundingClientRect().top-(anc.y-(window.pageYOffset-anc.s));if(Math.abs(d)>1){var y=window.pageYOffset;window.scrollBy({top:d,behavior:'instant'});anc.s+=window.pageYOffset-y;esc0=window.pageYOffset;if(trava!==null)trava=esc0;if(fixo)fixo.y=esc0}}
  function mantem(fn){if(!anc)ancora();fn();corrige()}
- function noDestino(){return fixo&&fixo.e.isConnected&&performance.now()-fixo.t<8000&&window.pageYOffset>0}
+ function noDestino(){if(fixo&&Math.abs(window.pageYOffset-fixo.y)>200)fixo=null; /* a tela já foi levada a outro lugar */
+  return fixo&&fixo.e.isConnected&&performance.now()-fixo.t<8000&&window.pageYOffset>0}
  var ro=window.ResizeObserver?new ResizeObserver(function(){if(!montando)corrige()}):null;
  function leva(el,desde){var y=el.getBoundingClientRect().top+window.pageYOffset;sob=y>window.pageYOffset&&y>altC();document.documentElement.classList.toggle('pu-sobe',sob);var alvo=Math.max(0,y-topo()-8);if(el===F.el.firstElementChild)alvo=0,sob=false,document.documentElement.classList.remove('pu-sobe');
   esc0=alvo;window.scrollTo({top:alvo,behavior:'instant'});esc0=trava=window.pageYOffset;fixo={e:el,t:desde||performance.now(),y:esc0};ancora(el)}

@@ -19,3 +19,4 @@
 #p2-ib~#pu-aba #iq,#p2-ib~#pu-aba .inventory-search,#p2-ib~#pu-aba .bloco>label.campo:has(input[type=search]){display:none!important}
 @media print{.pu-fixo,.pu-sec-fim,#p2-ib{display:none!important}}
 @media(prefers-reduced-motion:reduce){.pu-corre .pu-chrome,.pu-corre .pu-fixo.p2-nav{transition:none}}
+.p2-aviso{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:620px;margin:0 auto;padding:10px 8px 10px 14px;border:1px solid #D9A93A;border-radius:12px;background:#FFF4D9;color:#5b3f05;font-size:.94rem;line-height:1.4;box-shadow:0 6px 20px #0f2a3933}.p2-aviso button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font-size:1.4rem;cursor:pointer}

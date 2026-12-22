@@ -1093,7 +1093,7 @@ summary{cursor:pointer;font-size:13px;color:var(--f);padding:6px 0}
     })
     .then(function () {
       var de = function (f) { return lidas.filter(function (x) { return x.face === f; }).map(function (x) { return x.r; }); };
-      var txt = function (r) { return r.textoTodos || r.texto; };
+      var txt = function (r) { return (r.textoTodos || r.texto).replace(/[ \t]+/g, ' '); };
       var tudo = lidas.map(function (x) { return txt(x.r); }).join('\n'), txF = de('frente').map(txt).join('\n');
       var qt = extraiQuantidades(tudo);
       if (qt.pesoLiquido == null) {
