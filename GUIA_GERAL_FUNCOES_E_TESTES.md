@@ -37,6 +37,8 @@ Os botões de foto devem ter ícone e rótulo visível. A leitura fica ao lado o
 
 Os tipos de leitura previstos incluem licença sanitária, certificado/CRT, ASO, calibração, AVCB/CLCB, controle de pragas, limpeza de reservatório, SNGPC, mapas e balanços, nota fiscal/DANFE, ordem de manipulação, certificado de fornecedor, laudo, CQ, POP e documento genérico.
 
+Depois da leitura, cada dado mostra a página e o trecho de onde saiu, e a equipe marca “Conferi no documento”, um a um ou todos. Aplicar com dado sem conferência pede um segundo toque. O QR Code do documento aparece com o site para onde leva; lê-lo não comprova autenticidade. Se o documento parecer de outro tipo, o aplicativo avisa, sem trocar nada. PDF com texto, Word, código de barras e QR Code funcionam sem internet desde a instalação; o leitor de fotos é baixado uma vez, no primeiro uso.
+
 ### Consultas Anvisa e estoque
 
 Quando o campo permitir, a consulta pode começar pela chave ou número da DANFE/nota fiscal. O CNPJ fica disponível para consulta complementar e o botão de busca aparece junto ao campo. A conferência de estoque aceita EAN e registro, consulta os dados disponíveis e pode receber leitura por OCR.
